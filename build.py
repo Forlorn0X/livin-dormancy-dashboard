@@ -474,19 +474,28 @@ def build_exhibit_registry(
         ),
         "defaultInfo": {
             "badge": "Exhibit 01 · Activation Funnel",
-            "heading": f"{dorm_m:.1f}M registered accounts sit dormant (~{round(dorm_pct)}% gap)",
+            "metric": f"{dorm_m:.1f}M",
+            "metricNote": f"Dormant accounts ({dorm_pct:.1f}% of {reg_m:.1f}M registered)",
+            "heading": "Livin' dormancy is an access problem, not a feature problem",
             "summary": (
                 f"Subtracting ~{mau_m:.1f}M MAU (2024) from {reg_m:.1f}M registered accounts (Q1 2025) "
                 f"exposes a {dorm_m:.1f}M dormancy gap. Bank Mandiri's audited Dec-2024 active count "
                 f"({ar24_m:.3f}M, AR 2024 p. 308) confirms this gap is conservative."
             ),
+            "facts": [
+                {"label": "Registered base (Q1 2025)", "value": f"{reg_m:.1f}M", "sub": "External · Digital Banker"},
+                {"label": "Monthly active users (2024)", "value": f"~{mau_m:.1f}M", "sub": "External · GrowthShareMatrix"},
+                {"label": "Dormant gap", "value": f"{dorm_m:.1f}M ({dorm_pct:.1f}%)", "sub": "Derived · 30.7M − 18.5M"},
+                {"label": "Audited active floor (Dec 24)", "value": f"{ar24_m:.3f}M", "sub": f"Official · AR24 p.308 (~{ar24_gap_m:.1f}M gap)"},
+                {"label": "Annual dormancy loss (Base)", "value": f"Rp{base['total_loss_tn']:.2f}T/yr", "sub": f"Team est. · {base['pct_fy2024_profit']:.1f}% FY24 profit"},
+            ],
             "bullets": [
                 f"Registered base: {reg_m:.1f}M accounts (Q1 2025, The Digital Banker)",
                 f"Active MAU: ~{mau_m:.1f}M ({active_pct:.1f}%) vs. {dorm_m:.1f}M dormant ({dorm_pct:.1f}%)",
                 f"AR 2024 audited floor: {ar24_m:.3f}M active implies ~{ar24_gap_m:.1f}M ({ar24_gap_pct:.1f}%) ceiling gap",
                 f"Pillar A target: 35% recovery (+{react_m:.2f}M) lifts MAU to {target_m:.1f}M ({target_active_pct:.1f}% active)",
             ],
-            "hint": "Click any funnel bar on the left to inspect its provenance, formula, and caveats.",
+            "hint": "Click any bar on the chart to inspect its formula and caveats.",
         },
         "items": {
             "funnel-reg": {
@@ -655,6 +664,18 @@ def build_exhibit_registry(
             },
         )
 
+    ex02_facts = [
+        {"label": "Layer 1 · The Gate (Access)", "value": f"{layer_shares[1]['share_pct']:.1f}%", "sub": f"{layer_shares[1]['count']} / {n_neg} · prior pass {layers_meta['1']['prior_md_share_pct']}%"},
+        {"label": "Layer 2 · The Wall (Usability)", "value": f"{layer_shares[2]['share_pct']:.1f}%", "sub": f"{layer_shares[2]['count']} / {n_neg} · prior pass {layers_meta['2']['prior_md_share_pct']}%"},
+        {"label": "Layer 3 · The Void (Value)", "value": f"{layer_shares[3]['share_pct']:.1f}%", "sub": f"{layer_shares[3]['count']} / {n_neg} · prior pass {layers_meta['3']['prior_md_share_pct']}%"},
+    ]
+    if irr_summary:
+        lyr_irr_f = irr_summary["layer_irr"]
+        code_irr_f = irr_summary["cause_code_irr"]
+        ex02_facts.append(
+            {"label": f"Blinded IRR (n = {lyr_irr_f['n']})", "value": f"{lyr_irr_f['agreement_pct']:.1f}% (κ {lyr_irr_f['cohens_kappa']:.3f})", "sub": f"12-code {code_irr_f['agreement_pct']:.1f}% (κ {code_irr_f['cohens_kappa']:.3f})"}
+        )
+
     ex02 = {
         "id": "exhibit-layers",
         "code": "02",
@@ -663,13 +684,16 @@ def build_exhibit_registry(
         "subtitle": f"Mutually exclusive primary-cause coding of all {n_neg} negative (1–2★) Google Play reviews out of {n_total} total.",
         "defaultInfo": {
             "badge": "Exhibit 02 · Dormancy Layer Share",
-            "heading": f"Layer 1 (The Gate) accounts for {layer_shares[1]['share_pct']:.1f}% of failures",
+            "metric": f"{layer_shares[1]['share_pct']:.1f}%",
+            "metricNote": f"{layer_shares[1]['count']} of {n_neg} negative reviews fail at Layer 1 (The Gate)",
+            "heading": "Access failures outnumber feature complaints three to one",
             "summary": (
-                "More than half of negative Livin' reviews occur before users can log in or open the app — "
-                "proving dormancy is primarily an access and reliability failure rather than a feature gap."
+                "More than half of negative Livin' reviews occur before users can log in or open the app. "
+                "Personalization cannot activate customers who are locked out at the gate."
             ),
+            "facts": ex02_facts,
             "bullets": ex02_bullets,
-            "hint": "Click any donut arc or layer card on the left to inspect its cause codes and top user quote.",
+            "hint": "Click any donut arc or layer row to inspect its root causes and user quote.",
         },
         "items": layer_items,
         "sources": {
@@ -764,18 +788,26 @@ def build_exhibit_registry(
         ),
         "defaultInfo": {
             "badge": "Exhibit 03 · Root-Cause Ranking",
-            "heading": f"C1 (Login/OTP, {float(causes_sorted[0]['severity_score']):.1f}/10) leads severity and volume",
+            "metric": f"{float(causes_sorted[0]['severity_score']):.1f} / 10",
+            "metricNote": f"C1 Login / OTP leads severity and volume ({cause_counts['C1']['count']} primary · {cause_counts['C1']['share_pct']:.1f}%)",
+            "heading": "Five of the top seven failure modes require Phase 0 fixes",
             "summary": (
                 f"C1 alone drives {cause_counts['C1']['count']} of {n_neg} negative reviews ({cause_counts['C1']['share_pct']:.1f}%). "
-                "Five of the top seven failure modes demand Phase 0 reliability fixes before UX or personalization investment."
+                "Transaction failures at urgent moments (C4) and post-update regressions (C7) follow directly behind."
             ),
+            "facts": [
+                {"label": "C1 · Login / OTP failure", "value": "9.8 / 10", "sub": f"{cause_counts['C1']['count']} primary ({cause_counts['C1']['share_pct']:.1f}%) · Phase 0"},
+                {"label": "C4 · Failed transactions", "value": "8.2 / 10", "sub": f"{cause_counts['C4']['count']} primary ({cause_counts['C4']['share_pct']:.1f}%) · Phase 0"},
+                {"label": "C6 · Feature overload / UX", "value": "7.1 / 10", "sub": f"{cause_counts['C6']['count']} primary ({cause_counts['C6']['share_pct']:.1f}%) · Phase 1"},
+                {"label": "C7 · Update regressions", "value": "6.9 / 10", "sub": f"{cause_counts['C7']['count']} primary ({cause_counts['C7']['share_pct']:.1f}%) · Phase 0"},
+            ],
             "bullets": [
                 f"#1 C1 Login / OTP: 9.8/10 (CRITICAL) — {cause_counts['C1']['count']} primary ({cause_counts['C1']['share_pct']:.1f}%), Phase 0",
                 f"#2 C4 Transaction failure: 8.2/10 (HIGH) — {cause_counts['C4']['count']} primary ({cause_counts['C4']['share_pct']:.1f}%), Phase 0",
                 f"#3 C6 Feature overload: 7.1/10 (HIGH) — {cause_counts['C6']['count']} primary ({cause_counts['C6']['share_pct']:.1f}%), Phase 1",
                 f"#4 C7 Update regressions: 6.9/10 (HIGH) — {cause_counts['C7']['count']} primary ({cause_counts['C7']['share_pct']:.1f}%), Phase 0",
             ],
-            "hint": "Click any horizontal cause bar (C1–C12) to pin exact review volume, multi-label hits, fix phase, and user voice.",
+            "hint": "Click any bar (C1–C12) to read the exact count, fix phase, and user quote.",
         },
         "items": cause_items,
         "sources": {
@@ -798,19 +830,27 @@ def build_exhibit_registry(
         "subtitle": "Visible first-principles calculation combining audited Bank Mandiri AR 2024 rates with explicit team recovery assumptions.",
         "defaultInfo": {
             "badge": "Exhibit 04 · Quantified Dormancy Loss",
-            "heading": f"Rp{base['total_loss_tn']:.2f}T/yr Base Loss ({base['pct_fy2024_profit']:.1f}% of FY24 Profit)",
+            "metric": f"Rp{base['total_loss_tn']:.2f}T/yr",
+            "metricNote": f"{base['pct_fy2024_profit']:.1f}% of Bank Mandiri FY2024 net profit (Rp55.1T)",
+            "heading": "Idle CASA deposits account for nearly three quarters of the loss",
             "summary": (
-                f"Idle CASA float accounts for {ch['casa_float']['share_pct']:.1f}% (Rp{ch['casa_float']['idr_tn']:.2f}T) of quantified annual leakage, "
-                f"interchange & fee income adds {ch['fee_income']['share_pct']:.1f}% (Rp{ch['fee_income']['idr_tn']:.2f}T), and zero-revenue SMS/call-center overhead "
-                f"drains Rp{ch['ops_overhead']['idr_bn']:.1f}B ({ch['ops_overhead']['share_pct']:.1f}%)."
+                f"CASA float drives {ch['casa_float']['share_pct']:.1f}% (Rp{ch['casa_float']['idr_tn']:.2f}T) of annual leakage, "
+                f"interchange and fees add {ch['fee_income']['share_pct']:.1f}% (Rp{ch['fee_income']['idr_tn']:.2f}T), and "
+                f"failed-login SMS and support overhead cost Rp{ch['ops_overhead']['idr_bn']:.1f}B."
             ),
+            "facts": [
+                {"label": "Base (35% · Rp6.5M CASA)", "value": f"Rp{base['total_loss_tn']:.2f}T", "sub": f"{base['pct_fy2024_profit']:.1f}% of FY24 net profit"},
+                {"label": "Bear (25% · Rp4.0M CASA)", "value": f"Rp{bear['total_loss_tn']:.2f}T", "sub": f"{bear['pct_fy2024_profit']:.1f}% of FY24 net profit"},
+                {"label": "Bull (50% · Rp8.0M CASA)", "value": f"Rp{bull['total_loss_tn']:.2f}T", "sub": f"{bull['pct_fy2024_profit']:.1f}% of FY24 net profit"},
+                {"label": "Audited fee baseline", "value": f"Rp{fee_per_active:,.0f}/yr", "sub": "Official · AR 2024 p. 308"},
+            ],
             "bullets": [
                 f"Base scenario (35% recovery): Rp{base['total_loss_tn']:.2f}T/yr ({base['pct_fy2024_profit']:.1f}% of Rp55.1T FY24 profit)",
                 f"Bear conservative (25% / Rp4.0M CASA): Rp{bear['total_loss_tn']:.2f}T/yr ({bear['pct_fy2024_profit']:.1f}% of profit)",
                 f"Bull optimistic (50% / Rp8.0M CASA): Rp{bull['total_loss_tn']:.2f}T/yr ({bull['pct_fy2024_profit']:.1f}% of profit)",
                 f"Audited fee baseline: Rp{fee_per_active:,.0f}/active user/yr (AR 2024 p. 308)",
             ],
-            "hint": "Toggle Bear / Base / Bull above the chart, or click any channel bar or formula row to inspect provenance and sensitivity.",
+            "hint": "Switch Bear, Base, or Bull above the chart, or click any channel row to inspect its bounds.",
         },
         "items": {
             "cost-casa": {
@@ -935,13 +975,21 @@ def build_exhibit_registry(
         "subtitle": "Sequenced intervention plan mapping every cause code (C1–C12) to concrete release gates and measurable KPIs.",
         "defaultInfo": {
             "badge": "Exhibit 05 · Phased Execution Roadmap",
-            "heading": "Fix the Gate first (~Rp85B), then scale (~Rp455B total)",
+            "metric": "~Rp455B",
+            "metricNote": f"24-month investment vs. Rp{base['total_loss_tn']:.2f}T/yr Base annual loss",
+            "heading": "Fix the Gate before funding feature personalization",
             "summary": (
-                "Phase 0 resolves login, OTP, update regression, and RPT-02 blocks as a hard prerequisite so "
-                "Phase 1 onboarding and Phase 2 personalization investments convert instead of leaking."
+                "Phase 0 removes login, OTP, update regression, and RPT-02 blocks as a release prerequisite "
+                "so Phase 1 onboarding and Phase 2 personalization investments convert instead of leaking."
             ),
+            "facts": [
+                {"label": "Phase 0 · Fix the Gate", "value": "~Rp85B", "sub": "M0–M6 · C1, C2, C4, C7, C9, C10, C12"},
+                {"label": "Phase 1 · Build the Bridge", "value": "~Rp120B", "sub": "M6–M12 · C1, C4, C5, C6, C9, C10"},
+                {"label": "Phase 2 · Deepen the Habit", "value": "~Rp250B", "sub": "M12–M24 · C3, C6, C8, C11"},
+                {"label": "Rural literacy gap (SNLIK)", "value": f"{macro['rural_literacy_2025_pct']:.1f}% vs. {macro['urban_literacy_2025_pct']:.1f}%", "sub": "Official · supports Lite rural track"},
+            ],
             "bullets": roadmap_summary_bullets,
-            "hint": "Click Phase 0, Phase 1, or Phase 2 in the table to pin its target cause codes, budget, and release KPIs.",
+            "hint": "Click Phase 0, Phase 1, or Phase 2 in the table to inspect targets and KPIs.",
         },
         "items": roadmap_items,
         "sources": {
@@ -1330,10 +1378,12 @@ def _render_deck_script(
       var deckCounterEl = document.getElementById("deck-counter");
       var btnViewDeck = document.getElementById("btn-view-deck");
       var btnViewFull = document.getElementById("btn-view-full");
+      var btnViewFullTop = document.getElementById("btn-view-full-top");
       var btnPrevStage = document.getElementById("btn-prev-stage");
       var btnNextStage = document.getElementById("btn-next-stage");
       var btnPrevTop = document.getElementById("btn-prev-top");
       var btnNextTop = document.getElementById("btn-next-top");
+      var btnNextTopLabel = document.getElementById("btn-next-top-label");
       var tabPanelInfo = document.getElementById("tab-panel-info");
       var tabPanelSources = document.getElementById("tab-panel-sources");
       var sourcesCountEl = document.getElementById("panel-sources-count");
@@ -1469,69 +1519,87 @@ def _render_deck_script(
         if (DeckState.panelTab === "info") {
           var pinned = DeckState.selectedItemId && exhibit.items ? exhibit.items[DeckState.selectedItemId] : null;
           if (pinned) {
-            html += '<div class="panel-top-row">';
-            html += '<span class="panel-badge">' + escHtml(pinned.badge) + '</span>';
-            html += '<button id="btn-reset-item" class="btn-reset-item" type="button">&larr; Back to exhibit summary</button>';
+            html += '<div class="rail-top">';
+            html += '<span class="rail-kicker">' + escHtml(pinned.badge) + '</span>';
+            html += '<button id="btn-reset-item" class="rail-reset" type="button">Reset</button>';
             html += '</div>';
-            html += '<div class="panel-metric num">' + escHtml(pinned.metric) + '</div>';
-            html += '<h3 class="panel-heading">' + escHtml(pinned.heading) + '</h3>';
-            html += '<p class="panel-summary">' + escHtml(pinned.summary) + '</p>';
+            html += '<div class="rail-metric num">' + escHtml(pinned.metric) + '</div>';
+            html += '<h3 class="rail-heading">' + escHtml(pinned.heading) + '</h3>';
+            html += '<p class="rail-summary">' + escHtml(pinned.summary) + '</p>';
             if (pinned.bullets && pinned.bullets.length) {
-              html += '<ul class="panel-bullets">';
+              html += '<ul class="rail-list">';
               for (var b = 0; b < pinned.bullets.length; b++) {
                 html += '<li>' + escHtml(pinned.bullets[b]) + '</li>';
               }
               html += '</ul>';
             }
             if (pinned.quote && pinned.quote.text) {
-              html += '<blockquote class="panel-quote">';
+              html += '<blockquote class="rail-quote">';
               html += '<p>&ldquo;' + escHtml(pinned.quote.text) + '&rdquo;</p>';
-              html += '<cite>Google Play User Voice &middot; <code>' + escHtml(pinned.quote.reviewId) + '</code></cite>';
+              html += '<cite>Google Play review &middot; ' + escHtml(pinned.quote.reviewId) + '</cite>';
               html += '</blockquote>';
             }
           } else {
             var def = exhibit.defaultInfo;
-            html += '<div class="panel-top-row">';
-            html += '<span class="panel-badge">' + escHtml(def.badge) + '</span>';
+            var metricText = def.metric || "";
+            var metricNote = def.metricNote || "";
             if (exhibit.id === "exhibit-cost" && SCENARIOS[DeckState.costScenario]) {
               var activeSc = SCENARIOS[DeckState.costScenario];
-              html += '<span class="panel-scenario-pill num">' + escHtml(activeSc.label.split(" ")[0]) + ': Rp' + activeSc.totTn.toFixed(2) + 'T</span>';
+              metricText = "Rp" + activeSc.totTn.toFixed(2) + "T/yr";
+              metricNote = activeSc.profitPct.toFixed(1) + "% of FY2024 net profit (" + activeSc.label + ")";
             }
+            html += '<div class="rail-top">';
+            html += '<span class="rail-kicker">' + escHtml(def.badge) + '</span>';
             html += '</div>';
-            html += '<h3 class="panel-heading">' + escHtml(def.heading) + '</h3>';
-            html += '<p class="panel-summary">' + escHtml(def.summary) + '</p>';
-            if (def.bullets && def.bullets.length) {
-              html += '<ul class="panel-bullets">';
-              for (var d = 0; d < def.bullets.length; d++) {
-                html += '<li>' + escHtml(def.bullets[d]) + '</li>';
+            if (metricText) {
+              html += '<div class="rail-metric num">' + escHtml(metricText) + '</div>';
+            }
+            if (metricNote) {
+              html += '<div class="rail-metric-note">' + escHtml(metricNote) + '</div>';
+            }
+            html += '<h3 class="rail-heading">' + escHtml(def.heading) + '</h3>';
+            html += '<p class="rail-summary">' + escHtml(def.summary) + '</p>';
+            if (def.facts && def.facts.length) {
+              html += '<div class="rail-ledger">';
+              for (var fi = 0; fi < def.facts.length; fi++) {
+                var row = def.facts[fi];
+                html += '<div class="rail-ledger-row">';
+                html += '<div class="rail-ledger-l">' + escHtml(row.label);
+                if (row.sub) {
+                  html += '<span class="rail-ledger-sub">' + escHtml(row.sub) + '</span>';
+                }
+                html += '</div>';
+                html += '<div class="rail-ledger-v num">' + escHtml(row.value) + '</div>';
+                html += '</div>';
               }
-              html += '</ul>';
+              html += '</div>';
             }
             if (def.hint) {
-              html += '<div class="panel-hint">' + escHtml(def.hint) + '</div>';
+              html += '<p class="rail-cue">' + escHtml(def.hint) + '</p>';
             }
           }
         } else {
           var src = exhibit.sources;
-          html += '<div class="panel-top-row"><span class="panel-badge">Exhibit ' + escHtml(exhibit.code) + ' &middot; Provenance &amp; Basis</span></div>';
-          html += '<p class="panel-summary">' + escHtml(src.summary) + '</p>';
-          html += '<div class="source-list">';
+          html += '<div class="rail-top"><span class="rail-kicker">Exhibit ' + escHtml(exhibit.code) + ' &middot; Provenance</span></div>';
+          html += '<p class="rail-summary">' + escHtml(src.summary) + '</p>';
+          html += '<div class="rail-sources">';
           for (var c = 0; c < src.citations.length; c++) {
             var item = src.citations[c];
             var om = ORIGIN_META[item.origin] || ORIGIN_META.derived;
-            html += '<div class="source-item">';
-            html += '<div class="source-item-head">';
-            html += '<span class="origin-pill ' + om.cls + '">' + escHtml(om.label) + '</span>';
-            html += '<span class="source-val num">' + escHtml(item.value) + '</span>';
+            html += '<div class="rail-source-row">';
+            html += '<div class="rail-source-top">';
+            html += '<span class="rail-source-label">' + escHtml(item.label) + '</span>';
+            html += '<span class="rail-source-val num">' + escHtml(item.value) + '</span>';
             html += '</div>';
-            html += '<div class="source-label">' + escHtml(item.label) + '</div>';
-            html += '<div class="source-doc">' + escHtml(item.source) + '</div>';
+            html += '<div class="rail-source-meta">';
+            html += '<span class="rail-origin ' + om.cls + '">' + escHtml(om.label) + '</span> &middot; ' + escHtml(item.source);
+            html += '</div>';
             html += '</div>';
           }
           html += '</div>';
           if (src.caveats && src.caveats.length) {
-            html += '<div class="panel-caveats">';
-            html += '<div class="panel-caveats-title">Caveats &amp; Boundaries</div>';
+            html += '<div class="rail-caveats">';
+            html += '<div class="rail-caveats-title">Limitations &amp; caveats</div>';
             html += '<ul>';
             for (var v = 0; v < src.caveats.length; v++) {
               html += '<li>' + escHtml(src.caveats[v]) + '</li>';
@@ -1548,8 +1616,9 @@ def _render_deck_script(
         mainEl.setAttribute("data-view", DeckState.viewMode);
         document.body.setAttribute("data-view", DeckState.viewMode);
 
-        btnViewDeck.setAttribute("aria-pressed", isDeck ? "true" : "false");
-        btnViewFull.setAttribute("aria-pressed", isDeck ? "false" : "true");
+        if (btnViewDeck) { btnViewDeck.setAttribute("aria-pressed", isDeck ? "true" : "false"); }
+        if (btnViewFull) { btnViewFull.setAttribute("aria-pressed", isDeck ? "false" : "true"); }
+        if (btnViewFullTop) { btnViewFullTop.setAttribute("aria-pressed", isDeck ? "false" : "true"); }
 
         var activeEx = EXHIBIT_REGISTRY[DeckState.activeSlide];
         var slideChanged = !prevState || prevState.activeSlide !== DeckState.activeSlide || prevState.viewMode !== DeckState.viewMode;
@@ -1601,6 +1670,9 @@ def _render_deck_script(
         btnPrevTop.setAttribute("title", prevLabel);
         btnNextTop.setAttribute("aria-label", nextLabel);
         btnNextTop.setAttribute("title", nextLabel);
+        if (btnNextTopLabel) {
+          btnNextTopLabel.textContent = "Next \u00b7 " + nextEx.tabLabel;
+        }
 
         var selectable = document.querySelectorAll("[data-item-id], [data-layer-arc], [data-cost-row]");
         for (var s = 0; s < selectable.length; s++) {
@@ -1664,8 +1736,9 @@ def _render_deck_script(
       }
 
       // View mode toggle
-      btnViewDeck.addEventListener("click", function () { setState({ viewMode: "deck" }); });
-      btnViewFull.addEventListener("click", function () { setState({ viewMode: "full" }); });
+      if (btnViewDeck) { btnViewDeck.addEventListener("click", function () { setState({ viewMode: "deck" }); }); }
+      if (btnViewFull) { btnViewFull.addEventListener("click", function () { setState({ viewMode: "full" }); }); }
+      if (btnViewFullTop) { btnViewFullTop.addEventListener("click", function () { setState({ viewMode: "full" }); }); }
 
       // Stage & topbar arrows
       function goNext() { setState({ activeSlide: DeckState.activeSlide + 1 }, "next"); }
@@ -2335,125 +2408,124 @@ def render_dashboard_html(
     .origin-estimate {{ background: var(--gate-soft); color: #9E2A1E; }}
 
     /* ==========================================================================
-       DECK CONTROLS BAR & INTERACTIVE STAGE ARCHITECTURE
+       FULL-VIEWPORT TWO-PANE EDITORIAL CANVAS (INTERACTIVE MODE)
+       Zero boxes around charts, zero top masthead clutter, zero slide-deck chrome.
+       Left 68% = pure white full-bleed chart canvas. Right 32% = warm editorial rail.
        ========================================================================== */
+    body[data-view="deck"] {{
+      background: #FFFFFF;
+      height: 100dvh;
+      overflow: hidden;
+    }}
+
+    body[data-view="deck"] .topbar,
+    body[data-view="deck"] .masthead,
+    body[data-view="deck"] #sec-kpis,
+    body[data-view="deck"] .footnote-box,
+    body[data-view="deck"] .site-footer {{
+      display: none;
+    }}
+
+    main[data-view="deck"] {{
+      max-width: none;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      height: 100dvh;
+    }}
+
     main[data-view="full"] .deck-only {{
       display: none !important;
     }}
 
-    .deck-controls {{
-      display: flex;
-      align-items: stretch;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-radius: var(--radius);
-      padding: 0 12px 0 8px;
-      margin-bottom: 14px;
+    main[data-view="deck"] .deck-workspace {{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(350px, 32vw);
+      width: 100%;
+      height: 100dvh;
+      margin: 0;
     }}
 
-    .deck-tabs {{
-      display: flex;
-      align-items: stretch;
-      gap: 2px;
-      overflow-x: auto;
+    /* Left Plane: Pure white edge-to-edge chart canvas */
+    main[data-view="deck"] .chart-plane {{
+      background: #FFFFFF;
+      height: 100dvh;
       min-width: 0;
-      flex: 1;
-      scrollbar-width: none;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }}
 
-    .deck-tabs::-webkit-scrollbar {{ display: none; }}
-
-    .deck-tab {{
-      appearance: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 10px 12px 9px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
-    }}
-
-    .deck-tab:hover {{
-      color: var(--ink);
-      background: var(--bg);
-    }}
-
-    .deck-tab.is-active,
-    .deck-tab[aria-selected="true"] {{
-      color: var(--navy);
-      border-bottom-color: var(--navy);
-      background: transparent;
-    }}
-
-    .deck-nav-compact {{
+    .plane-top {{
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 0 6px 10px;
-      border-left: 1px solid var(--rule);
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 52px 0;
+      font-size: 11px;
+      color: var(--muted);
       flex-shrink: 0;
     }}
 
-    .deck-counter {{
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 700;
+    .plane-brand {{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 600;
       color: var(--ink-secondary);
-      padding: 2px 7px;
-      background: var(--surface-subtle);
-      border-radius: var(--radius);
       white-space: nowrap;
     }}
 
-    .deck-step-btn {{
-      appearance: none;
-      width: 28px;
-      height: 28px;
-      border: 1px solid var(--rule);
-      border-radius: var(--radius);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
+    .plane-brand i {{
+      width: 6px;
+      height: 6px;
+      background: var(--navy);
+      display: inline-block;
+    }}
+
+    .plane-actions {{
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-    }}
-
-    .deck-step-btn:hover {{
-      border-color: var(--navy);
-      background: var(--navy);
-      color: #FFFFFF;
-    }}
-
-    /* Workspace grid in Deck Mode: Stage (1.45fr) + Clickable Info & Sources Panel (0.85fr) */
-    main[data-view="deck"] .deck-workspace {{
-      display: grid;
-      grid-template-columns: minmax(0, 1.48fr) minmax(305px, 0.85fr);
       gap: 16px;
-      align-items: start;
-      margin-bottom: 18px;
+      white-space: nowrap;
+    }}
+
+    .plane-link {{
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 2px 0;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.14s ease;
+    }}
+
+    .plane-link:hover {{
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }}
 
     main[data-view="deck"] .deck-stage-shell {{
-      display: grid;
-      grid-template-columns: 36px minmax(0, 1fr) 46px;
-      gap: 8px;
-      align-items: center;
+      position: relative;
+      flex: 1;
+      min-height: 0;
       min-width: 0;
+      display: flex;
+      align-items: center;
+      padding: 10px 76px 14px 52px;
+      overflow-y: auto;
     }}
 
     main[data-view="deck"] .deck-slides-track {{
+      width: 100%;
+      max-width: 960px;
+      margin: auto;
       min-width: 0;
     }}
 
@@ -2463,54 +2535,197 @@ def render_dashboard_html(
 
     main[data-view="deck"] .exhibit {{
       display: none;
-      margin-bottom: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      padding: 0;
+      margin: 0;
     }}
 
     main[data-view="deck"] .exhibit.is-active-slide {{
       display: flex;
     }}
 
-    main[data-view="deck"] .exhibit-foot {{
+    main[data-view="deck"] .exhibit-foot,
+    main[data-view="deck"] .deck-card-cue {{
       display: none;
+    }}
+
+    main[data-view="deck"] .exhibit-kicker {{
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }}
+
+    main[data-view="deck"] .exhibit-title {{
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.25vw, 2.05rem);
+      font-weight: 400;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0 0 6px 0;
+      max-width: 34ch;
+    }}
+
+    main[data-view="deck"] .exhibit-sub {{
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 72ch;
+      margin-bottom: 14px;
+    }}
+
+    main[data-view="deck"] #exhibit-layers .layers-layout {{
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 32px;
+    }}
+
+    main[data-view="deck"] #exhibit-layers .donut-svg {{
+      max-width: 270px;
+    }}
+
+    main[data-view="deck"] #exhibit-layers .layer-item {{
+      background: transparent;
+      border-left-width: 3px;
+      border-top: none;
+      border-right: none;
+      border-bottom: 1px solid #ECE9E2;
+      padding: 10px 12px 11px 14px;
+    }}
+
+    main[data-view="deck"] #exhibit-layers .layer-item:hover {{
+      background: #FAF9F6;
+    }}
+
+    main[data-view="deck"] #exhibit-layers .layer-item.is-selected {{
+      background: #F4F7FA;
+      border-bottom-color: var(--navy);
+    }}
+
+    main[data-view="deck"] #exhibit-layers .irr-strip {{
+      background: transparent;
+      border-left: none;
+      border-top: 1px solid #ECE9E2;
+      padding: 10px 0 0;
+      margin-top: 14px;
+      color: var(--muted);
     }}
 
     main[data-view="deck"] #exhibit-cost .cost-inner {{
       grid-template-columns: 1fr;
-      gap: 14px;
+      gap: 10px;
     }}
 
-    main[data-view="deck"] #exhibit-roadmap .booktabs {{
+    main[data-view="deck"] #exhibit-cost .risk-strip {{
+      display: none;
+    }}
+
+    @media screen {{
+      main[data-view="deck"] #exhibit-cost .exhibit-head {{
+        margin-bottom: 6px;
+        gap: 6px 14px;
+      }}
+      main[data-view="deck"] #exhibit-cost .exhibit-sub {{
+        margin-bottom: 6px;
+      }}
+      main[data-view="deck"] #exhibit-cost .chart-svg {{
+        max-height: 224px;
+        width: auto;
+        max-width: 100%;
+      }}
+      main[data-view="deck"] #exhibit-cost .formula-table {{
+        font-size: 11px;
+      }}
+      main[data-view="deck"] #exhibit-cost .formula-table th {{
+        padding: 5px 6px;
+        background: transparent;
+      }}
+      main[data-view="deck"] #exhibit-cost .formula-table td {{
+        padding: 5.5px 6px;
+        line-height: 1.32;
+      }}
+      main[data-view="deck"] #exhibit-cost .formula-table tr.total-row td {{
+        background: #FAF9F6;
+      }}
+      main[data-view="deck"] #exhibit-cost .origin-pill {{
+        background: none;
+        border: none;
+        padding: 0;
+        margin-right: 4px;
+        font-size: 9.5px;
+        letter-spacing: 0.05em;
+      }}
+    }}
+
+    main[data-view="deck"] #exhibit-cost .seg-toggle {{
+      border: none;
+      border-bottom: 1px solid #E2DFD6;
+      background: transparent;
+      padding: 0;
+      gap: 14px;
+      border-radius: 0;
+    }}
+
+    main[data-view="deck"] #exhibit-cost .seg-btn {{
+      padding: 4px 0 7px;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
       font-size: 11.5px;
     }}
 
-    main[data-view="deck"] #exhibit-roadmap .booktabs thead th,
+    main[data-view="deck"] #exhibit-cost .seg-btn[aria-pressed="true"] {{
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+      box-shadow: none;
+      background: transparent;
+    }}
+
+    main[data-view="deck"] #exhibit-roadmap .booktabs {{
+      font-size: 12px;
+    }}
+
+    main[data-view="deck"] #exhibit-roadmap .booktabs thead th {{
+      background: transparent;
+      padding: 7px 10px;
+    }}
+
     main[data-view="deck"] #exhibit-roadmap .booktabs tbody td {{
-      padding: 6.5px 8px;
+      padding: 6.5px 10px;
     }}
 
     main[data-view="deck"] #exhibit-roadmap .phase-cell {{
-      width: 132px;
+      width: 148px;
+      background: transparent;
     }}
 
     main[data-view="deck"] #exhibit-roadmap .target-col {{
-      width: 72px;
+      width: 78px;
       white-space: normal;
     }}
 
     main[data-view="deck"] #exhibit-roadmap .kpi-col {{
-      width: 165px;
+      width: 185px;
     }}
 
-    /* Tactile Stage Arrows */
+    /* Minimal circular right/left arrows on the chart canvas edge */
     .stage-arrow {{
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
       appearance: none;
-      border-radius: var(--radius);
+      border-radius: 50%;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-sans);
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
     }}
 
     .stage-arrow svg {{
@@ -2518,372 +2733,423 @@ def render_dashboard_html(
       height: 18px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 2.2;
+      stroke-width: 1.8;
       stroke-linecap: round;
       stroke-linejoin: round;
       transition: transform 0.16s ease;
     }}
 
     .stage-arrow-prev {{
-      width: 36px;
-      min-height: 92px;
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      color: var(--ink-secondary);
-      flex-direction: column;
-      gap: 4px;
+      left: 12px;
+      width: 34px;
+      height: 34px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #E5E2DA;
+      color: var(--muted);
+      opacity: 0.55;
     }}
 
     .stage-arrow-prev:hover {{
-      background: var(--surface-subtle);
+      opacity: 1;
       border-color: var(--ink);
       color: var(--ink);
     }}
 
-    .stage-arrow-prev:hover svg {{
-      transform: translateX(-2px);
-    }}
+    .stage-arrow-prev:hover svg {{ transform: translateX(-1.5px); }}
 
     .stage-arrow-next {{
-      width: 46px;
-      min-height: 118px;
-      background: var(--surface);
-      border: 1.5px solid var(--navy);
-      color: var(--navy);
-      flex-direction: column;
-      gap: 5px;
+      right: 18px;
+      width: 44px;
+      height: 44px;
+      background: #FFFFFF;
+      border: 1px solid #CFCAC0;
+      color: var(--ink);
+      box-shadow: 0 2px 10px rgba(20, 23, 26, 0.06);
     }}
 
     .stage-arrow-next:hover {{
-      background: var(--navy);
-      border-color: var(--navy);
+      background: var(--ink);
+      border-color: var(--ink);
       color: #FFFFFF;
     }}
 
-    .stage-arrow-next:hover svg {{
-      transform: translateX(2px);
-    }}
-
-    .arrow-desk-lbl {{
-      font-size: 8.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }}
+    .stage-arrow-next:hover svg {{ transform: translateX(2px); }}
 
     .arrow-mob-lbl {{
       display: none;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
     }}
 
-    .deck-card-cue {{
+    /* Quiet bottom hairline chart switcher */
+    .plane-bottom {{
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--rule);
-      font-size: 11px;
-      color: var(--muted);
+      gap: 16px;
+      padding: 10px 52px 15px;
+      border-top: 1px solid #ECE9E2;
+      flex-shrink: 0;
     }}
 
-    .inline-sources-link {{
+    .deck-tabs {{
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-width: 0;
+    }}
+
+    .deck-tabs::-webkit-scrollbar {{ display: none; }}
+
+    .deck-tab {{
       appearance: none;
       border: none;
+      border-bottom: 1.5px solid transparent;
       background: transparent;
-      color: var(--navy);
+      color: #82888E;
       font-family: var(--font-sans);
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 0;
       cursor: pointer;
-      padding: 2px 0;
       white-space: nowrap;
+      transition: color 0.14s ease, border-color 0.14s ease;
     }}
 
-    .inline-sources-link:hover {{
-      text-decoration: underline;
+    .deck-tab:hover {{ color: var(--ink); }}
+
+    .deck-tab.is-active,
+    .deck-tab[aria-selected="true"] {{
+      color: var(--ink);
+      font-weight: 600;
+      border-bottom-color: var(--ink);
     }}
 
-    /* Clickable Info & Sources Side Panel */
+    .deck-counter {{
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }}
+
+    /* Right Plane: Warm stone editorial information & sources rail */
     .side-panel {{
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-top: 2px solid var(--navy);
-      border-radius: var(--radius);
+      background: #F5F3EE;
+      border-left: 1px solid #E2DFD6;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       min-width: 0;
-      position: sticky;
-      top: calc(var(--nav-h) + 12px);
+      overflow: hidden;
     }}
 
     .side-panel-tabs {{
       display: flex;
-      border-bottom: 1px solid var(--rule);
-      background: var(--bg);
+      gap: 24px;
+      padding: 18px 34px 0;
+      border-bottom: 1px solid #E2DFD6;
+      flex-shrink: 0;
     }}
 
     .side-tab {{
       appearance: none;
-      flex: 1;
       border: none;
       border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
       background: transparent;
       color: var(--muted);
       font-family: var(--font-sans);
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      padding: 10px 10px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 0 0 11px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
       white-space: nowrap;
-      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      transition: color 0.14s ease, border-color 0.14s ease;
     }}
 
-    .side-tab:hover {{
-      color: var(--ink);
-    }}
+    .side-tab:hover {{ color: var(--ink); }}
 
     .side-tab.is-active,
     .side-tab[aria-selected="true"] {{
-      background: var(--surface);
-      color: var(--navy);
-      border-bottom-color: var(--navy);
+      color: var(--ink);
+      border-bottom-color: var(--ink);
     }}
 
     .tab-badge {{
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 17px;
-      padding: 0 5px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      border-radius: 2px;
-      background: var(--surface-subtle);
-      color: var(--ink-secondary);
-    }}
-
-    .side-tab.is-active .tab-badge {{
-      background: var(--navy-soft);
-      color: var(--navy);
-    }}
-
-    .side-panel-body {{
-      padding: 14px 16px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }}
-
-    .panel-top-row {{
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }}
-
-    .panel-badge {{
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--navy);
-    }}
-
-    .panel-scenario-pill {{
       font-family: var(--font-mono);
       font-size: 10.5px;
-      font-weight: 700;
-      color: var(--ink);
-      background: var(--surface-subtle);
-      border: 1px solid var(--rule);
-      padding: 1px 6px;
-      border-radius: var(--radius);
-    }}
-
-    .btn-reset-item {{
-      appearance: none;
-      background: var(--surface-subtle);
-      border: 1px solid var(--rule);
-      border-radius: var(--radius);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 8px;
-      cursor: pointer;
-      transition: background-color 0.14s ease, border-color 0.14s ease;
-    }}
-
-    .btn-reset-item:hover {{
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #FFFFFF;
-    }}
-
-    .panel-metric {{
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.2;
-      color: var(--navy);
-      letter-spacing: -0.01em;
-    }}
-
-    .panel-heading {{
-      font-size: 14.5px;
-      font-weight: 700;
-      line-height: 1.28;
-      color: var(--ink);
-      margin: 0;
-    }}
-
-    .panel-summary {{
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--ink-secondary);
-      margin: 0;
-    }}
-
-    .panel-bullets {{
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }}
-
-    .panel-bullets li {{
-      position: relative;
-      padding-left: 13px;
-      font-size: 11.8px;
-      line-height: 1.44;
-      color: var(--ink-secondary);
-    }}
-
-    .panel-bullets li::before {{
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 6px;
-      width: 5px;
-      height: 5px;
-      background: var(--navy);
-    }}
-
-    .panel-quote {{
-      margin: 2px 0 0;
-      padding: 9px 11px;
-      background: var(--bg);
-      border-left: 3px solid var(--gate);
-      border-radius: var(--radius);
-    }}
-
-    .panel-quote p {{
-      margin: 0 0 5px;
-      font-family: var(--font-serif);
-      font-size: 12px;
-      font-style: italic;
-      line-height: 1.45;
-      color: var(--ink);
-    }}
-
-    .panel-quote cite {{
-      font-style: normal;
-      font-size: 10.5px;
+      font-weight: 500;
       color: var(--muted);
     }}
 
-    .panel-hint {{
-      margin-top: 2px;
-      padding: 8px 10px;
-      background: var(--navy-soft);
-      border-left: 2px solid var(--navy);
-      font-size: 11px;
-      line-height: 1.42;
-      color: var(--ink-secondary);
-    }}
-
-    .source-list {{
+    .side-panel-body {{
+      flex: 1;
+      overflow-y: auto;
+      padding: 26px 34px 20px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
     }}
 
-    .source-item {{
-      padding: 8px 10px;
-      background: var(--bg);
-      border: 1px solid var(--rule);
-      border-radius: var(--radius);
-    }}
-
-    .source-item-head {{
+    .rail-top {{
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 3px;
+      gap: 10px;
+      margin-bottom: 10px;
     }}
 
-    .source-val {{
-      font-size: 11px;
+    .rail-kicker {{
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }}
+
+    .rail-reset {{
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }}
+
+    .rail-reset:hover {{ color: var(--ink); }}
+
+    .rail-metric {{
+      font-size: clamp(1.85rem, 2.5vw, 2.3rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }}
+
+    .rail-metric-note {{
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }}
+
+    .rail-heading {{
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--ink);
+      margin: 0 0 8px 0;
+    }}
+
+    .rail-summary {{
+      font-size: 12.8px;
+      line-height: 1.58;
+      color: var(--ink-secondary);
+      margin: 0 0 18px 0;
+    }}
+
+    /* Editorial hairline key-figure ledger (zero boxes, zero bullet dots) */
+    .rail-ledger {{
+      border-top: 1px solid var(--ink);
+      margin-bottom: 16px;
+    }}
+
+    .rail-ledger-row {{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid #E2DFD6;
+    }}
+
+    .rail-ledger-l {{
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.35;
+    }}
+
+    .rail-ledger-sub {{
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }}
+
+    .rail-ledger-v {{
+      font-size: 13px;
       font-weight: 700;
       color: var(--ink);
+      white-space: nowrap;
       text-align: right;
     }}
 
-    .source-label {{
-      font-size: 11.5px;
-      font-weight: 700;
+    .rail-list {{
+      margin: 0 0 16px 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid #E2DFD6;
+    }}
+
+    .rail-list li {{
+      padding: 7.5px 0;
+      border-bottom: 1px solid #E2DFD6;
+      font-size: 12px;
+      line-height: 1.46;
+      color: var(--ink-secondary);
+    }}
+
+    .rail-quote {{
+      margin: 4px 0 16px;
+      padding: 2px 0 2px 14px;
+      border-left: 2px solid var(--gate);
+    }}
+
+    .rail-quote p {{
+      margin: 0 0 5px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-style: italic;
+      line-height: 1.48;
+      color: var(--ink);
+    }}
+
+    .rail-quote cite {{
+      font-style: normal;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }}
+
+    .rail-cue {{
+      margin: auto 0 0;
+      padding-top: 12px;
+      font-size: 11px;
+      color: #82888E;
+    }}
+
+    /* Clean hairline Sources ledger (zero cards, zero badge confetti) */
+    .rail-sources {{
+      border-top: 1px solid var(--ink);
+      margin-bottom: 18px;
+    }}
+
+    .rail-source-row {{
+      padding: 10px 0;
+      border-bottom: 1px solid #E2DFD6;
+    }}
+
+    .rail-source-top {{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 3px;
+    }}
+
+    .rail-source-label {{
+      font-size: 12px;
+      font-weight: 600;
       color: var(--ink);
       line-height: 1.3;
     }}
 
-    .source-doc {{
-      font-size: 10.8px;
-      color: var(--muted);
-      line-height: 1.38;
-      margin-top: 2px;
+    .rail-source-val {{
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      text-align: right;
     }}
 
-    .panel-caveats {{
-      padding: 9px 11px;
-      background: var(--wall-soft);
-      border-left: 2px solid var(--wall);
+    .rail-source-meta {{
       font-size: 11px;
-      color: var(--ink-secondary);
+      line-height: 1.42;
+      color: var(--muted);
     }}
 
-    .panel-caveats-title {{
-      font-size: 10px;
+    .rail-origin {{
+      font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: #8F5A08;
-      margin-bottom: 5px;
     }}
 
-    .panel-caveats ul {{
+    .rail-origin.origin-official {{ color: var(--navy); background: none; padding: 0; border: none; }}
+    .rail-origin.origin-external {{ color: var(--ink-secondary); background: none; padding: 0; border: none; }}
+    .rail-origin.origin-derived  {{ color: #8F5A08; background: none; padding: 0; border: none; }}
+    .rail-origin.origin-estimate {{ color: #9E2A1E; background: none; padding: 0; border: none; }}
+
+    .rail-caveats {{
+      padding-top: 12px;
+      border-top: 1px solid #DCD8CE;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }}
+
+    .rail-caveats-title {{
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }}
+
+    .rail-caveats ul {{
       margin: 0;
       padding-left: 15px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
     }}
 
-    .panel-caveats li {{
-      line-height: 1.4;
+    .rail-caveats li {{ line-height: 1.44; }}
+
+    /* Quiet bottom next/prev footer inside the right rail */
+    .rail-footer {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 34px;
+      border-top: 1px solid #E2DFD6;
+      flex-shrink: 0;
+      background: #F5F3EE;
     }}
+
+    .rail-nav-btn {{
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px 0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.14s ease, transform 0.14s ease;
+    }}
+
+    .rail-nav-btn.is-prev {{ color: var(--muted); font-weight: 500; }}
+    .rail-nav-btn:hover {{ color: var(--navy); }}
+    .rail-nav-btn.is-next:hover .rail-arrow-glyph {{ transform: translateX(3px); }}
+    .rail-arrow-glyph {{ display: inline-block; transition: transform 0.14s ease; }}
 
     /* ==========================================================================
        RESTRAINED, MOTIVATED CHART & SLIDE ANIMATIONS
@@ -3451,69 +3717,102 @@ def render_dashboard_html(
     /* ==========================================================================
        RESPONSIVE BREAKPOINTS (SCREEN ONLY — NEVER TRIGGERS IN PRINT/PDF)
        ========================================================================== */
-    @media screen and (max-width: 1040px) {{
+    @media screen and (max-width: 1024px) {{
+      body[data-view="deck"] {{
+        height: auto;
+        overflow: visible;
+      }}
+      main[data-view="deck"] {{
+        height: auto;
+      }}
+      main[data-view="deck"] .deck-workspace {{
+        grid-template-columns: 1fr;
+        height: auto;
+      }}
+      main[data-view="deck"] .chart-plane {{
+        height: auto;
+        overflow: visible;
+      }}
+      .plane-top {{
+        padding: 14px 18px 0;
+      }}
+      main[data-view="deck"] .deck-stage-shell {{
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px 18px 12px;
+        gap: 12px;
+        overflow: visible;
+      }}
+      .stage-arrow {{
+        position: static;
+        transform: none;
+        border-radius: var(--radius);
+      }}
+      .mob-arrow-row {{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }}
+      .stage-arrow-prev,
+      .stage-arrow-next {{
+        width: 100%;
+        height: 40px;
+        opacity: 1;
+        box-shadow: none;
+        gap: 6px;
+      }}
+      .arrow-mob-lbl {{ display: inline; }}
+      .plane-bottom {{
+        padding: 10px 18px 12px;
+      }}
+      .side-panel {{
+        height: auto;
+        border-left: none;
+        border-top: 1px solid #E2DFD6;
+        overflow: visible;
+      }}
+      .side-panel-tabs {{
+        padding: 14px 18px 0;
+      }}
+      .side-panel-body {{
+        padding: 18px 18px 16px;
+        overflow: visible;
+      }}
+      .rail-footer {{
+        padding: 12px 18px;
+      }}
+      main[data-view="deck"] #exhibit-layers .layers-layout {{
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }}
       .kpi-ribbon {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
       .kpi-cell {{ border-bottom: 1px solid var(--rule); }}
       .exhibit-grid.cols-funnel-layers,
       .cost-inner {{ grid-template-columns: 1fr; }}
     }}
 
-    @media screen and (max-width: 960px) {{
-      .nav-links {{ display: none; }}
-      main[data-view="deck"] .deck-workspace {{
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }}
-      main[data-view="deck"] .deck-stage-shell {{
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-        align-items: stretch;
-      }}
-      main[data-view="deck"] .deck-slides-track {{
-        grid-column: 1 / -1;
-        order: 1;
-      }}
-      main[data-view="deck"] #btn-prev-stage {{
-        order: 2;
-        width: 100%;
-        min-height: 42px;
-        height: 42px;
-        flex-direction: row;
-        gap: 6px;
-      }}
-      main[data-view="deck"] #btn-next-stage {{
-        order: 3;
-        width: 100%;
-        min-height: 42px;
-        height: 42px;
-        flex-direction: row;
-        gap: 6px;
-      }}
-      .arrow-desk-lbl {{ display: none; }}
-      .arrow-mob-lbl {{ display: inline; }}
-      .side-panel {{ position: static; }}
-    }}
-
     @media screen and (max-width: 760px) {{
+      .nav-links {{ display: none; }}
       .kpi-ribbon {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
       .layers-layout {{ grid-template-columns: 1fr; }}
-      .donut-svg {{ max-width: 190px; }}
-      .exhibit {{ padding: 14px 12px 12px; }}
+      .donut-svg {{ max-width: 195px; }}
+      main[data-view="full"] .exhibit {{ padding: 14px 12px 12px; }}
       .seg-toggle {{ flex-wrap: wrap; max-width: 100%; }}
-      .seg-btn {{ font-size: 10px; padding: 4px 7px; }}
-      .deck-tab {{ font-size: 11.5px; padding: 9px 9px 8px; }}
+      .seg-btn {{ font-size: 10.5px; padding: 4px 7px; }}
+      .deck-tabs {{ gap: 14px; }}
+      .deck-tab {{ font-size: 11.5px; }}
     }}
 
     @media screen and (max-width: 540px) {{
       .brand-prefix, .brand-suffix, .brand-sep, .brand-sub {{ display: none; }}
       .brand {{ font-size: 10.5px; letter-spacing: 0.04em; gap: 6px; }}
+      .plane-brand-suffix {{ display: none; }}
+      .plane-top {{ gap: 8px; padding: 12px 14px 0; }}
+      .plane-actions {{ gap: 10px; }}
       .topbar-inner {{ gap: 6px; }}
       .topbar-actions {{ gap: 6px; }}
       .view-btn {{ font-size: 10.5px; padding: 3px 7px; }}
       .btn-print {{ padding: 4px 7px; font-size: 10.5px; }}
-      .deck-controls {{ padding: 0 8px 0 4px; gap: 6px; }}
-      .deck-step-btn {{ width: 26px; height: 26px; }}
-      .deck-card-cue {{ flex-direction: column; align-items: flex-start; gap: 4px; }}
       .booktabs {{ font-size: 11px; }}
       .booktabs thead th, .booktabs tbody td {{ padding: 6px 6px; }}
       .phase-cell {{ width: 98px; }}
@@ -3536,20 +3835,37 @@ def render_dashboard_html(
     }}
 
     @media print {{
-      html, body {{
-        background: var(--bg);
+      html, body, body[data-view="deck"] {{
+        background: var(--bg) !important;
         font-size: 12px;
+        height: auto !important;
+        overflow: visible !important;
+      }}
+      body[data-view="deck"] .masthead,
+      body[data-view="deck"] #sec-kpis,
+      body[data-view="deck"] .footnote-box,
+      body[data-view="deck"] .site-footer {{
+        display: block !important;
+      }}
+      body[data-view="deck"] #sec-kpis {{
+        display: grid !important;
       }}
       .topbar, .chart-tooltip, .seg-toggle, .screen-only,
-      .deck-only, .deck-controls, .stage-arrow, #deck-side-panel {{
+      .deck-only, .plane-top, .plane-bottom, .stage-arrow, #deck-side-panel {{
         display: none !important;
       }}
-      .container {{ max-width: none; width: 100%; padding-inline: 0; }}
+      .container, main[data-view="deck"] {{ max-width: none; width: 100%; height: auto !important; padding-inline: 0; }}
       main {{ padding: 0; }}
       main[data-view="deck"] .deck-workspace,
+      main[data-view="deck"] .chart-plane,
       main[data-view="deck"] .deck-stage-shell,
       main[data-view="deck"] .deck-slides-track {{
         display: block !important;
+        height: auto !important;
+        padding: 0 !important;
+        max-width: none !important;
+        background: transparent !important;
+        overflow: visible !important;
         margin-bottom: 0 !important;
       }}
       main[data-view="deck"] .exhibit-grid.cols-funnel-layers {{
@@ -3560,10 +3876,44 @@ def render_dashboard_html(
       }}
       main[data-view="deck"] .exhibit {{
         display: flex !important;
+        background: var(--surface) !important;
+        border: 1px solid var(--rule) !important;
+        border-radius: var(--radius) !important;
         opacity: 1 !important;
         transform: none !important;
         animation: none !important;
         margin-bottom: 12px !important;
+      }}
+      main[data-view="deck"] .exhibit-title {{
+        font-family: var(--font-sans) !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        max-width: none !important;
+      }}
+      main[data-view="deck"] .exhibit-sub {{
+        font-size: 12px !important;
+        margin-bottom: 0 !important;
+      }}
+      main[data-view="deck"] #exhibit-layers .layers-layout {{
+        grid-template-columns: 205px minmax(0, 1fr) !important;
+        gap: 16px !important;
+      }}
+      main[data-view="deck"] #exhibit-layers .donut-svg {{
+        max-width: 205px !important;
+      }}
+      main[data-view="deck"] #exhibit-layers .layer-item {{
+        background: var(--bg) !important;
+        border-bottom: none !important;
+        padding: 6px 9px !important;
+      }}
+      main[data-view="deck"] #exhibit-layers .irr-strip {{
+        background: var(--surface-subtle) !important;
+        border-top: none !important;
+        border-left: 2px solid var(--navy) !important;
+        padding: 5px 8px !important;
+      }}
+      main[data-view="deck"] #exhibit-cost .risk-strip {{
+        display: block !important;
       }}
       main[data-view="deck"] .exhibit-grid > .exhibit {{
         margin-bottom: 0 !important;
@@ -3575,7 +3925,10 @@ def render_dashboard_html(
         grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
         gap: 20px !important;
       }}
-      main[data-view="deck"] #exhibit-roadmap .phase-cell {{ width: 175px !important; }}
+      main[data-view="deck"] #exhibit-roadmap .phase-cell {{ width: 175px !important; background: var(--bg) !important; }}
+      main[data-view="deck"] #exhibit-roadmap .phase-cell.phase-p0 {{ background: #FCF7F7 !important; }}
+      main[data-view="deck"] #exhibit-roadmap .phase-cell.phase-p1 {{ background: #FCF9F2 !important; }}
+      main[data-view="deck"] #exhibit-roadmap .phase-cell.phase-p2 {{ background: #F4F9F9 !important; }}
       main[data-view="deck"] #exhibit-roadmap .target-col {{ width: 90px !important; white-space: nowrap !important; }}
       main[data-view="deck"] #exhibit-roadmap .kpi-col {{ width: 220px !important; }}
       .anim-bar, .donut-seg, .cost-bar {{
@@ -3657,8 +4010,8 @@ def render_dashboard_html(
       </nav>
       <div class="topbar-actions">
         <div class="view-toggle" role="group" aria-label="Dashboard view mode">
-          <button id="btn-view-deck" class="view-btn" type="button" data-view-target="deck" aria-pressed="true">Deck</button>
-          <button id="btn-view-full" class="view-btn" type="button" data-view-target="full" aria-pressed="false">Full View</button>
+          <button id="btn-view-deck" class="view-btn" type="button" data-view-target="deck" aria-pressed="true">Interactive</button>
+          <button id="btn-view-full-top" class="view-btn" type="button" data-view-target="full" aria-pressed="false">Full Report</button>
         </div>
         <button class="btn-print" type="button" onclick="window.print()">Print / PDF</button>
       </div>
@@ -3666,7 +4019,7 @@ def render_dashboard_html(
   </header>
 
   <main class="container" data-view="deck">
-    <!-- MASTHEAD -->
+    <!-- MASTHEAD (FULL REPORT & PRINT ONLY) -->
     <section class="masthead">
       <div class="section-meta">
         <span class="section-tag"><i aria-hidden="true"></i>{_esc(meta["entity"])}</span>
@@ -3676,7 +4029,7 @@ def render_dashboard_html(
       <p class="hero-sub">{_esc(meta["subheadline"])}</p>
     </section>
 
-    <!-- VISUAL 1: 5-COLUMN KPI RIBBON (PERSISTENT ABOVE STAGE) -->
+    <!-- VISUAL 1: 5-COLUMN KPI RIBBON (FULL REPORT & PRINT; IN INTERACTIVE MODE THESE LIVE IN THE RIGHT RAIL LEDGER) -->
     <section id="sec-kpis" class="kpi-ribbon" aria-label="Headline dormancy KPIs">
       <div class="kpi-cell">
         <div class="kpi-val is-navy">30.7M</div>
@@ -3705,27 +4058,19 @@ def render_dashboard_html(
       </div>
     </section>
 
-    <!-- DECK CONTROLS BAR (VISIBLE IN DECK MODE ONLY) -->
-    <div class="deck-controls deck-only">
-      <div class="deck-tabs" role="tablist" aria-label="Dashboard exhibits">
-        {''.join(deck_tabs_html)}
-      </div>
-      <div class="deck-nav-compact">
-        <span id="deck-counter" class="deck-counter num" aria-live="polite">1 / 5</span>
-        <button id="btn-prev-top" class="deck-step-btn" type="button" aria-label="Previous chart: 05 Roadmap" title="Previous chart: 05 Roadmap">&larr;</button>
-        <button id="btn-next-top" class="deck-step-btn" type="button" aria-label="Next chart: 02 Layers" title="Next chart: 02 Layers">&rarr;</button>
-      </div>
-    </div>
-
-    <!-- DECK WORKSPACE: INTERACTIVE STAGE + CLICKABLE INFO & SOURCES PANEL -->
+    <!-- FULL-VIEWPORT SPLIT WORKSPACE: LEFT = FULL CHART CANVAS, RIGHT = EDITORIAL INFO & SOURCES RAIL -->
     <div class="deck-workspace">
-      <div class="deck-stage-shell">
-        <button id="btn-prev-stage" class="stage-arrow stage-arrow-prev deck-only" type="button" aria-label="Previous chart: 05 Roadmap" title="Previous chart: 05 Roadmap">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-          <span class="arrow-mob-lbl">Previous</span>
-        </button>
+      <div class="chart-plane">
+        <div class="plane-top deck-only">
+          <div class="plane-brand"><i aria-hidden="true"></i>Livin&rsquo; by Mandiri<span class="plane-brand-suffix"> &middot; Dormancy Diagnosis</span></div>
+          <div class="plane-actions">
+            <button id="btn-view-full" class="plane-link" type="button" data-view-target="full" aria-pressed="false">Full report</button>
+            <button class="plane-link btn-print-inline" type="button" onclick="window.print()">Print PDF</button>
+          </div>
+        </div>
 
-        <div class="deck-slides-track">
+        <div class="deck-stage-shell">
+          <div class="deck-slides-track">
           <!-- ROW 1: VISUAL 4 (FUNNEL) + VISUAL 2 (THREE LAYERS DONUT) -->
           <div class="exhibit-grid cols-funnel-layers">
             <!-- EXHIBIT 01: FUNNEL -->
@@ -3924,25 +4269,45 @@ def render_dashboard_html(
               <strong>Sources &amp; basis:</strong> Recommendations and KPI targets from <em>Livin_User_Inactivity_Diagnosis.md</em> &sect;6 and <em>Livin_CoPilot_Financial_Model_v4.xlsx</em> (<em>case-team strategy recommendations</em>). Estimated 24-month Co-Pilot + transformation investment totals ~Rp455B (~Rp85B M0&ndash;M6, ~Rp120B M6&ndash;M12, ~Rp250B M12&ndash;M24 — <em>team estimate</em>).
             </div>
           </article>
+          </div>
+
+          <div class="mob-arrow-row deck-only">
+            <button id="btn-prev-stage" class="stage-arrow stage-arrow-prev" type="button" aria-label="Previous chart: 05 Roadmap" title="Previous chart: 05 Roadmap">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              <span class="arrow-mob-lbl">Previous</span>
+            </button>
+            <button id="btn-next-stage" class="stage-arrow stage-arrow-next" type="button" aria-label="Next chart: 02 Layers" title="Next chart: 02 Layers">
+              <span class="arrow-mob-lbl">Next</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
         </div>
 
-        <button id="btn-next-stage" class="stage-arrow stage-arrow-next deck-only" type="button" aria-label="Next chart: 02 Layers" title="Next chart: 02 Layers">
-          <span class="arrow-mob-lbl">Next</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-          <span class="arrow-desk-lbl">Next</span>
-        </button>
+        <div class="plane-bottom deck-only">
+          <div class="deck-tabs" role="tablist" aria-label="Dashboard exhibits">
+            {''.join(deck_tabs_html)}
+          </div>
+          <span id="deck-counter" class="deck-counter num" aria-live="polite">1 / 5</span>
+        </div>
       </div>
 
-      <!-- CLICKABLE INFO & SOURCES SIDE PANEL (VISIBLE IN DECK MODE ONLY) -->
-      <aside id="deck-side-panel" class="side-panel deck-only" aria-label="Exhibit insight and sources">
+      <!-- RIGHT EDITORIAL INFORMATION & SOURCES RAIL -->
+      <aside id="deck-side-panel" class="side-panel deck-only" aria-label="Exhibit information and sources">
         <div class="side-panel-tabs" role="tablist" aria-label="Side panel view">
-          <button id="tab-panel-info" class="side-tab is-active" type="button" role="tab" aria-selected="true" data-panel-tab="info">Insight &amp; Detail</button>
+          <button id="tab-panel-info" class="side-tab is-active" type="button" role="tab" aria-selected="true" data-panel-tab="info">Information</button>
           <button id="tab-panel-sources" class="side-tab" type="button" role="tab" aria-selected="false" data-panel-tab="sources">
-            Sources &amp; Basis
+            Sources
             <span id="panel-sources-count" class="tab-badge num">{len(exhibit_registry[0]['sources']['citations'])}</span>
           </button>
         </div>
         <div id="side-panel-body" class="side-panel-body" aria-live="polite"></div>
+        <div class="rail-footer">
+          <button id="btn-prev-top" class="rail-nav-btn is-prev" type="button" aria-label="Previous chart: 05 Roadmap" title="Previous chart: 05 Roadmap">&larr; Prev</button>
+          <button id="btn-next-top" class="rail-nav-btn is-next" type="button" aria-label="Next chart: 02 Layers" title="Next chart: 02 Layers">
+            <span id="btn-next-top-label">Next &middot; 02 Layers</span>
+            <span class="rail-arrow-glyph" aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
       </aside>
     </div>
 

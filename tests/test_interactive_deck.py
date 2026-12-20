@@ -77,8 +77,14 @@ def deck_page(browser) -> Iterator[tuple]:
 def test_opens_in_deck_mode_on_exhibit_01(deck_page) -> None:
     page, _, _ = deck_page
     assert page.locator("#deck-counter").inner_text().strip() == "1 / 5"
-    assert page.locator("#btn-view-deck").get_attribute("aria-pressed") == "true"
+    assert page.locator("#btn-view-full").is_visible()
     assert page.locator("#btn-view-full").get_attribute("aria-pressed") == "false"
+
+    # Full-viewport split layout: zero top masthead/KPI ribbon clutter in interactive mode
+    assert not page.locator(".masthead").is_visible()
+    assert not page.locator("#sec-kpis").is_visible()
+    vp = page.evaluate("() => ({ sh: document.documentElement.scrollHeight, ih: window.innerHeight })")
+    assert vp["sh"] <= vp["ih"] + 2, f"Interactive desktop view should fit cleanly in 100vh: {vp}"
 
     assert page.locator("#exhibit-funnel").is_visible()
     for hidden_id in ALL_EXHIBIT_IDS[1:]:
@@ -87,6 +93,10 @@ def test_opens_in_deck_mode_on_exhibit_01(deck_page) -> None:
     assert page.locator("#deck-side-panel").is_visible()
     assert page.locator("#tab-panel-info").get_attribute("aria-selected") == "true"
     assert page.locator("#tab-panel-sources").get_attribute("aria-selected") == "false"
+    # All 5 core headline KPIs remain immediately readable in the right rail on initial load
+    rail_text = page.locator("#deck-side-panel").inner_text()
+    for anchor in ("30.7M", "18.5M", "12.2M", "39.7%", "Rp1.86T"):
+        assert anchor in rail_text, f"Missing headline metric {anchor!r} in right rail on slide 0"
 
 
 def test_stage_arrows_advance_and_wrap_through_all_five_exhibits(deck_page) -> None:
@@ -222,29 +232,33 @@ def test_item_pinning_across_funnel_layers_and_roadmap(deck_page) -> None:
 def test_full_view_toggle_and_print_parity(deck_page) -> None:
     page, _, _ = deck_page
 
-    # Switch to Full View: all 5 exhibits visible, deck chrome hidden
+    # Switch to Full View: all 5 exhibits + masthead + KPI ribbon visible, deck chrome hidden
     page.locator("#btn-view-full").click()
-    assert page.locator("#btn-view-full").get_attribute("aria-pressed") == "true"
+    assert page.locator("#btn-view-full-top").get_attribute("aria-pressed") == "true"
     assert page.locator("#btn-view-deck").get_attribute("aria-pressed") == "false"
+    assert page.locator(".masthead").is_visible()
+    assert page.locator("#sec-kpis").is_visible()
     for ex_id in ALL_EXHIBIT_IDS:
         assert page.locator(f"#{ex_id}").is_visible(), f"{ex_id} should be visible in Full View"
     assert not page.locator("#deck-side-panel").is_visible()
     assert not page.locator("#btn-next-stage").is_visible()
 
-    # Switch back to Deck Mode
+    # Switch back to Interactive split view
     page.locator("#btn-view-deck").click()
-    assert page.locator("#btn-view-deck").get_attribute("aria-pressed") == "true"
     assert page.locator("#deck-side-panel").is_visible()
+    assert not page.locator(".masthead").is_visible()
     assert page.locator("#exhibit-funnel").is_visible()
     assert not page.locator("#exhibit-layers").is_visible()
 
-    # Print media parity: forces all 5 exhibits visible and hides deck chrome even from Deck Mode
+    # Print media parity: forces all 5 exhibits + KPIs visible and hides deck chrome even from Deck Mode
     page.emulate_media(media="print")
+    assert page.locator(".masthead").is_visible()
+    assert page.locator("#sec-kpis").is_visible()
     for ex_id in ALL_EXHIBIT_IDS:
         assert page.locator(f"#{ex_id}").is_visible(), f"{ex_id} must be visible in @media print"
     assert not page.locator("#deck-side-panel").is_visible()
     assert not page.locator("#btn-next-stage").is_visible()
-    assert not page.locator(".deck-controls").is_visible()
+    assert not page.locator(".plane-bottom").is_visible()
 
 
 @pytest.mark.parametrize("viewport", [{"width": 1440, "height": 900}, {"width": 390, "height": 844}])
@@ -262,22 +276,40 @@ def test_zero_horizontal_overflow_desktop_and_mobile(browser, viewport: dict[str
         for slide_idx in range(5):
             page.locator(f'[data-slide="{slide_idx}"]').click()
             metrics = page.evaluate(
-                "() => ({ scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth })"
+                """() => {
+                  const stage = document.querySelector('.deck-stage-shell');
+                  return {
+                    scrollW: document.documentElement.scrollWidth,
+                    innerW: window.innerWidth,
+                    stageScrollH: stage ? stage.scrollHeight : 0,
+                    stageClientH: stage ? stage.clientHeight : 0
+                  };
+                }"""
             )
             assert metrics["scrollW"] <= metrics["innerW"] + 1, (
                 f"Horizontal overflow at {viewport['width']}px on slide {slide_idx}: {metrics}"
             )
+            if viewport["width"] >= 1440:
+                assert metrics["stageScrollH"] <= metrics["stageClientH"] + 2, (
+                    f"Desktop stage vertical clipping on slide {slide_idx}: {metrics}"
+                )
 
-        # Verify topbar controls fit within viewport with zero clipping
-        for sel in ("#btn-view-deck", "#btn-view-full", ".btn-print"):
+        # Verify interactive top controls fit within viewport with zero clipping
+        for sel in ("#btn-view-full", ".btn-print-inline"):
             box = page.locator(sel).bounding_box()
-            assert box is not None, f"Topbar control {sel} should be visible at {viewport['width']}px"
+            assert box is not None, f"Interactive control {sel} should be visible at {viewport['width']}px"
             assert box["x"] >= 0 and box["x"] + box["width"] <= viewport["width"] + 1, (
-                f"Topbar control {sel} clipped at {viewport['width']}px: {box}"
+                f"Interactive control {sel} clipped at {viewport['width']}px: {box}"
             )
 
-        # Check Full View overflow as well
+        # Check Full View topbar + overflow as well
         page.locator("#btn-view-full").click()
+        for sel in ("#btn-view-deck", "#btn-view-full-top", ".btn-print"):
+            box = page.locator(sel).bounding_box()
+            assert box is not None, f"Full-view topbar control {sel} should be visible at {viewport['width']}px"
+            assert box["x"] >= 0 and box["x"] + box["width"] <= viewport["width"] + 1, (
+                f"Full-view topbar control {sel} clipped at {viewport['width']}px: {box}"
+            )
         metrics_full = page.evaluate(
             "() => ({ scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth })"
         )
