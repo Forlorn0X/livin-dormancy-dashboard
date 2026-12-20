@@ -1,0 +1,3 @@
+# Generated outputs compared byte-for-byte in CI must keep LF endings on all OSes.
+data/summary_metrics.json text eol=lf
+dashboard/livin_dormancy_dashboard.html text eol=lf
