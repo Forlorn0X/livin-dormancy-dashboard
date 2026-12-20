@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run data & reconciliation gates
+        run: python build.py --check-only
+
+      - name: Check generated dashboard & summary are not stale
+        run: |
+          python build.py --out-html "$RUNNER_TEMP/dashboard.html" --out-summary "$RUNNER_TEMP/summary.json"
+          python -c "import pathlib,sys; a=pathlib.Path('data/summary_metrics.json').read_bytes(); b=pathlib.Path(sys.argv[1]).read_bytes(); sys.exit('data/summary_metrics.json is stale; re-run: python build.py' if a != b else 0)" "$RUNNER_TEMP/summary.json"
+          python -c "import pathlib,sys; a=pathlib.Path('dashboard/livin_dormancy_dashboard.html').read_bytes(); b=pathlib.Path(sys.argv[1]).read_bytes(); sys.exit('dashboard/livin_dormancy_dashboard.html is stale; re-run: python build.py' if a != b else 0)" "$RUNNER_TEMP/dashboard.html"
+
+      - name: Run pytest suite
+        run: python -m pytest tests -q
+
+  # NOTE: Keep repository PRIVATE until Billions Mini Case Competition 2026 rules allow publishing.
+  # When ready to publish on GitHub Pages, enable Settings -> Pages -> Source: GitHub Actions.
+  pages:
+    name: Deploy dashboard to GitHub Pages
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_PAGES_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble static site (HTML + PDF only)
+        run: |
+          mkdir -p _site/dashboard
+          cp index.html .nojekyll _site/
+          cp dashboard/livin_dormancy_dashboard.html dashboard/livin_dormancy_dashboard.pdf _site/dashboard/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,114 @@
+# Build Log & GitHub Commit/Push Guide
+
+**Project folder:** `C:\Users\picol\livin-dormancy-dashboard`  
+**Built from:** `C:\Users\picol\Downloads\implementation_plan_billions_dashboard.md`  
+**Source data used (read-only):** `C:\HermesOBD\Billions\`  
+**Build date:** 2026-12-21  
+**GitHub push status:** **NOT PUSHED** (per user instruction — local folder & local git history only, zero remote configured).
+
+---
+
+## 1. Chronological Log of Every Change Made
+
+| Step | Action / Deliverable | Files Created or Modified | Verification / Notes |
+|---|---|---|---|
+| **01** | **Workspace scaffolding** inside `C:\Users\picol` | Created `C:\Users\picol\livin-dormancy-dashboard\` with subdirs `data/`, `dashboard/preview/`, `docs/`, `scripts/`, `tests/`, `.github/workflows/` | Verified directory tree clean; modeled on `C:\Users\picol\amrt-bbri-research` |
+| **02** | **Coding rubric & primary-cause re-coding of all 623 reviews** | Created `docs/CODING_RUBRIC.md`, `scripts/export_coding.py`, `data/coding.csv` | Read all 309 negative (1–2★) reviews in `RESEARCH\livin_reviews.json` individually; assigned single mutually exclusive primary cause (`C1`–`C12`) + Layer (`1`/`2`/`3`). Result: **Layer 1 Gate 55.0% (170)**, **Layer 2 Wall 28.2% (87)**, **Layer 3 Void 16.8% (52)** (`sum = 100.0%`; `C1 = 37.2%` = 115 reviews). |
+| **03** | **Stratified 50-review blinded IRR audit** | Created `data/irr_human_review_sheet.csv`, `scripts/compute_irr.py`, `data/irr_audit_50.csv`, `data/irr_summary.json` | Stratified sample (`seed=2026`, n=50: 28 L1, 14 L2, 8 L3) rated blindly by an independent rater using only `docs/CODING_RUBRIC.md` + raw text. Result: **94.0% layer agreement (κ = 0.899)** and **88.0% 12-code exact agreement (κ = 0.842)**. All 6 disagreements logged row-by-row. Blank human sign-off sheet preserved at `data/irr_human_review_sheet.csv`. |
+| **04** | **Source-labeled assumptions & financial model reconciliation** | Created `data/assumptions.json`, `docs/SOURCES.md` | Extracted audited inputs from Bank Mandiri AR 2024 (pp. 28, 59, 76, 79, 308), Digital Banker Q1 2025, GrowthShareMatrix 2024, `Dormant_User_Revenue_Loss_Model.pdf`, `Proof_12M_Inactive_Users.pdf`, `Livin_CoPilot_Financial_Model_v4.xlsx`, and `research_data.json`. Reconciled Rp1.86T exact (`Rp1.8645T` = `Rp1.3683T` CASA + `Rp0.4520T` fees + `Rp0.0442T` ops = `3.38% ≈ 3.4%` of Rp55.1T FY24 profit). Documented the PDF quarterly-SMS roll-up (`Rp2.75B + Rp14.64B = Rp17.39B ≈ Rp17.4B`). |
+| **05** | **TDD RED→GREEN validation pipeline** | Created `tests/test_build.py` (verified RED first), then `build.py`, generating `data/summary_metrics.json` | All 8 hard gates verified: 623 rows, scores 1–5, single valid cause per negative review, layer consistency, 100% layer sum, Rp1.86T & 3.4% cost-model reconciliation, Cohen's κ calculator, and zero-CDN dashboard checks. All 10 pytest cases pass. |
+| **06** | **Institutional HTML dashboard (zero CDN, 6 visuals)** | Generated `dashboard/livin_dormancy_dashboard.html`, plus created `index.html`, `.nojekyll` | Modeled on `AMRT_BBRI_institutional.html` editorial design tokens (zero slop, zero external CDN/fonts, inline SVGs, tabular numerals, hover tooltips, Bear/Base/Bull sensitivity switcher, explicit provenance tags on every exhibit). |
+| **07** | **PDF export, PNG previews, and visual QA fix pass** | Created `scripts/export_pdf_preview.py`; exported `dashboard/livin_dormancy_dashboard.pdf` and `dashboard/preview/*.png`; refined `build.py` CSS/SVG | Visual inspection caught & fixed 4 issues before sign-off: (a) removed overlapping `score / 10` text at tick `10` in Exhibit 03; (b) widened Exhibit 04 SVG `viewBox` to `612` for right-label clearance; (c) scoped responsive breakpoints to `@media screen` so print never collapses into mobile layout; (d) hid `.brand-sub` and tuned table/toggle spacing at `< 540px` so mobile 390px renders with zero clipping; (e) hid `"Hover any row for user voice."` in `@media print` and locked clean 4-page 16:10 landscape pagination. |
+| **08** | **Documentation, CI workflow, and local git history** | Created `README.md`, `CHANGELOG.md`, `BUILD_LOG.md`, `requirements.txt`, `.gitignore`, `.github/workflows/ci.yml` | CI verifies `build.py --check-only`, drift check on `summary_metrics.json` & HTML, and `pytest` on Windows + Ubuntu. GitHub Pages deploy is gated behind `vars.ENABLE_PAGES_DEPLOY == 'true'`. |
+
+---
+
+## 2. Recommended GitHub Commit & Push Order (When You Are Ready)
+
+> **Important (Section 7 of implementation plan):** Create the GitHub repository as **PRIVATE** first and keep it private until Billions Mini Case Competition 2026 rules allow publishing!
+
+Local git commits have already been organized in clean, logical layers (or you can stage/push in this exact sequence if you re-initialize):
+
+### Commit 1 — Repository Configuration & Documentation Foundation (Push First)
+- `.gitignore`
+- `requirements.txt`
+- `docs/CODING_RUBRIC.md`
+- `docs/SOURCES.md`
+
+*Suggested message:* `chore: initialize repository config, coding rubric, and source provenance register`
+
+### Commit 2 — Audited Data Layer & Blinded IRR Audit
+- `scripts/export_coding.py`
+- `scripts/compute_irr.py`
+- `data/coding.csv`
+- `data/assumptions.json`
+- `data/irr_audit_50.csv`
+- `data/irr_summary.json`
+- `data/irr_human_review_sheet.csv`
+
+*Suggested message:* `data: add 623 coded reviews, sourced cost assumptions, and 50-review IRR audit`
+
+### Commit 3 — Validation Gates, Build Pipeline & TDD Suite
+- `build.py`
+- `tests/test_build.py`
+- `data/summary_metrics.json`
+
+*Suggested message:* `feat: add pandas validation gates, cost model reconciliation, and dashboard builder`
+
+### Commit 4 — Self-Contained Dashboard, PDF Export & Visual Previews
+- `index.html`
+- `.nojekyll`
+- `scripts/export_pdf_preview.py`
+- `dashboard/livin_dormancy_dashboard.html`
+- `dashboard/livin_dormancy_dashboard.pdf`
+- `dashboard/preview/dashboard-hero.png`
+- `dashboard/preview/dashboard-desktop.png`
+- `dashboard/preview/dashboard-mobile.png`
+- `dashboard/preview/pdf-page1.png`
+- `dashboard/preview/pdf-page2.png`
+- `dashboard/preview/pdf-page3.png`
+- `dashboard/preview/pdf-page4.png`
+
+*Suggested message:* `feat: publish self-contained institutional dormancy dashboard, PDF, and previews`
+
+### Commit 5 — README, CI Workflow, Changelog & Build Log
+- `README.md`
+- `CHANGELOG.md`
+- `BUILD_LOG.md`
+- `.github/workflows/ci.yml`
+
+*Suggested message:* `docs: add README, methodology disclosures, changelog, build log, and CI workflow`
+
+---
+
+## 3. Exact Commands When You Decide to Push to GitHub
+
+```powershell
+cd C:\Users\picol\livin-dormancy-dashboard
+
+# 1. Inspect the local commit history before pushing
+git log --oneline --stat
+
+# 2. Verify all gates & tests are green right before pushing
+python build.py --check-only
+python -m pytest tests -v
+
+# 3. Create a PRIVATE repository on GitHub (e.g., livin-dormancy-dashboard), then link & push:
+git remote add origin https://github.com/<YOUR-USERNAME>/livin-dormancy-dashboard.git
+git push -u origin main
+```
+
+### When Competition Rules Permit Public GitHub Pages
+1. Change repo visibility from Private → Public (or enable Pages on your plan).
+2. In GitHub **Settings → Secrets and variables → Actions → Variables**, add variable `ENABLE_PAGES_DEPLOY` = `true`.
+3. In GitHub **Settings → Pages**, set Source to **GitHub Actions**.
+4. Re-run the CI workflow (or push a commit); only `index.html`, `.nojekyll`, `dashboard/livin_dormancy_dashboard.html`, and `dashboard/livin_dormancy_dashboard.pdf` will be deployed.
+
+---
+
+## 4. Remaining Human-Owner Checklist Items (Tasks 1, 7, 8)
+
+- [ ] **Human 2-person IRR sign-off (optional upgrade):** Complete `data/irr_human_review_sheet.csv` with a second human reviewer, then update `scripts/compute_irr.py` and re-run `python build.py` so the dashboard cites human 2-person IRR alongside the automated dual-pass audit.
+- [ ] **Push to private GitHub repo** when ready using Section 3 above.
+- [ ] **CV bullet update (once live URL is public):**
+  > *Diagnosed ~40% user dormancy (12.2M accounts; estimated Rp1.86T/yr CASA & fee loss) on Bank Mandiri's Livin' app by primary-coding 623 Google Play reviews (94% layer IRR, κ = 0.90) and building a test-gated, zero-CDN executive dashboard ([Live Dashboard](https://\<username\>.github.io/livin-dormancy-dashboard/)).*

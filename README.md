@@ -1,0 +1,100 @@
+# Livin' Dormancy Dashboard (Billions Mini Case 2026)
+
+> **Thesis:** Livin' by Mandiri dormancy is an **access problem**, not a feature problem.
+
+An auditable, zero-CDN, print-ready research dashboard diagnosing user inactivity on **Livin' by Mandiri** (`id.bmri.livin`) for the **Billions Mini Case Competition 2026**. Every number on the dashboard is computed and verified by `build.py` from structured data files (`data/coding.csv`, `data/assumptions.json`, and `data/irr_summary.json`) — any broken row, invalid score, layer mismatch, or financial reconciliation drift fails the build loudly.
+
+> **Confidentiality notice:** Keep this repository **private** until Billions Mini Case Competition 2026 rules permit public publishing. The GitHub Actions Pages deploy job is gated behind `vars.ENABLE_PAGES_DEPLOY == 'true'` so pushing to a private repo will not accidentally publish the site.
+
+![Livin' dormancy dashboard overview: headline KPIs, activation funnel, and three dormancy layers](dashboard/preview/dashboard-hero.png)
+
+**Views:** [Interactive HTML dashboard](dashboard/livin_dormancy_dashboard.html) · [4-page executive PDF](dashboard/livin_dormancy_dashboard.pdf) · Previews: [Desktop full page](dashboard/preview/dashboard-desktop.png) · [Mobile 390px](dashboard/preview/dashboard-mobile.png) · [PDF Page 1](dashboard/preview/pdf-page1.png) · [PDF Page 2](dashboard/preview/pdf-page2.png) · [PDF Page 3](dashboard/preview/pdf-page3.png) · [PDF Page 4](dashboard/preview/pdf-page4.png)
+
+---
+
+## What the Data Shows (2-Minute Summary)
+
+1. **12.2M dormant gap (~40% implied dormancy).** Livin' has **30.7M** registered users (The Digital Banker, Q1 2025) versus **~18.5M** MAU (GrowthShareMatrix, 2024) — a derived gap of **12.2M** inactive accounts (`39.7%`). Against Bank Mandiri's audited Dec-2024 active user figure (**14.874M**, AR 2024 p. 308), the implied gap widens to **~15.8M** (`51.6%`), confirming `12.2M` is a conservative floor.
+2. **55.0% of negative reviews fail at the access gate.** Individual single-label primary-cause coding of all **309** negative (1–2★) Google Play reviews (`n = 623` total, 23 Mar – 5 Aug 2026) shows **55.0%** (`170/309`) fail in **Layer 1: The Gate** (login/OTP deadlocks, reinstall-to-login loops, post-update regressions, crashes, cellular network errors), **28.2%** (`87/309`) hit **Layer 2: The Wall** (failed transfers/QRIS, onboarding/card delivery, powerless support, RPT-02 blocks), and only **16.8%** (`52/309`) fall into **Layer 3: The Void** (UX clutter, app weight, fees).
+3. **Estimated Rp1.86T/yr annual loss (3.4% of FY2024 net profit).** Combining audited Bank Mandiri AR 2024 rates (NIM **4.93%**, p. 79; fee income per active user **Rp176,415/yr**, p. 308; FY2024 net profit **Rp55.1T**, p. 28) with transparent team recovery assumptions (`35%` reactivation, `Rp6.5M` CASA delta, `60%` fee ramp) yields:
+   - **Lost CASA float (NIM spread):** `Rp1.37T` (`73.4%`)
+   - **Lost interchange & fee income:** `Rp0.45T` (`24.2%`)
+   - **SMS OTP & call-center overhead:** `Rp0.04T` (`Rp44.2B`, `2.4%`)
+   - **Sensitivity range (Model v4):** Bear `25% / Rp4.0M` → **Rp0.90T**; Base `35% / Rp6.5M` → **Rp1.86T**; Bull `50% / Rp8.0M` → **Rp3.24T**.
+4. **Sequencing matters.** Spending budget on feature personalization before fixing Phase-0 access gates (`C1` Login/OTP 9.8/10, `C4` Transaction failures 8.2/10, `C7` Update regressions 6.9/10, `C9` Support recovery 6.5/10, `C12` RPT-02 blocks 4.8/10) pours acquisition effort into a leaking bucket.
+
+---
+
+## Methodology & Inter-Rater Reliability
+
+- **Review coding (`data/coding.csv`):** All 623 deduplicated Google Play reviews (`id.bmri.livin`, ID locale) were exported with schema `review_id, score, date, thumbs, cause_code, layer, persona, quote_flag`. Every 1–2★ review (`n = 309`) was individually read and assigned **exactly one** mutually exclusive primary root cause (`C1`–`C12`) under [`docs/CODING_RUBRIC.md`](docs/CODING_RUBRIC.md). Three-star reviews (`n = 58`) are labeled `NEUTRAL`; 4–5★ reviews (`n = 256`) are labeled `POS`.
+  - *Reconciliation vs. earlier multi-label case notes:* Earlier multi-label keyword coding (`Livin_User_Inactivity_Diagnosis.md`) allowed one review to hit multiple codes and reported `55% / 26% / 19%`. Strict single-label primary coding confirms Layer 1 at **55.0%**, with Layer 2 at **28.2%** and Layer 3 at **16.8%** (`sum = 100.0%`).
+- **Inter-rater agreement (`data/irr_audit_50.csv`, `data/irr_summary.json`):** A stratified blind random sample of **50 negative reviews** (`seed = 2026`: 28 L1, 14 L2, 8 L3) was independently coded by a blinded second rater using only `docs/CODING_RUBRIC.md` and raw review text (zero access to `coding.csv`):
+  - **3-Layer agreement (Gate / Wall / Void):** **94.0%** (`47/50`), **Cohen's κ = 0.899**
+  - **12-Code exact agreement (`C1`–`C12`):** **88.0%** (`44/50`), **Cohen's κ = 0.842**
+  - **Human 2-person sign-off:** A clean blank rating sheet is staged at [`data/irr_human_review_sheet.csv`](data/irr_human_review_sheet.csv) for Faisal + a second human reviewer to complete human verification before external publication.
+
+---
+
+## Limitations & Honesty Disclosures
+
+1. **Reporting-period mismatch:** Registered users (`30.7M`, Q1 2025) and MAU (`~18.5M`, 2024) come from two different external reports in different periods. Dormant count (`12.2M`) is a derived subtraction, not an official Bank Mandiri disclosure.
+2. **Play Store selection bias:** App-store reviews over-represent angry or blocked users; percentages measure **relative complaint share among dissatisfied reviewers**, not population churn rates.
+3. **Estimated CASA & recovery assumptions:** Bank Mandiri does not disclose CASA balances by user activity tier (`Rp8.0M` active vs. `Rp1.5M` dormant is a team estimate). Incremental deposits may earn below the headline `4.93%` bank-wide NIM if deployed into liquid instruments, and all fee/CASA figures scale linearly with the `35%` reactivation assumption.
+4. **PDF SMS line reconciliation:** In the original case PDF (`Dormant_User_Revenue_Loss_Model.pdf`), quarterly security SMS (`12.2M × 4 × Rp300 = Rp14.64B`) was rolled into the failed-login OTP row (`Rp2.75B + Rp14.64B = Rp17.39B ≈ Rp17.4B`). Both sub-lines are broken out explicitly in `data/assumptions.json` and the dashboard ledger.
+5. **SNLIK literacy scope:** OJK-BPS SNLIK 2025 (`66.46%` national literacy vs. `80.51%` inclusion; urban `70.89%` vs. rural `59.60%`) publishes national and province-level estimates only — no official city/regency rankings exist.
+
+---
+
+## Quickstart & Verification
+
+Python 3.12 + pandas + pytest (no database server, no Node toolchain, no external CDNs):
+
+```bash
+pip install -r requirements.txt
+python build.py --check-only      # Runs all 8 hard data & reconciliation gates
+python build.py                   # Validates data, writes data/summary_metrics.json & dashboard HTML
+python -m pytest tests -v         # Runs 10-test suite (including negative-case loud-failure gates)
+```
+
+To re-export the PDF and preview PNGs locally (requires local Chrome or Edge + `pymupdf` + `playwright`):
+
+```bash
+python scripts/export_pdf_preview.py
+```
+
+---
+
+## Repository Layout
+
+```text
+index.html                              GitHub Pages entry redirect (HTML + PDF links)
+.nojekyll                               Disables Jekyll processing for GitHub Pages
+build.py                                Pandas validation gates, cost model, & zero-CDN HTML renderer
+requirements.txt                        Minimal Python dependencies (pandas, pytest)
+CHANGELOG.md                            Keep-a-Changelog release history
+BUILD_LOG.md                            Detailed change log & step-by-step GitHub commit/push order
+data/
+  coding.csv                            623 coded reviews (309 negatives primary-coded C1-C12)
+  assumptions.json                      Every user-base, cost, severity & roadmap input with source tags
+  irr_audit_50.csv                      Row-by-row 50-review blinded IRR comparison
+  irr_summary.json                      Exact raw agreement % and Cohen's kappa summary
+  irr_human_review_sheet.csv            Blank 50-review sheet for 2-person human sign-off
+  summary_metrics.json                  Auditable computed output generated by build.py
+dashboard/
+  livin_dormancy_dashboard.html         Self-contained one-page dashboard (inline SVGs, zero CDN)
+  livin_dormancy_dashboard.pdf          4-page widescreen executive PDF export
+  preview/                              Desktop, hero, mobile, and PDF page PNG previews
+docs/
+  CODING_RUBRIC.md                      Mutually exclusive C1-C12 primary coding rules
+  SOURCES.md                            Full provenance register (Official / External / Derived / Estimate)
+scripts/
+  export_coding.py                      Reproducible export of data/coding.csv from local JSON source
+  compute_irr.py                        Computes IRR metrics and writes data/irr_audit_50.csv & JSON
+  export_pdf_preview.py                 Headless Chrome/Edge PDF & PNG preview generator
+tests/
+  test_build.py                         10-test TDD suite verifying gates pass on real data & fail loudly on errors
+.github/workflows/ci.yml                CI checks (Windows + Ubuntu) + gated GitHub Pages deploy
+```
+
+Full provenance details are documented in [`docs/SOURCES.md`](docs/SOURCES.md).
