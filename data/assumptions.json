@@ -1,0 +1,511 @@
+{
+  "meta": {
+    "project": "Livin' Dormancy Dashboard (Billions Mini Case 2026)",
+    "headline": "Livin' dormancy is an access problem, not a feature problem",
+    "subheadline": "12.2M registered Livin' by Mandiri users (~40%) are dormant — an estimated Rp1.86T/yr revenue and CASA float loss (3.4% of FY2024 net profit). Primary-cause audit of 309 negative Play Store reviews confirms 55% fail at the access gate before reaching any feature.",
+    "entity": "PT Bank Mandiri (Persero) Tbk · Livin' by Mandiri",
+    "case_context": "Billions Mini Case Competition 2026",
+    "dataset_window": "23 Mar – 5 Aug 2026 (n = 623 Google Play reviews; 309 negative 1–2★)",
+    "last_updated": "2026-12-21",
+    "confidentiality_note": "Keep repository private until competition rules permit public release."
+  },
+  "user_base": {
+    "registered_users": {
+      "value": 30700000,
+      "display": "30.7M",
+      "period": "Q1 2025",
+      "source": "The Digital Banker — Banking on Experience (Q1 2025)",
+      "origin": "external-research",
+      "notes": "All registered Livin' accounts (active + inactive). Different reporting period from 2024 MAU."
+    },
+    "mau": {
+      "value": 18500000,
+      "display": "~18.5M",
+      "period": "2024",
+      "source": "GrowthShareMatrix — Porter's Five Forces of Bank Mandiri (2024)",
+      "origin": "external-research",
+      "notes": "Approximate Monthly Active Users (30-day active window). Older period than Q1 2025 registered base."
+    },
+    "ar2024_active_users": {
+      "value": 14874000,
+      "display": "14.874M",
+      "period": "Dec 2024",
+      "source": "Bank Mandiri Annual Report 2024, p. 308 (Audited)",
+      "origin": "official",
+      "notes": "Audited active user count. Against 30.7M registered, implies an even wider conservative ceiling of ~15.8M inactive (51.6%)."
+    },
+    "dormant_users": {
+      "formula": "registered_users - mau",
+      "display": "12.2M",
+      "origin": "derived",
+      "source": "Derived subtraction: 30.7M registered (Q1 2025) − 18.5M MAU (2024)",
+      "notes": "Not an official Bank Mandiri figure; combines two reporting periods (Q1 2025 vs. 2024)."
+    },
+    "dormancy_rate": {
+      "formula": "(registered_users - mau) / registered_users",
+      "display": "~40%",
+      "origin": "derived",
+      "source": "Derived: 12.2M / 30.7M = 39.7%",
+      "notes": "Directional dormancy share across mismatched periods; AR2024 active base yields 51.6%."
+    },
+    "pillar_a_reactivation_target": {
+      "formula": "(registered_users - mau) * activation_rate_base",
+      "display": "+4.3M",
+      "target_mau_display": "22.8M",
+      "origin": "team-estimate",
+      "source": "Team estimate: 35% of 12.2M dormant reactivated after Phase-0 access fix (Livin_CoPilot_Financial_Model_v4.xlsx)"
+    }
+  },
+  "cost_model": {
+    "parameters": {
+      "livin_fee_income_fy2024_idr": {
+        "value": 2624000000000,
+        "unit": "IDR/year",
+        "source": "Bank Mandiri Annual Report 2024, p. 308",
+        "origin": "official",
+        "label": "Livin' fee-based income (FY2024)"
+      },
+      "livin_active_users_ar2024": {
+        "value": 14874000,
+        "unit": "users",
+        "source": "Bank Mandiri Annual Report 2024, p. 308",
+        "origin": "official",
+        "label": "Livin' active users (Dec 2024)"
+      },
+      "mandiri_net_profit_fy2024_idr": {
+        "value": 55100000000000,
+        "unit": "IDR/year",
+        "source": "Bank Mandiri Annual Report 2024, p. 28",
+        "origin": "official",
+        "label": "Bank Mandiri FY2024 net profit"
+      },
+      "mandiri_total_casa_fy2024_idr": {
+        "value": 1271200000000000,
+        "unit": "IDR",
+        "source": "Bank Mandiri Annual Report 2024, p. 76",
+        "origin": "official",
+        "label": "Bank Mandiri total CASA (FY2024)"
+      },
+      "mandiri_casa_ratio_fy2024": {
+        "value": 0.7483,
+        "unit": "ratio",
+        "source": "Bank Mandiri Annual Report 2024, p. 59",
+        "origin": "official",
+        "label": "Bank Mandiri CASA ratio (FY2024)"
+      },
+      "mandiri_nim_fy2024": {
+        "value": 0.0493,
+        "unit": "ratio",
+        "source": "Bank Mandiri Annual Report 2024, p. 79",
+        "origin": "official",
+        "label": "Bank Mandiri Net Interest Margin (FY2024)"
+      },
+      "activation_rate_base": {
+        "value": 0.35,
+        "unit": "ratio",
+        "source": "Team estimate (Dormant_User_Revenue_Loss_Model.pdf; v4 model Base)",
+        "origin": "team-estimate",
+        "label": "Dormant recovery rate if access fixed"
+      },
+      "fee_ramp_haircut_base": {
+        "value": 0.60,
+        "unit": "ratio",
+        "source": "Team estimate (conservative 12–18m ramp for newly reactivated users)",
+        "origin": "team-estimate",
+        "label": "Reactivated user fee generation vs. veteran active"
+      },
+      "active_user_casa_idr": {
+        "value": 8000000,
+        "unit": "IDR/user",
+        "source": "Team estimate (not published by Mandiri; active salary + buffer balance)",
+        "origin": "team-estimate",
+        "label": "Estimated active Livin' user CASA balance"
+      },
+      "dormant_user_casa_idr": {
+        "value": 1500000,
+        "unit": "IDR/user",
+        "source": "Team estimate (not published by Mandiri; minimum-balance holders)",
+        "origin": "team-estimate",
+        "label": "Estimated dormant Livin' user CASA balance"
+      },
+      "sms_otp_unit_cost_idr": {
+        "value": 300,
+        "unit": "IDR/SMS",
+        "source": "Industry benchmark (Indonesia bulk SMS OTP rate)",
+        "origin": "industry-benchmark",
+        "label": "Bulk SMS OTP unit cost"
+      },
+      "call_center_unit_cost_idr": {
+        "value": 20000,
+        "unit": "IDR/call",
+        "source": "Industry benchmark (Indonesian bank contact-center cost/call)",
+        "origin": "industry-benchmark",
+        "label": "Call-center cost per access-issue call"
+      },
+      "password_reset_unit_cost_idr": {
+        "value": 5000,
+        "unit": "IDR/reset",
+        "source": "Team estimate (Dormant_User_Revenue_Loss_Model.pdf: 12.2M × 12% × Rp5,000 = Rp7.32B)",
+        "origin": "team-estimate",
+        "label": "Password reset support/system unit overhead"
+      },
+      "dormant_login_attempt_rate": {
+        "value": 0.25,
+        "unit": "ratio/year",
+        "source": "Team estimate (Dormant_User_Revenue_Loss_Model.pdf)",
+        "origin": "team-estimate",
+        "label": "Share of dormant users attempting login annually"
+      },
+      "otps_per_failed_session": {
+        "value": 3,
+        "unit": "SMS/attempt",
+        "source": "Team estimate (initial + retry + fallback OTP)",
+        "origin": "team-estimate",
+        "label": "Average OTP messages per failed login session"
+      },
+      "periodic_security_sms_per_year": {
+        "value": 4,
+        "unit": "SMS/user/year",
+        "source": "Industry standard practice (quarterly security/alert SMS; combined into Rp17.4B SMS line in PDF)",
+        "origin": "industry-benchmark",
+        "label": "Periodic security SMS per dormant user per year"
+      },
+      "dormant_support_call_rate": {
+        "value": 0.08,
+        "unit": "ratio/year",
+        "source": "Team estimate (Dormant_User_Revenue_Loss_Model.pdf)",
+        "origin": "team-estimate",
+        "label": "Share of dormant users calling support annually"
+      },
+      "dormant_password_reset_rate": {
+        "value": 0.12,
+        "unit": "ratio/year",
+        "source": "Team estimate (Dormant_User_Revenue_Loss_Model.pdf)",
+        "origin": "team-estimate",
+        "label": "Share of dormant users triggering password reset annually"
+      }
+    },
+    "scenarios": {
+      "bear": {
+        "label": "Bear (Conservative)",
+        "activation_rate": 0.25,
+        "fee_ramp_haircut": 0.50,
+        "casa_delta_idr": 4000000,
+        "nim": 0.0480,
+        "source": "Livin_CoPilot_Financial_Model_v4.xlsx (Assumptions, Row 50)",
+        "origin": "team-estimate"
+      },
+      "base": {
+        "label": "Base (Central)",
+        "activation_rate": 0.35,
+        "fee_ramp_haircut": 0.60,
+        "casa_delta_idr": 6500000,
+        "nim": 0.0493,
+        "source": "Livin_CoPilot_Financial_Model_v4.xlsx (Assumptions, Row 51) & Dormant_User_Revenue_Loss_Model.pdf",
+        "origin": "team-estimate"
+      },
+      "bull": {
+        "label": "Bull (Optimistic)",
+        "activation_rate": 0.50,
+        "fee_ramp_haircut": 0.70,
+        "casa_delta_idr": 8000000,
+        "nim": 0.0500,
+        "source": "Livin_CoPilot_Financial_Model_v4.xlsx (Assumptions, Row 52)",
+        "origin": "team-estimate"
+      }
+    },
+    "expected_reconciliation": {
+      "total_loss_idr_tn_2dp": 1.86,
+      "pct_fy2024_net_profit_1dp": 3.4,
+      "casa_float_loss_idr_tn_2dp": 1.37,
+      "fee_loss_idr_tn_2dp": 0.45,
+      "ops_overhead_idr_tn_2dp": 0.04,
+      "ops_overhead_idr_bn_1dp": 44.2
+    },
+    "vulnerabilities": [
+      "CASA balance delta (Rp8.0M active vs. Rp1.5M dormant = Rp6.5M) is estimated, not published by Bank Mandiri.",
+      "Incremental CASA may earn below headline 4.93% NIM if deployed into liquid securities rather than loans.",
+      "All fee and CASA figures scale linearly with the assumed 35% reactivation rate (Bear 25% → Rp0.90T; Bull 50% → Rp3.24T).",
+      "In the original PDF cost table, quarterly security SMS (Rp14.64B) was folded into the Failed-login OTP row (Rp2.75B + Rp14.64B = Rp17.39B ≈ Rp17.4B); both lines are broken out explicitly here."
+    ]
+  },
+  "layers": {
+    "1": {
+      "name": "Layer 1: The Gate",
+      "short_name": "The Gate",
+      "tagline": "Can't get in (Access & reliability)",
+      "color": "#B33A2B",
+      "prior_md_share_pct": 55,
+      "description": "Login/OTP deadlocks, reinstall-to-login loops, post-update regressions, force-closes, and network sensitivity."
+    },
+    "2": {
+      "name": "Layer 2: The Wall",
+      "short_name": "The Wall",
+      "tagline": "Gets in, hits a barrier (Usability & recovery)",
+      "color": "#B57614",
+      "prior_md_share_pct": 26,
+      "description": "Failed transactions at moment of need, onboarding/KYC & card delivery friction, powerless support, and RPT-02 blocks."
+    },
+    "3": {
+      "name": "Layer 3: The Void",
+      "short_name": "The Void",
+      "tagline": "Can use it, doesn't want to (Value & footprint)",
+      "color": "#0B5C59",
+      "prior_md_share_pct": 19,
+      "description": "Super-app clutter, heavy RAM/storage footprint on low-end phones, and admin/top-up fee irritation."
+    }
+  },
+  "cause_codes": [
+    {
+      "code": "C1",
+      "name": "Login / OTP & auth failure",
+      "layer": 1,
+      "severity_score": 9.8,
+      "severity_band": "CRITICAL",
+      "fix_phase": "Phase 0",
+      "prior_multilabel_hits": 113,
+      "prior_multilabel_pct": 37,
+      "quote_en": "Every time I want to log in, I have to delete the app and reinstall it just to get past the logo.",
+      "quote_review_id": "REV-590",
+      "source": "Livin_User_Inactivity_Diagnosis.md (weighted frequency × impact × contagion)"
+    },
+    {
+      "code": "C4",
+      "name": "Transaction failure at moment of need",
+      "layer": 2,
+      "severity_score": 8.2,
+      "severity_band": "HIGH",
+      "fix_phase": "Phase 0",
+      "prior_multilabel_hits": 55,
+      "prior_multilabel_pct": 18,
+      "quote_en": "When I need to transact urgently, the app refuses to work.",
+      "quote_review_id": "REV-567",
+      "source": "Livin_User_Inactivity_Diagnosis.md"
+    },
+    {
+      "code": "C6",
+      "name": "Feature overload & UX clutter",
+      "layer": 3,
+      "severity_score": 7.1,
+      "severity_band": "HIGH",
+      "fix_phase": "Phase 1",
+      "prior_multilabel_hits": 56,
+      "prior_multilabel_pct": 18,
+      "quote_en": "Just make a simple mobile banking app — stop adding features nobody uses.",
+      "quote_review_id": "REV-574",
+      "source": "Livin_User_Inactivity_Diagnosis.md"
+    },
+    {
+      "code": "C7",
+      "name": "Update regressions",
+      "layer": 1,
+      "severity_score": 6.9,
+      "severity_band": "HIGH",
+      "fix_phase": "Phase 0",
+      "prior_multilabel_hits": 39,
+      "prior_multilabel_pct": 13,
+      "quote_en": "Since the 24 June update, instead of improving, the app broke completely.",
+      "quote_review_id": "REV-448",
+      "source": "Livin_User_Inactivity_Diagnosis.md"
+    },
+    {
+      "code": "C9",
+      "name": "Customer support invisibility",
+      "layer": 2,
+      "severity_score": 6.5,
+      "severity_band": "MEDIUM",
+      "fix_phase": "Phase 0",
+      "prior_multilabel_hits": 36,
+      "prior_multilabel_pct": 12,
+      "quote_en": "Even after going to the nearest branch, they still could not resolve it.",
+      "quote_review_id": "REV-381",
+      "source": "Livin_User_Inactivity_Diagnosis.md (cross-layer amplifier; assigned Layer 2 in single-label coding)"
+    },
+    {
+      "code": "C10",
+      "name": "Onboarding, KYC & card delivery",
+      "layer": 2,
+      "severity_score": 5.4,
+      "severity_band": "MEDIUM",
+      "fix_phase": "Phase 1",
+      "prior_multilabel_hits": 31,
+      "prior_multilabel_pct": 10,
+      "quote_en": "Face verification fails repeatedly for hours; card delivery marked received by stranger.",
+      "quote_review_id": "REV-524",
+      "source": "Livin_User_Inactivity_Diagnosis.md"
+    },
+    {
+      "code": "C12",
+      "name": "Blocked account / funds stuck (RPT-02)",
+      "layer": 2,
+      "severity_score": 4.8,
+      "severity_band": "CRITICAL (trust)",
+      "fix_phase": "Phase 0",
+      "prior_multilabel_hits": 5,
+      "prior_multilabel_pct": 2,
+      "quote_en": "After funding my new account, it was blocked with code RPT-02 and CS never resolved it.",
+      "quote_review_id": "REV-438",
+      "source": "Livin_User_Inactivity_Diagnosis.md"
+    },
+    {
+      "code": "C3",
+      "name": "Slow / heavy app on low-end phones",
+      "layer": 3,
+      "severity_score": 4.2,
+      "severity_band": "MEDIUM (rural)",
+      "fix_phase": "Phase 2",
+      "prior_multilabel_hits": 19,
+      "prior_multilabel_pct": 6,
+      "quote_en": "Too heavy for my phone with limited storage — I had to uninstall it.",
+      "quote_review_id": "REV-366",
+      "source": "Livin_User_Inactivity_Diagnosis.md"
+    },
+    {
+      "code": "C8",
+      "name": "Fees & monthly admin charges",
+      "layer": 3,
+      "severity_score": 3.6,
+      "severity_band": "MEDIUM",
+      "fix_phase": "Phase 2",
+      "prior_multilabel_hits": 24,
+      "prior_multilabel_pct": 8,
+      "quote_en": "E-wallet top-ups charge an admin fee unlike the blue competitor next door.",
+      "quote_review_id": "REV-513",
+      "source": "Livin_User_Inactivity_Diagnosis.md"
+    },
+    {
+      "code": "C5",
+      "name": "Top-up & e-wallet linking errors",
+      "layer": 2,
+      "severity_score": 3.1,
+      "severity_band": "MEDIUM",
+      "fix_phase": "Phase 1",
+      "prior_multilabel_hits": 17,
+      "prior_multilabel_pct": 6,
+      "quote_en": "Trying to top up Dana throws 'number not found' even though the account is linked (+44 upvotes).",
+      "quote_review_id": "REV-184",
+      "source": "Livin_User_Inactivity_Diagnosis.md"
+    },
+    {
+      "code": "C2",
+      "name": "Crashes & force-close",
+      "layer": 1,
+      "severity_score": 2.8,
+      "severity_band": "MEDIUM",
+      "fix_phase": "Phase 0",
+      "prior_multilabel_hits": 14,
+      "prior_multilabel_pct": 5,
+      "quote_en": "App exits by itself before reaching the login screen or at the QRIS cashier.",
+      "quote_review_id": "REV-576",
+      "source": "Livin_User_Inactivity_Diagnosis.md"
+    },
+    {
+      "code": "C11",
+      "name": "Network sensitivity (cellular/rural)",
+      "layer": 1,
+      "severity_score": 2.1,
+      "severity_band": "HIGH (rural)",
+      "fix_phase": "Phase 2",
+      "prior_multilabel_hits": 13,
+      "prior_multilabel_pct": 4,
+      "quote_en": "Cannot open on mobile data even when YouTube works; requires Wi-Fi or reinstall.",
+      "quote_review_id": "REV-230",
+      "source": "Livin_User_Inactivity_Diagnosis.md"
+    }
+  ],
+  "recommendations": [
+    {
+      "phase": "Phase 0",
+      "phase_title": "Fix the Gate",
+      "horizon": "M0–M6 (Prerequisite)",
+      "budget_est": "Part of ~Rp85B Pillar A",
+      "actions": [
+        {
+          "action": "Eliminate reinstall-to-login via persistent session tokens & cardless recovery",
+          "targets": "C1",
+          "kpi": "Login success rate > 99.0%"
+        },
+        {
+          "action": "Enforce OTP delivery SLA across domestic & diaspora carriers",
+          "targets": "C1, C10",
+          "kpi": "99.5% delivery in < 10 sec"
+        },
+        {
+          "action": "Automated pre-release regression gate (login, transfer, QRIS, clock sync)",
+          "targets": "C2, C4, C7",
+          "kpi": "Zero P0 regressions / release"
+        },
+        {
+          "action": "Blocked-account resolution SLA (RPT-02) with branch teller override",
+          "targets": "C12",
+          "kpi": "< 4-hour unblock SLA"
+        },
+        {
+          "action": "Surface in-app live support chat + visible ticket tracking",
+          "targets": "C9",
+          "kpi": "First-contact resolution & CSAT"
+        }
+      ]
+    },
+    {
+      "phase": "Phase 1",
+      "phase_title": "Build the Bridge",
+      "horizon": "M6–M12 (Confidence Ladder)",
+      "budget_est": "~Rp120B (Pillar B)",
+      "actions": [
+        {
+          "action": "Progressive feature discovery — surface ONE next feature per behavior step",
+          "targets": "C6",
+          "kpi": "Feature adoption > 15% (2.3 → 5+ features)"
+        },
+        {
+          "action": "Branch-assisted first session with teller fix-authority (Co-Pilot tablets)",
+          "targets": "C1, C9, C10",
+          "kpi": "First-session completion > 90%"
+        },
+        {
+          "action": "Transaction integrity guarantee — auto-reversal on failed QRIS/e-wallet",
+          "targets": "C4, C5",
+          "kpi": "Failed-debit reversal < 24h"
+        },
+        {
+          "action": "Optional 'Essentials Mode' toggle (Balance, Transfer, QRIS, Top-up)",
+          "targets": "C6",
+          "kpi": "Essentials Mode 90-day retention"
+        }
+      ]
+    },
+    {
+      "phase": "Phase 2",
+      "phase_title": "Deepen the Habit",
+      "horizon": "M12–M24 (Personalization)",
+      "budget_est": "~Rp250B (Pillar C)",
+      "actions": [
+        {
+          "action": "Behavior-triggered nudges (replace generic blast campaigns)",
+          "targets": "C6",
+          "kpi": "Txn frequency 15 → 30/mo"
+        },
+        {
+          "action": "Lite mode with offline-tolerant queue for rural & low-RAM phones (Siti)",
+          "targets": "C3, C11",
+          "kpi": "Rural MAU penetration 6% → 16%"
+        },
+        {
+          "action": "Transparent fee framing & ecosystem value (avoid unprofitable fee war)",
+          "targets": "C8",
+          "kpi": "Fee complaint share < 4%"
+        }
+      ]
+    }
+  ],
+  "macro_literacy_context": {
+    "source": "OJK-BPS SNLIK 2024 & 2025 (RESEARCH/research_data.json)",
+    "origin": "official",
+    "national_literacy_2025_pct": 66.46,
+    "national_inclusion_2025_pct": 80.51,
+    "urban_literacy_2025_pct": 70.89,
+    "rural_literacy_2025_pct": 59.60,
+    "scope_limitation": "SNLIK publishes national and province-level estimates only; city/regency-level literacy rankings are not officially released."
+  }
+}

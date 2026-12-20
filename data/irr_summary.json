@@ -1,0 +1,75 @@
+{
+  "method": "Stratified blind dual-pass audit (seed=2026, n=50 of 309 negative reviews: 28 L1, 14 L2, 8 L3). Rater B was blinded to data/coding.csv and worked solely from docs/CODING_RUBRIC.md.",
+  "human_signoff_status": "Pending 2-person human review (blind rating sheet ready at data/irr_human_review_sheet.csv)",
+  "cause_code_irr": {
+    "n": 50,
+    "matches": 44,
+    "agreement_pct": 88.0,
+    "expected_chance_pct": 24.1,
+    "cohens_kappa": 0.842
+  },
+  "layer_irr": {
+    "n": 50,
+    "matches": 47,
+    "agreement_pct": 94.0,
+    "expected_chance_pct": 40.7,
+    "cohens_kappa": 0.899
+  },
+  "disagreement_count": 6,
+  "disagreements": [
+    {
+      "review_id": "REV-003",
+      "rater_a_code": "C1",
+      "rater_b_code": "C6",
+      "rater_a_layer": 1,
+      "rater_b_layer": 3,
+      "layer_match": false,
+      "review_excerpt": "apk aneh dikit\u00b2 eror"
+    },
+    {
+      "review_id": "REV-329",
+      "rater_a_code": "C1",
+      "rater_b_code": "C2",
+      "rater_a_layer": 1,
+      "rater_b_layer": 1,
+      "layer_match": true,
+      "review_excerpt": "udah hampir 1 bulan lho livin saya gx bs d sentuh ini konsep nya gimana korupsi terang2an"
+    },
+    {
+      "review_id": "REV-331",
+      "rater_a_code": "C1",
+      "rater_b_code": "C6",
+      "rater_a_layer": 1,
+      "rater_b_layer": 3,
+      "layer_match": false,
+      "review_excerpt": "Banyak Gangguan"
+    },
+    {
+      "review_id": "REV-465",
+      "rater_a_code": "C2",
+      "rater_b_code": "C1",
+      "rater_a_layer": 1,
+      "rater_b_layer": 1,
+      "layer_match": true,
+      "review_excerpt": "awal punya gak tau kenapa keluar2 sendiri tiap mau login ulang selalu layanan tidak tersedia. sampe ke blokir trus coba "
+    },
+    {
+      "review_id": "REV-527",
+      "rater_a_code": "C4",
+      "rater_b_code": "C11",
+      "rater_a_layer": 2,
+      "rater_b_layer": 1,
+      "layer_match": false,
+      "review_excerpt": "aduhh ini Livin gangguan Mulu yaa setiap mau transfer psti tulisan ny belum berhasil terhubung padahal sinyal bagusss me"
+    },
+    {
+      "review_id": "REV-586",
+      "rater_a_code": "C2",
+      "rater_b_code": "C7",
+      "rater_a_layer": 1,
+      "rater_b_layer": 1,
+      "layer_match": true,
+      "review_excerpt": "Kenapa sering kali force close saat mau buka aplikasinya? Bayangkan kita depan kasir mau bayar QRIS tp force close terus"
+    }
+  ]
+}
