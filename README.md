@@ -2,13 +2,13 @@
 
 > **Thesis:** Livin' by Mandiri dormancy is an **access problem**, not a feature problem.
 
-An auditable, zero-CDN, print-ready research dashboard diagnosing user inactivity on **Livin' by Mandiri** (`id.bmri.livin`) for the **Billions Mini Case Competition 2026**. Every number on the dashboard is computed and verified by `build.py` from structured data files (`data/coding.csv`, `data/assumptions.json`, and `data/irr_summary.json`) — any broken row, invalid score, layer mismatch, or financial reconciliation drift fails the build loudly.
+An auditable, zero-CDN, print-ready interactive dashboard diagnosing user inactivity on Livin' by Mandiri (`id.bmri.livin`) for the Billions Mini Case Competition 2026. The page opens in Deck Mode with right and left navigation arrows, clickable exhibit tabs, restrained SVG animations, and a clickable Info and Sources panel beside every chart. A one-click Full View toggle expands all five exhibits for vertical scrolling and four-page landscape PDF export. Every number is computed and verified by `build.py` from `data/coding.csv`, `data/assumptions.json`, and `data/irr_summary.json`. Any broken row, invalid score, layer mismatch, or financial reconciliation drift fails the build loudly.
 
 > **Confidentiality notice:** Keep this repository **private** until Billions Mini Case Competition 2026 rules permit public publishing. The GitHub Actions Pages deploy job is gated behind `vars.ENABLE_PAGES_DEPLOY == 'true'` so pushing to a private repo will not accidentally publish the site.
 
-![Livin' dormancy dashboard overview: headline KPIs, activation funnel, and three dormancy layers](dashboard/preview/dashboard-hero.png)
+![Livin' dormancy dashboard in interactive Deck Mode showing headline KPIs, Exhibit 01 Funnel, right navigation arrow, and Insight and Sources side panel](dashboard/preview/dashboard-hero.png)
 
-**Views:** [Interactive HTML dashboard](dashboard/livin_dormancy_dashboard.html) · [4-page executive PDF](dashboard/livin_dormancy_dashboard.pdf) · Previews: [Desktop full page](dashboard/preview/dashboard-desktop.png) · [Mobile 390px](dashboard/preview/dashboard-mobile.png) · [PDF Page 1](dashboard/preview/pdf-page1.png) · [PDF Page 2](dashboard/preview/pdf-page2.png) · [PDF Page 3](dashboard/preview/pdf-page3.png) · [PDF Page 4](dashboard/preview/pdf-page4.png)
+**Views:** [Interactive HTML dashboard](dashboard/livin_dormancy_dashboard.html) · [4-page executive PDF](dashboard/livin_dormancy_dashboard.pdf) · Previews: [Deck Mode Slide 01](dashboard/preview/dashboard-hero.png) · [Deck Mode C1 Pinned](dashboard/preview/deck-causes-pinned.png) · [Deck Mode Sources Panel](dashboard/preview/deck-sources.png) · [Full View desktop](dashboard/preview/dashboard-desktop.png) · [Mobile 390px](dashboard/preview/dashboard-mobile.png) · [PDF Page 1](dashboard/preview/pdf-page1.png) · [PDF Page 2](dashboard/preview/pdf-page2.png) · [PDF Page 3](dashboard/preview/pdf-page3.png) · [PDF Page 4](dashboard/preview/pdf-page4.png)
 
 ---
 
@@ -54,7 +54,7 @@ Python 3.12 + pandas + pytest (no database server, no Node toolchain, no externa
 pip install -r requirements.txt
 python build.py --check-only      # Runs all 8 hard data & reconciliation gates
 python build.py                   # Validates data, writes data/summary_metrics.json & dashboard HTML
-python -m pytest tests -v         # Runs 10-test suite (including negative-case loud-failure gates)
+python -m pytest tests -v         # Runs 11 data/gate tests + 8 Playwright browser tests (skipped cleanly if Playwright is not installed)
 ```
 
 To re-export the PDF and preview PNGs locally (requires local Chrome or Edge + `pymupdf` + `playwright`):
@@ -93,7 +93,8 @@ scripts/
   compute_irr.py                        Computes IRR metrics and writes data/irr_audit_50.csv & JSON
   export_pdf_preview.py                 Headless Chrome/Edge PDF & PNG preview generator
 tests/
-  test_build.py                         10-test TDD suite verifying gates pass on real data & fail loudly on errors
+  test_build.py                         11-test TDD suite verifying gates pass on real data, pure LF output, and loud failures
+  test_interactive_deck.py              8 Playwright E2E behavioral tests for arrows, tabs, pinning, sources panel, scenarios, Full View, print parity, and mobile overflow
 .github/workflows/ci.yml                CI checks (Windows + Ubuntu) + gated GitHub Pages deploy
 ```
 

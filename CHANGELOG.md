@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.1.0] - 2026-12-21
+
+### Added
+
+- **Interactive Deck Mode (`build.py`, `dashboard/livin_dormancy_dashboard.html`):**
+  - Single state machine (`DeckState`) and data-derived `EXHIBIT_REGISTRY` generated from `data/assumptions.json`, `data/coding.csv`, and `data/irr_summary.json`.
+  - Stage right and left navigation arrows (`#btn-next-stage`, `#btn-prev-stage`), top step controls (`1 / 5`), clickable 5-exhibit tab strip (`01 Funnel` through `05 Roadmap`), keyboard `ArrowRight`/`ArrowLeft`/`Escape` navigation, and mobile horizontal touch swipe.
+  - Clickable right-hand **Insight & Detail** and **Sources & Basis** side panel (`#deck-side-panel`) with provenance pills (`Official`, `External`, `Derived`, `Team Est.`), caveats, and click-to-pin detail cards across all five exhibits (funnel bars, donut arcs and layer cards, C1-C12 severity bars with translated user quotes, Rp1.86T cost channels, and Phase 0-2 roadmap blocks).
+  - Restrained chart entrance and transition animations (unified stacked funnel bars, exact SVG `<path>` donut sweep, staggered severity bars, smooth Bear/Base/Bull cost bar morphing, and `prefers-reduced-motion` support).
+  - One-click **Deck / Full View** toggle preserving the full vertical report layout and exact 4-page 16:10 widescreen PDF print parity.
+- **Browser behavioral tests (`tests/test_interactive_deck.py`):**
+  - 8 Playwright E2E tests verifying arrow wrap, tab jumping, C1 pinning and reset, Sources panel citations, keyboard navigation, Bear/Base/Bull cost totals, Full View and print parity, zero console errors, and zero overflow at 1440px and 390px.
+- **Refreshed previews (`dashboard/preview/`):**
+  - Updated `dashboard-hero.png`, `dashboard-mobile.png`, `dashboard-desktop.png`, `pdf-page1..4.png`, plus new `deck-causes-pinned.png` and `deck-sources.png`.
+
 ## [1.0.0] - 2026-12-21
 
 ### Added

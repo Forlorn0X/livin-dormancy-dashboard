@@ -21,6 +21,9 @@
 | **07** | **PDF export, PNG previews, and visual QA fix pass** | Created `scripts/export_pdf_preview.py`; exported `dashboard/livin_dormancy_dashboard.pdf` and `dashboard/preview/*.png`; refined `build.py` CSS/SVG | Visual inspection caught & fixed 4 issues before sign-off: (a) removed overlapping `score / 10` text at tick `10` in Exhibit 03; (b) widened Exhibit 04 SVG `viewBox` to `612` for right-label clearance; (c) scoped responsive breakpoints to `@media screen` so print never collapses into mobile layout; (d) hid `.brand-sub` and tuned table/toggle spacing at `< 540px` so mobile 390px renders with zero clipping; (e) hid `"Hover any row for user voice."` in `@media print` and locked clean 4-page 16:10 landscape pagination. |
 | **08** | **Documentation, CI workflow, and local git history** | Created `README.md`, `CHANGELOG.md`, `BUILD_LOG.md`, `requirements.txt`, `.gitignore`, `.gitattributes`, `.github/workflows/ci.yml` | CI verifies `build.py --check-only`, byte-for-byte LF drift check on `summary_metrics.json` & HTML, and `pytest` on Windows + Ubuntu. GitHub Pages deploy is gated behind `vars.ENABLE_PAGES_DEPLOY == 'true'`. |
 | **09** | **Cross-platform LF normalization for CI drift gate** | Updated `build.py` (`newline="\n"` on generated HTML/JSON) and regenerated `data/summary_metrics.json` & `dashboard/livin_dormancy_dashboard.html` | Guarantees 0-byte diff across Windows and Ubuntu CI runners. |
+| **10** | **Interactive Deck Mode state machine & registry** | Updated `build.py` (`build_exhibit_registry`, `DeckState`, `_render_deck_script`, exact SVG `<path>` donut arcs, clickable `[data-item-id]` targets, restrained CSS animations, clickable Info & Sources side panel, Deck / Full View toggle) and regenerated `dashboard/livin_dormancy_dashboard.html` | Zero external CDNs; all metrics serialized once from verified JSON/CSV sources. Unified stacked funnel bar animation groups and hid duplicate floating tooltip on pinned items. |
+| **11** | **Playwright behavioral E2E test suite** | Updated `tests/test_build.py` (+1 registry test, LF checks) and added `tests/test_interactive_deck.py` (8 real-browser tests) | Verified 19/19 tests passing locally (arrows, tabs, C1 quote pinning/reset, Sources tab, keyboard arrows, Bear/Base/Bull, Full View + `@media print`, zero console errors, zero overflow at 1440px and 390px). Skips cleanly in CI if Playwright is absent. |
+| **12** | **Refreshed Deck Mode previews, PDF & v1.1.0 docs** | Updated `scripts/export_pdf_preview.py`, regenerated `dashboard/livin_dormancy_dashboard.pdf` and `dashboard/preview/*.png` (including `deck-causes-pinned.png` and `deck-sources.png`), updated `README.md`, `CHANGELOG.md`, and `BUILD_LOG.md` | Confirmed 4-page 16:10 PDF parity and visually verified desktop, pinned C1, Sources panel, and 390px mobile renders. |
 
 ---
 
@@ -79,6 +82,27 @@ Local git commits have already been organized in clean, logical layers (or you c
 - `.github/workflows/ci.yml`
 
 *Suggested message:* `docs: add README, methodology disclosures, changelog, build log, and CI workflow`
+
+### Commit 6 — Cross-Platform LF Normalization
+- `build.py`, `data/summary_metrics.json`, `dashboard/livin_dormancy_dashboard.html`, `BUILD_LOG.md`
+
+### Commit 7 — Interactive Deck Mode Engine & Behavioral Tests (v1.1.0)
+- `build.py`
+- `dashboard/livin_dormancy_dashboard.html`
+- `tests/test_build.py`
+- `tests/test_interactive_deck.py`
+
+*Suggested message:* `feat: add interactive deck mode with arrows, exhibit tabs, animated charts, and info/sources panel`
+
+### Commit 8 — Refreshed Deck Previews, PDF Export & v1.1.0 Documentation
+- `scripts/export_pdf_preview.py`
+- `dashboard/livin_dormancy_dashboard.pdf`
+- `dashboard/preview/*`
+- `README.md`
+- `CHANGELOG.md`
+- `BUILD_LOG.md`
+
+*Suggested message:* `docs: refresh deck previews, PDF export, README, changelog, and build log for v1.1.0`
 
 ---
 

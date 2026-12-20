@@ -1,7 +1,9 @@
 """Export dashboard/livin_dormancy_dashboard.html to print-ready PDF and PNG previews.
 
-Uses local Microsoft Edge or Google Chrome in headless mode (no external CDN needed)
-and PyMuPDF to rasterize PDF pages into crisp preview PNGs.
+Captures:
+- 4-page 16:10 widescreen executive PDF + rasterized pdf-page1..4.png
+- Interactive Deck Mode desktop hero (Slide 01 settled), Slide 03 with C1 pinned,
+  Slide 04 with Sources & Basis open, 390px Mobile Deck Mode, and Full View desktop overview.
 """
 
 from __future__ import annotations
@@ -39,7 +41,7 @@ def main() -> None:
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     file_url = HTML_PATH.resolve().as_uri()
 
-    # 1. Export print-ready PDF
+    # 1. Export print-ready 4-page PDF
     subprocess.run(
         [
             str(browser),
@@ -53,11 +55,10 @@ def main() -> None:
     )
     print(f"Exported PDF: {PDF_PATH} ({PDF_PATH.stat().st_size:,} bytes)")
 
-    # Remove stale pdf-page*.png before re-exporting
     for old_png in PREVIEW_DIR.glob("pdf-page*.png"):
         old_png.unlink()
 
-    # 2. Rasterize every PDF page to PNG via PyMuPDF (2.2x zoom for crisp retina display)
+    # 2. Rasterize every PDF page to PNG via PyMuPDF
     doc = pymupdf.open(PDF_PATH)
     for i, page in enumerate(doc):
         pix = page.get_pixmap(matrix=pymupdf.Matrix(2.2, 2.2), alpha=False)
@@ -66,46 +67,54 @@ def main() -> None:
         print(f"Exported PDF page preview: {out_png} ({pix.width}x{pix.height})")
     doc.close()
 
-    # 3. Full-page Desktop HTML screenshot (1440px wide) + Mobile HTML screenshot (390px wide) via Playwright if installed, else Chrome
-    try:
-        from playwright.sync_api import sync_playwright
+    # 3. Interactive Deck Mode + Full View + Mobile PNG captures via Playwright
+    from playwright.sync_api import sync_playwright
 
-        with sync_playwright() as p:
-            b = p.chromium.launch(executable_path=str(browser), headless=True)
-            # Desktop 1440px
-            page = b.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
-            page.goto(file_url, wait_until="load")
-            desktop_png = PREVIEW_DIR / "dashboard-desktop.png"
-            page.screenshot(path=str(desktop_png), full_page=True)
-            print(f"Exported desktop preview: {desktop_png}")
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=str(browser), headless=True)
 
-            # Above-the-fold desktop hero preview (1440x900) for README header
-            hero_png = PREVIEW_DIR / "dashboard-hero.png"
-            page.screenshot(path=str(hero_png), full_page=False)
-            print(f"Exported hero preview: {hero_png}")
+        # Desktop 1440x900 — Interactive Deck Mode (Slide 01 settled)
+        page = b.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
+        page.goto(file_url, wait_until="load")
+        page.wait_for_timeout(850)
+        hero_png = PREVIEW_DIR / "dashboard-hero.png"
+        page.screenshot(path=str(hero_png), full_page=False)
+        print(f"Exported Deck hero preview: {hero_png}")
 
-            # Mobile 390px
-            mpage = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
-            mpage.goto(file_url, wait_until="load")
-            mobile_png = PREVIEW_DIR / "dashboard-mobile.png"
-            mpage.screenshot(path=str(mobile_png), full_page=True)
-            print(f"Exported mobile preview: {mobile_png}")
-            b.close()
-    except Exception as exc:
-        print(f"Playwright screenshot fallback to Chrome CLI ({exc})")
+        # Interactive Deck Mode — Slide 03 Causes with C1 pinned
+        page.locator('[data-slide="2"]').click()
+        page.wait_for_timeout(850)
+        page.locator('[data-item-id="C1"]').click()
+        page.wait_for_timeout(200)
+        causes_png = PREVIEW_DIR / "deck-causes-pinned.png"
+        page.screenshot(path=str(causes_png), full_page=False)
+        print(f"Exported Deck C1-pinned preview: {causes_png}")
+
+        # Interactive Deck Mode — Slide 04 Rp1.86T Loss with Sources & Basis tab open
+        page.locator("#btn-next-stage").click()
+        page.wait_for_timeout(650)
+        page.locator("#tab-panel-sources").click()
+        page.wait_for_timeout(200)
+        sources_png = PREVIEW_DIR / "deck-sources.png"
+        page.screenshot(path=str(sources_png), full_page=True)
+        print(f"Exported Deck Sources preview: {sources_png}")
+
+        # Desktop Full View — All 5 exhibits stacked
+        page.locator("#btn-view-full").click()
+        page.wait_for_timeout(300)
         desktop_png = PREVIEW_DIR / "dashboard-desktop.png"
-        subprocess.run(
-            [
-                str(browser),
-                "--headless=new",
-                "--disable-gpu",
-                "--window-size=1440,2200",
-                f"--screenshot={desktop_png}",
-                file_url,
-            ],
-            check=True,
-        )
-        print(f"Exported desktop preview via Chrome CLI: {desktop_png}")
+        page.screenshot(path=str(desktop_png), full_page=True)
+        print(f"Exported Full View desktop preview: {desktop_png}")
+
+        # Mobile 390px — Interactive Deck Mode
+        mpage = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        mpage.goto(file_url, wait_until="load")
+        mpage.wait_for_timeout(850)
+        mobile_png = PREVIEW_DIR / "dashboard-mobile.png"
+        mpage.screenshot(path=str(mobile_png), full_page=True)
+        print(f"Exported Mobile Deck preview: {mobile_png}")
+
+        b.close()
 
 
 if __name__ == "__main__":
