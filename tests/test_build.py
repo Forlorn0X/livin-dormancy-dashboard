@@ -158,3 +158,41 @@ def test_generated_dashboard_has_no_cdn_and_all_six_visuals(tmp_path: Path) -> N
     if (ROOT / "data" / "irr_summary.json").exists():
         assert "94.0%" in html
         assert "0.899" in html
+    # Pure LF line endings on generated outputs
+    assert b"\r\n" not in out_html.read_bytes()
+    assert b"\r\n" not in out_summary.read_bytes()
+
+
+def test_exhibit_registry_is_derived_from_single_source_of_truth() -> None:
+    assumptions = build.load_assumptions(ASSUMPTIONS_JSON)
+    df = build.load_and_validate_coding(CODING_CSV, ASSUMPTIONS_JSON)
+    cost = build.validate_cost_model(assumptions)
+    irr = build.load_irr_summary()
+
+    registry = build.build_exhibit_registry(assumptions, df, cost, irr)
+    assert len(registry) == 5
+    assert [e["code"] for e in registry] == ["01", "02", "03", "04", "05"]
+    assert [e["id"] for e in registry] == [
+        "exhibit-funnel",
+        "exhibit-layers",
+        "exhibit-severity",
+        "exhibit-cost",
+        "exhibit-roadmap",
+    ]
+    assert set(registry[0]["items"].keys()) == {"funnel-reg", "funnel-mau", "funnel-ar24", "funnel-target"}
+    assert set(registry[1]["items"].keys()) == {"L1", "L2", "L3"}
+    assert set(registry[2]["items"].keys()) == {f"C{i}" for i in range(1, 13)}
+    assert set(registry[3]["items"].keys()) == {"cost-casa", "cost-fee", "cost-ops"}
+    assert set(registry[4]["items"].keys()) == {"P0", "P1", "P2"}
+
+    # Verify C1 item pulls exact primary count from coding.csv (115) and quote from assumptions.json
+    c1 = registry[2]["items"]["C1"]
+    assert "9.8 / 10" in c1["metric"]
+    assert any("115" in b for b in c1["bullets"])
+    assert c1["quote"]["reviewId"] == "REV-590"
+
+    # Every exhibit carries structured sources & caveats
+    for ex in registry:
+        assert ex["defaultInfo"]["heading"]
+        assert len(ex["sources"]["citations"]) >= 3
+        assert len(ex["sources"]["caveats"]) >= 1

@@ -412,6 +412,576 @@ def _esc_attr(val: str) -> str:
     return html_lib.escape(str(val), quote=True)
 
 
+def _json_for_script(obj: Any) -> str:
+    """Serialize data safely for inline <script> embedding."""
+    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+
+
+def build_exhibit_registry(
+    assumptions: dict[str, Any],
+    df: pd.DataFrame,
+    cost: dict[str, Any],
+    irr_summary: dict[str, Any] | None,
+) -> list[dict[str, Any]]:
+    """Build the normalized 5-exhibit metadata, item detail, and provenance registry.
+
+    Single source of truth: every count, share, severity score, formula, quote, and
+    citation is derived directly from assumptions.json, coding.csv, and irr_summary.json.
+    """
+    layers_meta = assumptions["layers"]
+    layer_shares = compute_layer_shares(df)
+    cause_counts = compute_cause_counts(df)
+    n_total = len(df)
+    n_neg = int(df["score"].isin([1, 2]).sum())
+    n_neu = int((df["score"] == 3).sum())
+    n_pos = int(df["score"].isin([4, 5]).sum())
+
+    ub = assumptions["user_base"]
+    f = cost["user_funnel"]
+    base = cost["base"]
+    bear = cost["scenarios"]["bear"]
+    bull = cost["scenarios"]["bull"]
+    ch = base["channels"]
+    ops_b = ch["ops_overhead"]["breakdown_bn"]
+    fee_per_active = cost["derived_inputs"]["fee_per_active_idr"]
+    macro = assumptions["macro_literacy_context"]
+
+    reg_m = f["registered"] / 1e6
+    mau_m = f["mau"] / 1e6
+    dorm_m = f["dormant"] / 1e6
+    dorm_pct = f["dormancy_pct"]
+    active_pct = 100.0 - dorm_pct
+    ar24_m = f["ar24_active"] / 1e6
+    ar24_gap_m = f["ar24_gap"] / 1e6
+    ar24_gap_pct = f["ar24_gap_pct"]
+    react_m = base["reactivated_users"] / 1e6
+    target_m = base["target_mau"] / 1e6
+    target_active_pct = (base["target_mau"] / f["registered"]) * 100.0
+
+    phase_horizon_map = {
+        pb["phase"]: pb["horizon"] for pb in assumptions["recommendations"]
+    }
+
+    # --- Exhibit 01: Activation Funnel ---
+    ex01 = {
+        "id": "exhibit-funnel",
+        "code": "01",
+        "tabLabel": "01 Funnel",
+        "title": "Two in five registered Livin' users are inactive",
+        "subtitle": (
+            f"Registered base vs. MAU, with the {dorm_m:.1f}M dormant gap, "
+            "AR 2024 audited floor, and Pillar A recovery target."
+        ),
+        "defaultInfo": {
+            "badge": "Exhibit 01 · Activation Funnel",
+            "heading": f"{dorm_m:.1f}M registered accounts sit dormant (~{round(dorm_pct)}% gap)",
+            "summary": (
+                f"Subtracting ~{mau_m:.1f}M MAU (2024) from {reg_m:.1f}M registered accounts (Q1 2025) "
+                f"exposes a {dorm_m:.1f}M dormancy gap. Bank Mandiri's audited Dec-2024 active count "
+                f"({ar24_m:.3f}M, AR 2024 p. 308) confirms this gap is conservative."
+            ),
+            "bullets": [
+                f"Registered base: {reg_m:.1f}M accounts (Q1 2025, The Digital Banker)",
+                f"Active MAU: ~{mau_m:.1f}M ({active_pct:.1f}%) vs. {dorm_m:.1f}M dormant ({dorm_pct:.1f}%)",
+                f"AR 2024 audited floor: {ar24_m:.3f}M active implies ~{ar24_gap_m:.1f}M ({ar24_gap_pct:.1f}%) ceiling gap",
+                f"Pillar A target: 35% recovery (+{react_m:.2f}M) lifts MAU to {target_m:.1f}M ({target_active_pct:.1f}% active)",
+            ],
+            "hint": "Click any funnel bar on the left to inspect its provenance, formula, and caveats.",
+        },
+        "items": {
+            "funnel-reg": {
+                "badge": "Funnel Stage 1 · External Research",
+                "heading": "Registered Livin' Base (Q1 2025)",
+                "metric": f"{reg_m:.1f}M (100%)",
+                "summary": ub["registered_users"]["notes"],
+                "bullets": [
+                    f"Reported figure: {ub['registered_users']['display']} registered accounts ({ub['registered_users']['period']})",
+                    f"Source: {ub['registered_users']['source']}",
+                    "Includes both active transacting users and dormant/locked-out accounts.",
+                ],
+            },
+            "funnel-mau": {
+                "badge": "Funnel Stage 2 · External & Derived",
+                "heading": "Active MAU vs. 12.2M Dormant Gap",
+                "metric": f"~{mau_m:.1f}M MAU · {dorm_m:.1f}M Dormant ({dorm_pct:.1f}%)",
+                "summary": ub["dormant_users"]["notes"],
+                "bullets": [
+                    f"Active MAU: {ub['mau']['display']} ({active_pct:.1f}% of base) — {ub['mau']['source']}",
+                    f"Derived dormant gap: {reg_m:.1f}M − {mau_m:.1f}M = {dorm_m:.1f}M ({dorm_pct:.1f}%)",
+                    "Period mismatch disclosure: combines Q1 2025 registered total with 2024 MAU.",
+                ],
+            },
+            "funnel-ar24": {
+                "badge": "Funnel Stage 3 · Official Audited Filing",
+                "heading": "Bank Mandiri AR 2024 Audited Floor",
+                "metric": f"{ar24_m:.3f}M Active · ~{ar24_gap_m:.1f}M Ceiling Gap ({ar24_gap_pct:.1f}%)",
+                "summary": ub["ar2024_active_users"]["notes"],
+                "bullets": [
+                    f"Audited Dec-2024 active users: {ub['ar2024_active_users']['display']} ({ub['ar2024_active_users']['source']})",
+                    f"Implied inactive ceiling vs. {reg_m:.1f}M registered: {ar24_gap_m:.2f}M ({ar24_gap_pct:.1f}%)",
+                    "Validates that sizing the revenue model on 12.2M dormant users is conservative.",
+                ],
+            },
+            "funnel-target": {
+                "badge": "Funnel Stage 4 · Team Estimate (v4 Model)",
+                "heading": "Post-Fix Pillar A Target MAU",
+                "metric": f"{target_m:.1f}M Target MAU (+{react_m:.2f}M / +35% Recovery)",
+                "summary": ub["pillar_a_reactivation_target"]["source"],
+                "bullets": [
+                    f"Baseline MAU (~{mau_m:.1f}M) + 35% of {dorm_m:.1f}M dormant (+{react_m:.2f}M) = {target_m:.2f}M target MAU",
+                    f"Lifts active ratio from {active_pct:.1f}% to {target_active_pct:.1f}% of the registered base",
+                    f"Unlocks ~Rp{base['incremental_casa_tn']:.1f}T incremental CASA and Rp{base['total_loss_tn']:.2f}T/yr value recovery (Base)",
+                ],
+            },
+        },
+        "sources": {
+            "summary": "Combines external user-base benchmarks with Bank Mandiri's audited AR 2024 active count and Pillar A recovery targets.",
+            "citations": [
+                {
+                    "label": "Registered Livin' users",
+                    "value": ub["registered_users"]["display"],
+                    "source": ub["registered_users"]["source"],
+                    "origin": "external",
+                },
+                {
+                    "label": "Monthly active users (MAU)",
+                    "value": ub["mau"]["display"],
+                    "source": ub["mau"]["source"],
+                    "origin": "external",
+                },
+                {
+                    "label": "Audited active users (Dec 2024)",
+                    "value": ub["ar2024_active_users"]["display"],
+                    "source": ub["ar2024_active_users"]["source"],
+                    "origin": "official",
+                },
+                {
+                    "label": "Dormant user gap & share",
+                    "value": f"{dorm_m:.1f}M ({dorm_pct:.1f}%)",
+                    "source": ub["dormant_users"]["source"],
+                    "origin": "derived",
+                },
+                {
+                    "label": "Pillar A recovery target",
+                    "value": f"+{react_m:.2f}M -> {target_m:.1f}M MAU",
+                    "source": ub["pillar_a_reactivation_target"]["source"],
+                    "origin": "estimate",
+                },
+            ],
+            "caveats": [
+                "12.2M dormant is a derived subtraction across two different periods (Q1 2025 registered vs. 2024 MAU), not an official Mandiri disclosure.",
+                "Comparing against audited Dec-2024 active users (14.874M, AR 2024 p. 308) implies an even wider ~15.8M (51.6%) gap, confirming 12.2M is conservative.",
+                "35% reactivation (+4.27M users) is a team assumption contingent on resolving Phase 0 access failures first.",
+            ],
+        },
+    }
+
+    # --- Exhibit 02: Three Dormancy Layers ---
+    layer_items: dict[str, Any] = {}
+    causes_sorted = sorted(
+        assumptions["cause_codes"],
+        key=lambda x: (-float(x["severity_score"]), x["code"]),
+    )
+    for lyr in (1, 2, 3):
+        lm = layers_meta[str(lyr)]
+        ls = layer_shares[lyr]
+        lyr_causes = [c for c in causes_sorted if int(c["layer"]) == lyr]
+        top_c = lyr_causes[0]
+        cause_bullets = [
+            f"{c['code']} ({c['name']}): {cause_counts[c['code']]['count']} primary ({cause_counts[c['code']]['share_pct']:.1f}%), severity {float(c['severity_score']):.1f}/10 [{c['fix_phase']}]"
+            for c in lyr_causes
+        ]
+        layer_items[f"L{lyr}"] = {
+            "badge": f"Layer {lyr} · {lm['short_name']}",
+            "heading": lm["name"],
+            "metric": f"{ls['share_pct']:.1f}% ({ls['count']} of {n_neg} neg. reviews)",
+            "summary": f"{lm['tagline']} — {lm['description']}",
+            "bullets": [
+                f"Primary single-label share: {ls['share_pct']:.1f}% ({ls['count']} / {n_neg} negative reviews)",
+                f"Prior multi-label reference: {lm['prior_md_share_pct']}% (earlier case-notes pass)",
+                *cause_bullets,
+            ],
+            "quote": {
+                "text": top_c["quote_en"],
+                "reviewId": top_c["quote_review_id"],
+            },
+        }
+
+    ex02_bullets = [
+        f"Layer 1 (Gate): {layer_shares[1]['share_pct']:.1f}% ({layer_shares[1]['count']} / {n_neg}) — prior multi-label: {layers_meta['1']['prior_md_share_pct']}%",
+        f"Layer 2 (Wall): {layer_shares[2]['share_pct']:.1f}% ({layer_shares[2]['count']} / {n_neg}) — prior multi-label: {layers_meta['2']['prior_md_share_pct']}%",
+        f"Layer 3 (Void): {layer_shares[3]['share_pct']:.1f}% ({layer_shares[3]['count']} / {n_neg}) — prior multi-label: {layers_meta['3']['prior_md_share_pct']}%",
+    ]
+    ex02_citations = [
+        {
+            "label": "Primary Play Store review corpus",
+            "value": f"n = {n_neg} neg. ({n_total} total)",
+            "source": f"data/coding.csv ({n_neu} neutral 3★, {n_pos} positive 4–5★; 23 Mar–5 Aug 2026)",
+            "origin": "derived",
+        },
+        {
+            "label": "External sentiment benchmark",
+            "value": "37.6% negative",
+            "source": "Mulyanto et al. (2025), Jurnal EKOMBITAL 4(1) — 5,000 Livin' reviews",
+            "origin": "external",
+        },
+        {
+            "label": "Prior multi-label case benchmark",
+            "value": f"{layers_meta['1']['prior_md_share_pct']}% / {layers_meta['2']['prior_md_share_pct']}% / {layers_meta['3']['prior_md_share_pct']}%",
+            "source": "Livin_User_Inactivity_Diagnosis.md (multi-label thematic pass)",
+            "origin": "estimate",
+        },
+        {
+            "label": "National financial literacy context",
+            "value": f"{macro['national_literacy_2025_pct']:.2f}% vs. {macro['national_inclusion_2025_pct']:.2f}%",
+            "source": macro["source"],
+            "origin": "official",
+        },
+    ]
+    if irr_summary:
+        lyr_irr = irr_summary["layer_irr"]
+        code_irr = irr_summary["cause_code_irr"]
+        ex02_bullets.append(
+            f"Blinded IRR (n={lyr_irr['n']}): Layer {lyr_irr['agreement_pct']:.1f}% (κ = {lyr_irr['cohens_kappa']:.3f}); "
+            f"12-code {code_irr['agreement_pct']:.1f}% (κ = {code_irr['cohens_kappa']:.3f})"
+        )
+        ex02_citations.insert(
+            1,
+            {
+                "label": "Blinded dual-pass IRR check",
+                "value": f"Layer {lyr_irr['agreement_pct']:.1f}% (κ={lyr_irr['cohens_kappa']:.3f})",
+                "source": f"data/irr_summary.json (n = {lyr_irr['n']}; 12-code {code_irr['agreement_pct']:.1f}%, κ={code_irr['cohens_kappa']:.3f})",
+                "origin": "derived",
+            },
+        )
+
+    ex02 = {
+        "id": "exhibit-layers",
+        "code": "02",
+        "tabLabel": "02 Layers",
+        "title": f"{layer_shares[1]['share_pct']:.0f}% of negative reviews fail before reaching any feature",
+        "subtitle": f"Mutually exclusive primary-cause coding of all {n_neg} negative (1–2★) Google Play reviews out of {n_total} total.",
+        "defaultInfo": {
+            "badge": "Exhibit 02 · Dormancy Layer Share",
+            "heading": f"Layer 1 (The Gate) accounts for {layer_shares[1]['share_pct']:.1f}% of failures",
+            "summary": (
+                "More than half of negative Livin' reviews occur before users can log in or open the app — "
+                "proving dormancy is primarily an access and reliability failure rather than a feature gap."
+            ),
+            "bullets": ex02_bullets,
+            "hint": "Click any donut arc or layer card on the left to inspect its cause codes and top user quote.",
+        },
+        "items": layer_items,
+        "sources": {
+            "summary": "Mutually exclusive single-label coding of 309 negative Google Play reviews, cross-checked via blinded dual-pass IRR and external literature.",
+            "citations": ex02_citations,
+            "caveats": [
+                "Google Play reviews skew negative and measure relative complaint share, not population churn incidence.",
+                "Earlier multi-label case notes reported 55% / 26% / 19%; single-label primary coding yields "
+                f"{layer_shares[1]['share_pct']:.1f}% / {layer_shares[2]['share_pct']:.1f}% / {layer_shares[3]['share_pct']:.1f}% (exact 100.0% sum).",
+                "Human 2-person IRR sign-off sheet is staged in data/irr_human_review_sheet.csv.",
+            ],
+        },
+    }
+
+    # --- Exhibit 03: 12 Root-Cause Codes Ranked by Severity ---
+    cause_items: dict[str, Any] = {}
+    for c in causes_sorted:
+        code = c["code"]
+        lyr = int(c["layer"])
+        lm = layers_meta[str(lyr)]
+        emp = cause_counts[code]
+        score = float(c["severity_score"])
+        horizon = phase_horizon_map.get(c["fix_phase"], c["fix_phase"])
+        cause_items[code] = {
+            "badge": f"{code} · Layer {lyr}: {lm['short_name']} · {c['fix_phase']}",
+            "heading": f"{code} — {c['name']}",
+            "metric": f"{score:.1f} / 10 ({c['severity_band']})",
+            "summary": (
+                f"Primary root cause in {emp['count']} of {n_neg} negative reviews ({emp['share_pct']:.1f}%). "
+                f"Assigned to {c['fix_phase']} ({horizon})."
+            ),
+            "bullets": [
+                f"Primary coding (n={n_neg}): {emp['count']} reviews ({emp['share_pct']:.1f}%)",
+                f"Prior multi-label pass: {c['prior_multilabel_hits']} hits ({c['prior_multilabel_pct']}%)",
+                f"Dormancy layer: Layer {lyr} ({lm['short_name']}) — {lm['tagline']}",
+                f"Target fix phase: {c['fix_phase']} ({horizon})",
+                f"Provenance: {c['source']}",
+            ],
+            "quote": {
+                "text": c["quote_en"],
+                "reviewId": c["quote_review_id"],
+            },
+        }
+
+    ex03_citations = [
+        {
+            "label": "Composite severity scores (0–10)",
+            "value": f"{float(causes_sorted[0]['severity_score']):.1f} down to {float(causes_sorted[-1]['severity_score']):.1f}",
+            "source": "Livin_User_Inactivity_Diagnosis.md §4 (frequency × impact × contagion)",
+            "origin": "estimate",
+        },
+        {
+            "label": "Primary review counts (C1–C12)",
+            "value": f"n = {n_neg} neg. (1–2★)",
+            "source": "data/coding.csv — single-label coding per docs/CODING_RUBRIC.md",
+            "origin": "derived",
+        },
+        {
+            "label": "External review triangulation",
+            "value": "37.6% neg. (n = 5,000)",
+            "source": "Mulyanto et al. (2025), Jurnal EKOMBITAL — confirms login/crash/slowness themes",
+            "origin": "external",
+        },
+        {
+            "label": "Rural literacy & connectivity context",
+            "value": f"{macro['rural_literacy_2025_pct']:.2f}% rural vs. {macro['urban_literacy_2025_pct']:.2f}% urban",
+            "source": f"{macro['source']} (national literacy {macro['national_literacy_2025_pct']:.2f}%)",
+            "origin": "official",
+        },
+    ]
+    if irr_summary:
+        code_irr = irr_summary["cause_code_irr"]
+        lyr_irr = irr_summary["layer_irr"]
+        ex03_citations.insert(
+            2,
+            {
+                "label": "12-code blinded IRR reliability",
+                "value": f"{code_irr['agreement_pct']:.1f}% (κ = {code_irr['cohens_kappa']:.3f})",
+                "source": f"data/irr_summary.json (n = {code_irr['n']}; Layer {lyr_irr['agreement_pct']:.1f}%, κ = {lyr_irr['cohens_kappa']:.3f})",
+                "origin": "derived",
+            },
+        )
+
+    ex03 = {
+        "id": "exhibit-severity",
+        "code": "03",
+        "tabLabel": "03 Causes",
+        "title": "Login/OTP failures (9.8/10) and transaction blocks (8.2/10) outrank UX clutter",
+        "subtitle": (
+            "All 12 failure modes ranked by case severity score (frequency × impact × contagion), "
+            "paired with primary-coded review volume and fix phase."
+        ),
+        "defaultInfo": {
+            "badge": "Exhibit 03 · Root-Cause Ranking",
+            "heading": f"C1 (Login/OTP, {float(causes_sorted[0]['severity_score']):.1f}/10) leads severity and volume",
+            "summary": (
+                f"C1 alone drives {cause_counts['C1']['count']} of {n_neg} negative reviews ({cause_counts['C1']['share_pct']:.1f}%). "
+                "Five of the top seven failure modes demand Phase 0 reliability fixes before UX or personalization investment."
+            ),
+            "bullets": [
+                f"#1 C1 Login / OTP: 9.8/10 (CRITICAL) — {cause_counts['C1']['count']} primary ({cause_counts['C1']['share_pct']:.1f}%), Phase 0",
+                f"#2 C4 Transaction failure: 8.2/10 (HIGH) — {cause_counts['C4']['count']} primary ({cause_counts['C4']['share_pct']:.1f}%), Phase 0",
+                f"#3 C6 Feature overload: 7.1/10 (HIGH) — {cause_counts['C6']['count']} primary ({cause_counts['C6']['share_pct']:.1f}%), Phase 1",
+                f"#4 C7 Update regressions: 6.9/10 (HIGH) — {cause_counts['C7']['count']} primary ({cause_counts['C7']['share_pct']:.1f}%), Phase 0",
+            ],
+            "hint": "Click any horizontal cause bar (C1–C12) to pin exact review volume, multi-label hits, fix phase, and user voice.",
+        },
+        "items": cause_items,
+        "sources": {
+            "summary": "Pairs team-derived composite severity scores with primary single-label counts from 309 negative Play Store reviews.",
+            "citations": ex03_citations,
+            "caveats": [
+                "8 unelaborated 1–2★ reviews without specific failure text are assigned to C6 under the coding rubric.",
+                "C9 (Customer support invisibility) amplifies all layers and is grouped into Layer 2 for mutually exclusive primary coding.",
+                "Play Store reviews over-represent dissatisfied users and indicate relative failure severity, not population churn rates.",
+            ],
+        },
+    }
+
+    # --- Exhibit 04: Quantified Rp1.86T Dormancy Loss ---
+    ex04 = {
+        "id": "exhibit-cost",
+        "code": "04",
+        "tabLabel": f"04 Rp{base['total_loss_tn']:.2f}T Loss",
+        "title": f"Idle CASA float drives {round(ch['casa_float']['share_pct'])}% of the estimated Rp{base['total_loss_tn']:.2f}T annual loss",
+        "subtitle": "Visible first-principles calculation combining audited Bank Mandiri AR 2024 rates with explicit team recovery assumptions.",
+        "defaultInfo": {
+            "badge": "Exhibit 04 · Quantified Dormancy Loss",
+            "heading": f"Rp{base['total_loss_tn']:.2f}T/yr Base Loss ({base['pct_fy2024_profit']:.1f}% of FY24 Profit)",
+            "summary": (
+                f"Idle CASA float accounts for {ch['casa_float']['share_pct']:.1f}% (Rp{ch['casa_float']['idr_tn']:.2f}T) of quantified annual leakage, "
+                f"interchange & fee income adds {ch['fee_income']['share_pct']:.1f}% (Rp{ch['fee_income']['idr_tn']:.2f}T), and zero-revenue SMS/call-center overhead "
+                f"drains Rp{ch['ops_overhead']['idr_bn']:.1f}B ({ch['ops_overhead']['share_pct']:.1f}%)."
+            ),
+            "bullets": [
+                f"Base scenario (35% recovery): Rp{base['total_loss_tn']:.2f}T/yr ({base['pct_fy2024_profit']:.1f}% of Rp55.1T FY24 profit)",
+                f"Bear conservative (25% / Rp4.0M CASA): Rp{bear['total_loss_tn']:.2f}T/yr ({bear['pct_fy2024_profit']:.1f}% of profit)",
+                f"Bull optimistic (50% / Rp8.0M CASA): Rp{bull['total_loss_tn']:.2f}T/yr ({bull['pct_fy2024_profit']:.1f}% of profit)",
+                f"Audited fee baseline: Rp{fee_per_active:,.0f}/active user/yr (AR 2024 p. 308)",
+            ],
+            "hint": "Toggle Bear / Base / Bull above the chart, or click any channel bar or formula row to inspect provenance and sensitivity.",
+        },
+        "items": {
+            "cost-casa": {
+                "badge": "Channel 1 · Lost CASA Float (NIM Spread)",
+                "heading": "Idle Deposit Spread (73.4% of Base Loss)",
+                "metric": f"Rp{ch['casa_float']['idr_tn']:.2f}T / yr ({ch['casa_float']['share_pct']:.1f}% Base)",
+                "summary": (
+                    f"Reactivating 35% of {dorm_m:.1f}M dormant users ({react_m:.2f}M users) with an estimated Rp6.5M "
+                    f"incremental CASA delta unlocks Rp{base['incremental_casa_tn']:.2f}T in low-cost float at 4.93% NIM."
+                ),
+                "bullets": [
+                    f"Base formula: {dorm_m:.1f}M × 35% × (Rp8.0M − Rp1.5M) × 4.93% NIM = Rp{ch['casa_float']['idr_tn']:.2f}T",
+                    f"Scenario range: Bear Rp{bear['channels']['casa_float']['idr_tn']:.2f}T | Base Rp{ch['casa_float']['idr_tn']:.2f}T | Bull Rp{bull['channels']['casa_float']['idr_tn']:.2f}T",
+                    "Provenance: AR 2024 p. 79 NIM 4.93% (Official) + Rp6.5M CASA delta (Team Est.)",
+                    "Key vulnerability: Bank Mandiri does not disclose CASA balances by activity status; incremental float may earn below headline 4.93% NIM.",
+                ],
+            },
+            "cost-fee": {
+                "badge": "Channel 2 · Lost Interchange & Fee Income",
+                "heading": "Missed Transaction Fees (24.2% of Base Loss)",
+                "metric": f"Rp{ch['fee_income']['idr_tn']:.2f}T / yr ({ch['fee_income']['share_pct']:.1f}% Base)",
+                "summary": (
+                    f"Applies Bank Mandiri's audited Livin' fee revenue per active user (Rp{fee_per_active:,.0f}/yr) "
+                    "with a conservative 60% first-year ramp haircut on newly reactivated users."
+                ),
+                "bullets": [
+                    f"Base formula: {dorm_m:.1f}M × 35% × 60% ramp × Rp{fee_per_active:,.0f}/yr = Rp{ch['fee_income']['idr_tn']:.2f}T",
+                    f"Scenario range: Bear Rp{bear['channels']['fee_income']['idr_tn']:.2f}T | Base Rp{ch['fee_income']['idr_tn']:.2f}T | Bull Rp{bull['channels']['fee_income']['idr_tn']:.2f}T",
+                    "Provenance: AR 2024 p. 308 Rp2.624T ÷ 14.874M actives (Official) + 60% ramp haircut (Team Est.)",
+                    "Key vulnerability: Scales linearly with both reactivation rate and 12–18 month transaction ramp speed.",
+                ],
+            },
+            "cost-ops": {
+                "badge": "Channel 3 · Zero-Revenue Ops Overhead",
+                "heading": "SMS OTP & Call-Center Waste (2.4% of Base Loss)",
+                "metric": f"Rp{ch['ops_overhead']['idr_tn']:.2f}T / yr (Rp{ch['ops_overhead']['idr_bn']:.1f}B)",
+                "summary": (
+                    "Direct cash burn generated by dormant accounts triggering failed-login OTP retries, "
+                    "quarterly security alerts, support calls, and password resets without generating revenue."
+                ),
+                "bullets": [
+                    f"Base breakdown: Failed OTP Rp{ops_b['failed_login_otp_bn']:.2f}B + Qtr SMS Rp{ops_b['periodic_security_sms_bn']:.2f}B + Calls Rp{ops_b['call_center_bn']:.2f}B + PW Reset Rp{ops_b['password_reset_bn']:.2f}B",
+                    f"Scenario behavior: Fixed Rp{ch['ops_overhead']['idr_bn']:.1f}B/yr across scenarios ({bear['channels']['ops_overhead']['share_pct']:.1f}% Bear / {ch['ops_overhead']['share_pct']:.1f}% Base / {bull['channels']['ops_overhead']['share_pct']:.1f}% Bull share)",
+                    "Provenance: Industry benchmarks (Rp300/SMS, Rp20,000/call) + team attempt/call/reset rates",
+                    "Key note: Original PDF folded Rp14.64B quarterly security SMS into the failed-login OTP line (Rp17.4B combined); broken out explicitly here.",
+                ],
+            },
+        },
+        "sources": {
+            "summary": "Combines audited Bank Mandiri FY2024 financial baselines with transparent recovery, ramp, and balance assumptions.",
+            "citations": [
+                {
+                    "label": "Audited FY2024 Mandiri financials",
+                    "value": "Profit Rp55.1T · NIM 4.93% · Fees Rp2.624T",
+                    "source": "Bank Mandiri Annual Report 2024 pp. 28, 59 (74.83% CASA), 76 (Rp1,271.2T), 79, 308",
+                    "origin": "official",
+                },
+                {
+                    "label": "Unit ops cost benchmarks",
+                    "value": "Rp300/SMS · Rp20,000/call",
+                    "source": "Indonesia bulk SMS OTP & bank contact-center industry benchmarks",
+                    "origin": "external",
+                },
+                {
+                    "label": "Derived fee/active & dormant base",
+                    "value": f"Rp{fee_per_active:,.0f}/yr · {dorm_m:.1f}M dormant",
+                    "source": "Rp2.624T ÷ 14.874M AR24 actives; 30.7M − 18.5M user base",
+                    "origin": "derived",
+                },
+                {
+                    "label": "Recovery, ramp & CASA delta",
+                    "value": "35% act. · 60% ramp · Rp6.5M CASA",
+                    "source": "data/assumptions.json & Livin_CoPilot_Financial_Model_v4.xlsx",
+                    "origin": "estimate",
+                },
+            ],
+            "caveats": list(assumptions["cost_model"]["vulnerabilities"]),
+        },
+    }
+
+    # --- Exhibit 05: Phased Execution Roadmap ---
+    phase_id_map = {"Phase 0": "P0", "Phase 1": "P1", "Phase 2": "P2"}
+    roadmap_items: dict[str, Any] = {}
+    roadmap_summary_bullets: list[str] = []
+    for pb in assumptions["recommendations"]:
+        ph = pb["phase"]
+        pid = phase_id_map[ph]
+        actions = pb["actions"]
+        seen_codes: list[str] = []
+        for a in actions:
+            for raw_code in a["targets"].split(","):
+                c_code = raw_code.strip()
+                if c_code and c_code not in seen_codes:
+                    seen_codes.append(c_code)
+        covered_cnt = sum(cause_counts[c]["count"] for c in seen_codes if c in cause_counts)
+        covered_pct = (covered_cnt / n_neg) * 100.0 if n_neg else 0.0
+        roadmap_summary_bullets.append(
+            f"{ph} ({pb['phase_title']}, {pb['horizon']}): {pb['budget_est']} — {len(actions)} actions targeting {', '.join(seen_codes)}"
+        )
+        roadmap_items[pid] = {
+            "badge": f"{ph} · {pb['horizon']}",
+            "heading": f"{ph}: {pb['phase_title']}",
+            "metric": pb["budget_est"],
+            "summary": (
+                f"{len(actions)} sequenced release actions targeting {', '.join(seen_codes)} — "
+                f"covering {covered_cnt} of {n_neg} primary negative reviews ({covered_pct:.1f}%)."
+            ),
+            "bullets": [
+                f"{a['action']} [{a['targets']}] — KPI: {a['kpi']}"
+                for a in actions
+            ],
+        }
+    roadmap_summary_bullets.append(
+        f"Total 24-month investment (~Rp455B) equals ~24% of one year's Base dormancy loss (Rp{base['total_loss_tn']:.2f}T/yr)."
+    )
+
+    ex05 = {
+        "id": "exhibit-roadmap",
+        "code": "05",
+        "tabLabel": "05 Roadmap",
+        "title": "Fix the access gate in Phase 0 before spending on feature personalization",
+        "subtitle": "Sequenced intervention plan mapping every cause code (C1–C12) to concrete release gates and measurable KPIs.",
+        "defaultInfo": {
+            "badge": "Exhibit 05 · Phased Execution Roadmap",
+            "heading": "Fix the Gate first (~Rp85B), then scale (~Rp455B total)",
+            "summary": (
+                "Phase 0 resolves login, OTP, update regression, and RPT-02 blocks as a hard prerequisite so "
+                "Phase 1 onboarding and Phase 2 personalization investments convert instead of leaking."
+            ),
+            "bullets": roadmap_summary_bullets,
+            "hint": "Click Phase 0, Phase 1, or Phase 2 in the table to pin its target cause codes, budget, and release KPIs.",
+        },
+        "items": roadmap_items,
+        "sources": {
+            "summary": "Sequenced execution plan linking empirical C1–C12 complaint clusters, national rural literacy data, and the v4 investment model.",
+            "citations": [
+                {
+                    "label": "Rural Lite-mode justification",
+                    "value": f"{macro['rural_literacy_2025_pct']:.2f}% rural vs. {macro['urban_literacy_2025_pct']:.2f}% urban",
+                    "source": f"{macro['source']} (national literacy {macro['national_literacy_2025_pct']:.2f}% vs. {macro['national_inclusion_2025_pct']:.2f}% inclusion)",
+                    "origin": "official",
+                },
+                {
+                    "label": "Active user recovery baseline",
+                    "value": f"{reg_m:.1f}M reg. · ~{mau_m:.1f}M MAU",
+                    "source": "The Digital Banker (Q1 2025) & GrowthShareMatrix (2024)",
+                    "origin": "external",
+                },
+                {
+                    "label": "Cause-to-phase mapping (C1–C12)",
+                    "value": f"n = {n_neg} primary reviews",
+                    "source": "data/coding.csv mapped via docs/CODING_RUBRIC.md",
+                    "origin": "derived",
+                },
+                {
+                    "label": "24-month investment & KPIs",
+                    "value": "~Rp455B (~Rp85B / ~Rp120B / ~Rp250B)",
+                    "source": "Livin_User_Inactivity_Diagnosis.md §6 & Livin_CoPilot_Financial_Model_v4.xlsx",
+                    "origin": "estimate",
+                },
+            ],
+            "caveats": [
+                "Budget envelopes (~Rp455B over 24 months) and operational KPIs are case-team recommendations pending Mandiri internal engineering scoping.",
+                macro["scope_limitation"],
+            ],
+        },
+    }
+
+    return [ex01, ex02, ex03, ex04, ex05]
+
+
 def _svg_funnel(cost: dict[str, Any]) -> str:
     """Visual 4: Activation Funnel — Registered -> MAU -> Dormant Gap + AR24 Floor & Target."""
     f = cost["user_funnel"]
@@ -455,11 +1025,11 @@ def _svg_funnel(cost: dict[str, Any]) -> str:
   <line x1="{x0 + w(30, max_w):.1f}" y1="16" x2="{x0 + w(30, max_w):.1f}" y2="254" stroke="#E8E5DD" stroke-width="1"/>
 
   <!-- Row 1: Registered Users -->
-  <g class="hover-row" data-tip-title="Registered Base (Q1 2025)" data-tip-rows="Users|30.7M (100%)|Source|The Digital Banker Q1 2025|Origin|External research">
+  <g class="hover-row" data-item-id="funnel-reg" tabindex="0" role="button" aria-pressed="false" data-tip-title="Registered Base (Q1 2025)" data-tip-rows="Users|30.7M (100%)|Source|The Digital Banker Q1 2025|Origin|External research">
     <rect class="row-bg" x="0" y="18" width="600" height="44" rx="2"/>
     <text class="svg-ax-strong" x="{x0 - 10:.1f}" y="37" text-anchor="end">Registered base</text>
     <text class="svg-val-muted" x="{x0 - 10:.1f}" y="51" text-anchor="end">Q1 2025 · External</text>
-    <rect x="{x0:.1f}" y="25" width="{w_reg:.1f}" height="28" fill="#0F3D6E" rx="1"/>
+    <rect class="anim-bar" style="--bar-i: 0" x="{x0:.1f}" y="25" width="{w_reg:.1f}" height="28" fill="#0F3D6E" rx="1"/>
     <text class="svg-val" x="{x0 + w_reg + 8:.1f}" y="43" fill="#0F3D6E">30.7M</text>
   </g>
 
@@ -468,26 +1038,29 @@ def _svg_funnel(cost: dict[str, Any]) -> str:
   <path d="M {x0 + w_reg:.1f} 53 L {x0 + w_reg:.1f} 85" stroke="#B33A2B" stroke-width="1" stroke-dasharray="3 2"/>
 
   <!-- Row 2: Active MAU + Highlighted 12.2M Dormant Gap -->
-  <g class="hover-row" data-tip-title="Active MAU vs. Dormant Gap" data-tip-rows="Active MAU (2024)|~18.5M ({active_pct:.1f}%)|Dormant Gap|12.2M ({dorm_pct:.1f}%)|Note|Derived subtraction across Q1 25 &amp; 2024">
+  <g class="hover-row" data-item-id="funnel-mau" tabindex="0" role="button" aria-pressed="false" data-tip-title="Active MAU vs. Dormant Gap" data-tip-rows="Active MAU (2024)|~18.5M ({active_pct:.1f}%)|Dormant Gap|12.2M ({dorm_pct:.1f}%)|Note|Derived subtraction across Q1 25 &amp; 2024">
     <rect class="row-bg" x="0" y="78" width="600" height="54" rx="2"/>
     <text class="svg-ax-strong" x="{x0 - 10:.1f}" y="99" text-anchor="end">Active MAU vs. gap</text>
     <text class="svg-val-muted" x="{x0 - 10:.1f}" y="113" text-anchor="end">2024 MAU · Derived gap</text>
-    <rect x="{x0:.1f}" y="86" width="{w_mau:.1f}" height="32" fill="#2A629A" rx="1"/>
+    <g class="anim-bar" style="--bar-i: 1">
+      <rect x="{x0:.1f}" y="86" width="{w_mau:.1f}" height="32" fill="#2A629A" rx="1"/>
+      <rect x="{x0 + w_mau:.1f}" y="86" width="{w_dorm:.1f}" height="32" fill="url(#hatch-dormant)" stroke="#B33A2B" stroke-width="1.6"/>
+    </g>
     <text x="{x0 + w_mau / 2:.1f}" y="106" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="600">~18.5M MAU ({active_pct:.1f}%)</text>
-    <!-- Highlighted Dormant Gap -->
-    <rect x="{x0 + w_mau:.1f}" y="86" width="{w_dorm:.1f}" height="32" fill="url(#hatch-dormant)" stroke="#B33A2B" stroke-width="1.6"/>
     <text x="{x0 + w_mau + w_dorm / 2:.1f}" y="101" text-anchor="middle" fill="#9E2A1E" font-size="11" font-weight="700">12.2M DORMANT</text>
     <text x="{x0 + w_mau + w_dorm / 2:.1f}" y="114" text-anchor="middle" fill="#9E2A1E" font-size="9.5" font-weight="600">({dorm_pct:.1f}% gap)</text>
   </g>
 
   <!-- Row 3: Audited Floor Reference (AR 2024 p. 308) -->
-  <g class="hover-row" data-tip-title="Audited Floor Check (AR 2024 p.308)" data-tip-rows="Active Users (Dec 24)|14.874M (Official)|Implied Gap|15.8M ({f['ar24_gap_pct']:.1f}%)|Meaning|Confirms 12.2M gap is conservative">
+  <g class="hover-row" data-item-id="funnel-ar24" tabindex="0" role="button" aria-pressed="false" data-tip-title="Audited Floor Check (AR 2024 p.308)" data-tip-rows="Active Users (Dec 24)|14.874M (Official)|Implied Gap|15.8M ({f['ar24_gap_pct']:.1f}%)|Meaning|Confirms 12.2M gap is conservative">
     <rect class="row-bg" x="0" y="146" width="600" height="44" rx="2"/>
     <text class="svg-ax-strong" x="{x0 - 10:.1f}" y="165" text-anchor="end">AR 2024 audited floor</text>
     <text class="svg-val-muted" x="{x0 - 10:.1f}" y="179" text-anchor="end">Dec 2024 · Official p.308</text>
-    <rect x="{x0:.1f}" y="154" width="{w_ar24:.1f}" height="24" fill="#6F8AA6" rx="1"/>
+    <g class="anim-bar" style="--bar-i: 2">
+      <rect x="{x0:.1f}" y="154" width="{w_ar24:.1f}" height="24" fill="#6F8AA6" rx="1"/>
+      <rect x="{x0 + w_ar24:.1f}" y="154" width="{w_ar24_gap:.1f}" height="24" fill="#F2F0EA" stroke="#B8B2A6" stroke-width="1" stroke-dasharray="3 2"/>
+    </g>
     <text x="{x0 + w_ar24 / 2:.1f}" y="170" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="600">14.87M active</text>
-    <rect x="{x0 + w_ar24:.1f}" y="154" width="{w_ar24_gap:.1f}" height="24" fill="#F2F0EA" stroke="#B8B2A6" stroke-width="1" stroke-dasharray="3 2"/>
     <text class="svg-val-muted" x="{x0 + w_ar24 + w_ar24_gap / 2:.1f}" y="170" text-anchor="middle">~15.8M ceiling gap</text>
   </g>
 
@@ -495,12 +1068,14 @@ def _svg_funnel(cost: dict[str, Any]) -> str:
   <line x1="12" y1="199" x2="588" y2="199" stroke="#DFDCD4" stroke-width="1" stroke-dasharray="2 3"/>
 
   <!-- Row 4: Pillar A Target After Phase-0 Access Fix -->
-  <g class="hover-row" data-tip-title="Pillar A Target (35% Recovery)" data-tip-rows="Baseline MAU|18.5M|Reactivated (+35%)|+{react_m:.2f}M (+4.3M)|Target MAU|{target_m:.1f}M (74.2% active)|Origin|Team estimate (v4 model)">
+  <g class="hover-row" data-item-id="funnel-target" tabindex="0" role="button" aria-pressed="false" data-tip-title="Pillar A Target (35% Recovery)" data-tip-rows="Baseline MAU|18.5M|Reactivated (+35%)|+{react_m:.2f}M (+4.3M)|Target MAU|{target_m:.1f}M (74.2% active)|Origin|Team estimate (v4 model)">
     <rect class="row-bg" x="0" y="205" width="600" height="44" rx="2"/>
     <text class="svg-ax-strong" x="{x0 - 10:.1f}" y="224" text-anchor="end">Post-fix target MAU</text>
     <text class="svg-val-muted" x="{x0 - 10:.1f}" y="238" text-anchor="end">35% recovery · Team est.</text>
-    <rect x="{x0:.1f}" y="213" width="{w_mau:.1f}" height="26" fill="#2A629A" rx="1"/>
-    <rect x="{x0 + w_mau:.1f}" y="213" width="{w_react:.1f}" height="26" fill="#0B5C59" rx="1"/>
+    <g class="anim-bar" style="--bar-i: 3">
+      <rect x="{x0:.1f}" y="213" width="{w_mau:.1f}" height="26" fill="#2A629A" rx="1"/>
+      <rect x="{x0 + w_mau:.1f}" y="213" width="{w_react:.1f}" height="26" fill="#0B5C59" rx="1"/>
+    </g>
     <text x="{x0 + w_mau + w_react / 2:.1f}" y="230" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="600">+4.3M</text>
     <text class="svg-val" x="{x0 + w_mau + w_react + 8:.1f}" y="230" fill="#0B5C59">22.8M</text>
   </g>
@@ -518,40 +1093,49 @@ def _svg_layers_donut(
     layers_meta: dict[str, Any],
     n_neg: int,
 ) -> str:
-    """Visual 2: Donut Chart of the Three Dormancy Layers (Gate, Wall, Void)."""
+    """Visual 2: Donut Chart of the Three Dormancy Layers (Gate, Wall, Void) using exact SVG arc paths."""
     cx, cy = 116.0, 118.0
     r = 78.0
-    circumference = 2.0 * math.pi * r
     stroke_w = 30.0
+    gap_rad = 2.4 / r  # Crisp ~2.4px visual separator between arcs
 
-    # Order: Layer 1 (Gate), Layer 2 (Wall), Layer 3 (Void)
+    # Order: Layer 1 (Gate), Layer 2 (Wall), Layer 3 (Void) starting at 12 o'clock (-pi/2)
     segments = []
-    offset_acc = 0.0
-    for lyr in (1, 2, 3):
+    angle_acc = -math.pi / 2.0
+    for idx, lyr in enumerate((1, 2, 3)):
         meta = layers_meta[str(lyr)]
         share = layer_shares[lyr]["share_pct"]
         cnt = layer_shares[lyr]["count"]
-        seg_len = (share / 100.0) * circumference
-        # Small 1.8px visual gap between arcs for institutional crispness
-        dash = max(0.0, seg_len - 2.0)
-        dashoffset = -offset_acc
+        sweep = (share / 100.0) * 2.0 * math.pi
+        a_start = angle_acc
+        a_end = angle_acc + max(0.02, sweep - gap_rad)
+        x1 = cx + r * math.cos(a_start)
+        y1 = cy + r * math.sin(a_start)
+        x2 = cx + r * math.cos(a_end)
+        y2 = cy + r * math.sin(a_end)
+        large_arc = 1 if (a_end - a_start) > math.pi else 0
+        arc_len = r * (a_end - a_start)
+        path_d = f"M {x1:.2f} {y1:.2f} A {r:.1f} {r:.1f} 0 {large_arc} 1 {x2:.2f} {y2:.2f}"
         segments.append(
-            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{meta["color"]}" '
-            f'stroke-width="{stroke_w}" stroke-dasharray="{dash:.2f} {circumference:.2f}" '
-            f'stroke-dashoffset="{dashoffset:.2f}" transform="rotate(-90 {cx} {cy})" '
-            f'class="donut-seg" '
+            f'<path d="{path_d}" fill="none" stroke="{meta["color"]}" '
+            f'stroke-width="{stroke_w}" stroke-dasharray="{arc_len:.2f}" '
+            f'stroke-dashoffset="0" '
+            f'class="donut-seg" data-layer-arc="L{lyr}" data-arc-len="{arc_len:.2f}" '
+            f'data-arc-delay="{idx * 90}" '
+            f'tabindex="0" role="button" aria-pressed="false" '
+            f'aria-label="{_esc_attr(meta["name"])}: {share:.1f}%" '
             f'data-tip-title="{_esc_attr(meta["name"])}" '
             f'data-tip-rows="Primary Share|{share:.1f}% ({cnt} of {n_neg})|Meaning|{_esc_attr(meta["tagline"])}|Prior MD Ref|{meta["prior_md_share_pct"]}% (multi-label pass)"/>'
         )
-        offset_acc += seg_len
+        angle_acc += sweep
 
     l1_pct = layer_shares[1]["share_pct"]
     return f'''<svg class="chart-svg donut-svg" viewBox="0 0 232 236" role="img" aria-label="Donut chart of three dormancy layers: Gate {l1_pct:.1f}%, Wall {layer_shares[2]['share_pct']:.1f}%, Void {layer_shares[3]['share_pct']:.1f}%">
   <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="#F2F0EA" stroke-width="{stroke_w}"/>
   {''.join(segments)}
-  <text x="{cx}" y="{cy - 8:.1f}" text-anchor="middle" fill="#B33A2B" font-size="26" font-weight="700">{l1_pct:.1f}%</text>
-  <text x="{cx}" y="{cy + 11:.1f}" text-anchor="middle" fill="#14171A" font-size="11" font-weight="600">Layer 1: Gate</text>
-  <text x="{cx}" y="{cy + 26:.1f}" text-anchor="middle" fill="#5C646C" font-size="10">n = {n_neg} neg. reviews</text>
+  <text x="{cx}" y="{cy - 8:.1f}" text-anchor="middle" fill="#B33A2B" font-size="26" font-weight="700" pointer-events="none">{l1_pct:.1f}%</text>
+  <text x="{cx}" y="{cy + 11:.1f}" text-anchor="middle" fill="#14171A" font-size="11" font-weight="600" pointer-events="none">Layer 1: Gate</text>
+  <text x="{cx}" y="{cy + 26:.1f}" text-anchor="middle" fill="#5C646C" font-size="10" pointer-events="none">n = {n_neg} neg. reviews</text>
 </svg>'''
 
 
@@ -565,13 +1149,12 @@ def _svg_severity_bars(
 
     row_h = 30.0
     top_pad = 24.0
-    left_label_x = 246.0
     bar_x = 256.0
-    bar_max_w = 454.0
-    right_score_x = bar_x + bar_max_w + 12.0
-    right_cnt_x = right_score_x + 54.0
-    right_phase_x = 928.0
-    svg_w = 980.0
+    bar_max_w = 390.0
+    right_score_x = bar_x + bar_max_w + 10.0
+    right_cnt_x = right_score_x + 42.0
+    right_phase_x = 846.0
+    svg_w = 890.0
     svg_h = top_pad + len(causes) * row_h + 28.0
 
     # Gridlines at 0, 2, 4, 6, 8, 10
@@ -614,12 +1197,12 @@ def _svg_severity_bars(
         tip_note = f'"{c["quote_en"]}" ({c["quote_review_id"]})'
 
         rows_svg.append(
-            f'''  <g class="hover-row" data-tip-title="{_esc_attr(code + ' · ' + c['name'])}" data-tip-rows="{_esc_attr(tip_rows)}" data-tip-note="{_esc_attr(tip_note)}">
+            f'''  <g class="hover-row" data-item-id="{code}" tabindex="0" role="button" aria-pressed="false" data-tip-title="{_esc_attr(code + ' · ' + c['name'])}" data-tip-rows="{_esc_attr(tip_rows)}" data-tip-note="{_esc_attr(tip_note)}">
     <rect class="row-bg" x="0" y="{y:.1f}" width="{svg_w:.1f}" height="{row_h:.1f}" rx="2"/>
     <rect x="6" y="{y + 7:.1f}" width="32" height="16" rx="2" fill="{color}" fill-opacity="0.12"/>
     <text x="22" y="{y + 18.5:.1f}" text-anchor="middle" fill="{color}" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">{code}</text>
     <text class="svg-ax-strong" x="46" y="{y + 18.5:.1f}" text-anchor="start">{_esc(c['name'])}</text>
-    <rect x="{bar_x:.1f}" y="{y + 6.5:.1f}" width="{bw:.1f}" height="17" fill="{color}" rx="1.5"/>
+    <rect class="anim-bar" style="--bar-i: {i}" x="{bar_x:.1f}" y="{y + 6.5:.1f}" width="{bw:.1f}" height="17" fill="{color}" rx="1.5"/>
     <text class="svg-val" x="{right_score_x:.1f}" y="{y + 18.5:.1f}" fill="{color}">{score:.1f}</text>
     <text class="svg-val-muted" x="{right_cnt_x:.1f}" y="{y + 18.5:.1f}">{emp['count']:>3d} primary ({emp['share_pct']:4.1f}%)</text>
     <rect x="{right_phase_x - 16:.1f}" y="{y + 6.5:.1f}" width="38" height="17" rx="2" fill="{bg_p}" stroke="{fg_p}" stroke-opacity="0.3" stroke-width="0.8"/>
@@ -653,6 +1236,9 @@ def _svg_cost_bars(cost: dict[str, Any]) -> str:
     fee_tn = ch["fee_income"]["idr_tn"]
     ops_tn = ch["ops_overhead"]["idr_tn"]
     tot_tn = base["total_loss_tn"]
+    w_casa = bw(casa_tn)
+    w_fee = bw(fee_tn)
+    w_ops = max(6.0, bw(ops_tn))
 
     return f'''<svg id="cost-svg" class="chart-svg" viewBox="0 0 612 238" role="img" aria-label="Annual dormancy revenue loss breakdown totaling Rp1.86T: CASA float Rp1.37T, fee income Rp0.45T, SMS and call-center overhead Rp0.04T">
   <!-- Gridlines -->
@@ -664,40 +1250,40 @@ def _svg_cost_bars(cost: dict[str, Any]) -> str:
   <line x1="{x0 + bw(2.5):.1f}" y1="18" x2="{x0 + bw(2.5):.1f}" y2="206" stroke="#ECE9E2" stroke-width="1"/>
 
   <!-- Bar 1: CASA Float -->
-  <g class="hover-row" data-tip-title="Channel 1 · Lost CASA Float (NIM Spread)" data-tip-rows="Annual Loss|Rp1.37T (73.4% of total)|Formula|12.2M × 35% × Rp6.5M × 4.93% NIM|Origin|AR24 NIM (official) + CASA delta (team est.)">
+  <g class="hover-row" data-item-id="cost-casa" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 1 · Lost CASA Float (NIM Spread)" data-tip-rows="Annual Loss|Rp1.37T (73.4% of total)|Formula|12.2M × 35% × Rp6.5M × 4.93% NIM|Origin|AR24 NIM (official) + CASA delta (team est.)">
     <rect class="row-bg" x="0" y="20" width="612" height="44" rx="2"/>
     <text class="svg-ax-strong" x="{x0 - 10:.1f}" y="39" text-anchor="end">CASA float (NIM)</text>
     <text class="svg-val-muted" x="{x0 - 10:.1f}" y="53" text-anchor="end">Idle deposit spread</text>
-    <rect id="bar-casa" x="{x0:.1f}" y="27" width="{bw(casa_tn):.1f}" height="28" fill="#0F3D6E" rx="1.5"/>
-    <text id="lbl-casa" class="svg-val" x="{x0 + bw(casa_tn) + 8:.1f}" y="45" fill="#0F3D6E">Rp{casa_tn:.2f}T ({ch['casa_float']['share_pct']:.1f}%)</text>
+    <rect id="bar-casa" class="cost-bar" x="{x0:.1f}" y="27" width="{w_casa:.1f}" height="28" style="width:{w_casa:.1f}px" fill="#0F3D6E" rx="1.5"/>
+    <text id="lbl-casa" class="svg-val" x="{x0 + w_casa + 8:.1f}" y="45" fill="#0F3D6E">Rp{casa_tn:.2f}T ({ch['casa_float']['share_pct']:.1f}%)</text>
   </g>
 
   <!-- Bar 2: Fee Income -->
-  <g class="hover-row" data-tip-title="Channel 2 · Lost Interchange &amp; Fee Income" data-tip-rows="Annual Loss|Rp0.45T (24.2% of total)|Formula|12.2M × 35% × 60% × Rp176,415/yr|Origin|AR24 p.308 fee/user (official) + ramp (team est.)">
+  <g class="hover-row" data-item-id="cost-fee" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 2 · Lost Interchange &amp; Fee Income" data-tip-rows="Annual Loss|Rp0.45T (24.2% of total)|Formula|12.2M × 35% × 60% × Rp176,415/yr|Origin|AR24 p.308 fee/user (official) + ramp (team est.)">
     <rect class="row-bg" x="0" y="72" width="612" height="44" rx="2"/>
     <text class="svg-ax-strong" x="{x0 - 10:.1f}" y="91" text-anchor="end">Interchange &amp; fees</text>
     <text class="svg-val-muted" x="{x0 - 10:.1f}" y="105" text-anchor="end">60% ramp haircut</text>
-    <rect id="bar-fee" x="{x0:.1f}" y="79" width="{bw(fee_tn):.1f}" height="28" fill="#B57614" rx="1.5"/>
-    <text id="lbl-fee" class="svg-val" x="{x0 + bw(fee_tn) + 8:.1f}" y="97" fill="#8F5A08">Rp{fee_tn:.2f}T ({ch['fee_income']['share_pct']:.1f}%)</text>
+    <rect id="bar-fee" class="cost-bar" x="{x0:.1f}" y="79" width="{w_fee:.1f}" height="28" style="width:{w_fee:.1f}px" fill="#B57614" rx="1.5"/>
+    <text id="lbl-fee" class="svg-val" x="{x0 + w_fee + 8:.1f}" y="97" fill="#8F5A08">Rp{fee_tn:.2f}T ({ch['fee_income']['share_pct']:.1f}%)</text>
   </g>
 
   <!-- Bar 3: SMS / Call-Center Overhead -->
-  <g class="hover-row" data-tip-title="Channel 3 · SMS OTP &amp; Call-Center Overhead" data-tip-rows="Annual Cost|Rp0.04T / Rp44.2B (2.4%)|Breakdown|OTP Rp2.75B + Sec SMS Rp14.64B + Calls Rp19.52B + PW Rp7.32B|Origin|Benchmarks + team estimate">
+  <g class="hover-row" data-item-id="cost-ops" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 3 · SMS OTP &amp; Call-Center Overhead" data-tip-rows="Annual Cost|Rp0.04T / Rp44.2B (2.4%)|Breakdown|OTP Rp2.75B + Sec SMS Rp14.64B + Calls Rp19.52B + PW Rp7.32B|Origin|Benchmarks + team estimate">
     <rect class="row-bg" x="0" y="124" width="612" height="44" rx="2"/>
     <text class="svg-ax-strong" x="{x0 - 10:.1f}" y="143" text-anchor="end">SMS &amp; call overhead</text>
     <text class="svg-val-muted" x="{x0 - 10:.1f}" y="157" text-anchor="end">Zero-revenue ops cost</text>
-    <rect id="bar-ops" x="{x0:.1f}" y="131" width="{max(6.0, bw(ops_tn)):.1f}" height="28" fill="#B33A2B" rx="1.5"/>
-    <text id="lbl-ops" class="svg-val" x="{x0 + max(6.0, bw(ops_tn)) + 8:.1f}" y="149" fill="#9E2A1E">Rp{ops_tn:.2f}T (Rp{ch['ops_overhead']['idr_bn']:.1f}B · {ch['ops_overhead']['share_pct']:.1f}%)</text>
+    <rect id="bar-ops" class="cost-bar" x="{x0:.1f}" y="131" width="{w_ops:.1f}" height="28" style="width:{w_ops:.1f}px" fill="#B33A2B" rx="1.5"/>
+    <text id="lbl-ops" class="svg-val" x="{x0 + w_ops + 8:.1f}" y="149" fill="#9E2A1E">Rp{ops_tn:.2f}T (Rp{ch['ops_overhead']['idr_bn']:.1f}B · {ch['ops_overhead']['share_pct']:.1f}%)</text>
   </g>
 
   <!-- Separator + Total Bar -->
   <line x1="10" y1="173" x2="600" y2="173" stroke="#DFDCD4" stroke-width="1"/>
   <g>
     <text class="svg-ax-strong" x="{x0 - 10:.1f}" y="195" text-anchor="end" font-weight="700">Total annual loss</text>
-    <rect id="bar-tot-casa" x="{x0:.1f}" y="180" width="{bw(casa_tn):.1f}" height="20" fill="#0F3D6E"/>
-    <rect id="bar-tot-fee" x="{x0 + bw(casa_tn):.1f}" y="180" width="{bw(fee_tn):.1f}" height="20" fill="#B57614"/>
-    <rect id="bar-tot-ops" x="{x0 + bw(casa_tn) + bw(fee_tn):.1f}" y="180" width="{max(5.0, bw(ops_tn)):.1f}" height="20" fill="#B33A2B"/>
-    <text id="lbl-tot" class="svg-val" x="{x0 + bw(casa_tn) + bw(fee_tn) + max(5.0, bw(ops_tn)) + 8:.1f}" y="194" fill="#14171A">Rp{tot_tn:.2f}T ({base['pct_fy2024_profit']:.1f}% profit)</text>
+    <rect id="bar-tot-casa" class="cost-bar" x="{x0:.1f}" y="180" width="{w_casa:.1f}" height="20" style="x:{x0:.1f}px;width:{w_casa:.1f}px" fill="#0F3D6E"/>
+    <rect id="bar-tot-fee" class="cost-bar" x="{x0 + w_casa:.1f}" y="180" width="{w_fee:.1f}" height="20" style="x:{x0 + w_casa:.1f}px;width:{w_fee:.1f}px" fill="#B57614"/>
+    <rect id="bar-tot-ops" class="cost-bar" x="{x0 + w_casa + w_fee:.1f}" y="180" width="{max(5.0, bw(ops_tn)):.1f}" height="20" style="x:{x0 + w_casa + w_fee:.1f}px;width:{max(5.0, bw(ops_tn)):.1f}px" fill="#B33A2B"/>
+    <text id="lbl-tot" class="svg-val" x="{x0 + w_casa + w_fee + max(5.0, bw(ops_tn)) + 8:.1f}" y="194" fill="#14171A">Rp{tot_tn:.2f}T ({base['pct_fy2024_profit']:.1f}% profit)</text>
   </g>
 
   <!-- Axis ticks -->
@@ -713,6 +1299,545 @@ def _svg_cost_bars(cost: dict[str, Any]) -> str:
 # ---------------------------------------------------------------------------
 # Full HTML Renderer (Institutional Editorial Style, Zero CDN)
 # ---------------------------------------------------------------------------
+
+def _render_deck_script(
+    registry_json: str,
+    scenarios_json: str,
+    fee_per_active_str: str,
+) -> str:
+    """Return the self-contained zero-dependency JS controlling DeckState, animations, and tooltips."""
+    script_tpl = r'''    (function () {
+      var EXHIBIT_REGISTRY = __EXHIBIT_REGISTRY__;
+      var SCENARIOS = __SCENARIOS__;
+      var FEE_PER_ACTIVE_FMT = "__FEE_PER_ACTIVE__";
+
+      var ORIGIN_META = {
+        official: { cls: "origin-official", label: "Official" },
+        external: { cls: "origin-external", label: "External" },
+        derived:  { cls: "origin-derived",  label: "Derived" },
+        estimate: { cls: "origin-estimate", label: "Team Est." }
+      };
+
+      var DeckState = {
+        viewMode: "deck",
+        activeSlide: 0,
+        panelTab: "info",
+        selectedItemId: null,
+        costScenario: "base"
+      };
+
+      var mainEl = document.querySelector("main");
+      var deckCounterEl = document.getElementById("deck-counter");
+      var btnViewDeck = document.getElementById("btn-view-deck");
+      var btnViewFull = document.getElementById("btn-view-full");
+      var btnPrevStage = document.getElementById("btn-prev-stage");
+      var btnNextStage = document.getElementById("btn-next-stage");
+      var btnPrevTop = document.getElementById("btn-prev-top");
+      var btnNextTop = document.getElementById("btn-next-top");
+      var tabPanelInfo = document.getElementById("tab-panel-info");
+      var tabPanelSources = document.getElementById("tab-panel-sources");
+      var sourcesCountEl = document.getElementById("panel-sources-count");
+      var panelBodyEl = document.getElementById("side-panel-body");
+      var deckTabs = document.querySelectorAll(".deck-tab[data-slide]");
+      var scBtns = document.querySelectorAll(".seg-btn[data-sc]");
+      var stageShell = document.querySelector(".deck-stage-shell");
+
+      var prefersReducedMotion = false;
+      try {
+        prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      } catch (e) {
+        prefersReducedMotion = false;
+      }
+
+      function escHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function wrapSlide(idx) {
+        var n = EXHIBIT_REGISTRY.length;
+        return ((idx % n) + n) % n;
+      }
+
+      // Cost model chart + formula table updater (smooth CSS width/x morph on SVG bars)
+      var X0 = 152.0;
+      var MAX_TN = 2.60;
+      var MAX_W = 340.0;
+      function bw(tn) { return Math.min(MAX_W, (tn / MAX_TN) * MAX_W); }
+
+      function setBarGeom(id, xVal, wVal) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (xVal !== null) {
+          el.setAttribute("x", xVal.toFixed(1));
+          el.style.x = xVal.toFixed(1) + "px";
+        }
+        el.setAttribute("width", wVal.toFixed(1));
+        el.style.width = wVal.toFixed(1) + "px";
+      }
+
+      function applyScenario(key) {
+        var s = SCENARIOS[key];
+        if (!s) return;
+        for (var j = 0; j < scBtns.length; j++) {
+          scBtns[j].setAttribute("aria-pressed", scBtns[j].getAttribute("data-sc") === key ? "true" : "false");
+        }
+        var wCasa = bw(s.casaTn);
+        var wFee = bw(s.feeTn);
+        var wOps = Math.max(6.0, bw(s.opsTn));
+
+        setBarGeom("bar-casa", null, wCasa);
+        var lblCasa = document.getElementById("lbl-casa");
+        lblCasa.setAttribute("x", (X0 + wCasa + 8).toFixed(1));
+        lblCasa.textContent = "Rp" + s.casaTn.toFixed(2) + "T (" + s.casaShare.toFixed(1) + "%)";
+
+        setBarGeom("bar-fee", null, wFee);
+        var lblFee = document.getElementById("lbl-fee");
+        lblFee.setAttribute("x", (X0 + wFee + 8).toFixed(1));
+        lblFee.textContent = "Rp" + s.feeTn.toFixed(2) + "T (" + s.feeShare.toFixed(1) + "%)";
+
+        setBarGeom("bar-ops", null, wOps);
+        var lblOps = document.getElementById("lbl-ops");
+        lblOps.setAttribute("x", (X0 + wOps + 8).toFixed(1));
+        lblOps.textContent = "Rp" + s.opsTn.toFixed(2) + "T (Rp" + s.opsBn.toFixed(1) + "B \u00b7 " + s.opsShare.toFixed(1) + "%)";
+
+        var totMax = Math.max(MAX_TN, s.totTn * 1.15);
+        var scaleTot = function (tn) { return (tn / totMax) * MAX_W; };
+        var wtC = scaleTot(s.casaTn);
+        var wtF = scaleTot(s.feeTn);
+        var wtO = Math.max(4.0, scaleTot(s.opsTn));
+        setBarGeom("bar-tot-casa", X0, wtC);
+        setBarGeom("bar-tot-fee", X0 + wtC, wtF);
+        setBarGeom("bar-tot-ops", X0 + wtC + wtF, wtO);
+        var lblTot = document.getElementById("lbl-tot");
+        lblTot.setAttribute("x", (X0 + wtC + wtF + wtO + 8).toFixed(1));
+        lblTot.textContent = "Rp" + s.totTn.toFixed(2) + "T (" + s.profitPct.toFixed(1) + "% FY24 profit)";
+
+        document.getElementById("eq-casa").textContent =
+          "12.2M \u00d7 " + s.actPct + "% \u00d7 Rp" + s.casaDeltaM.toFixed(1) + "M delta \u00d7 " + s.nimPct.toFixed(2) + "% NIM";
+        document.getElementById("td-casa-val").innerHTML = "<strong>Rp" + s.casaTn.toFixed(2) + "T</strong>";
+        document.getElementById("td-casa-sh").textContent = s.casaShare.toFixed(1) + "%";
+
+        document.getElementById("eq-fee").textContent =
+          "12.2M \u00d7 " + s.actPct + "% \u00d7 " + s.feeRampPct + "% ramp \u00d7 Rp" + FEE_PER_ACTIVE_FMT + "/yr";
+        document.getElementById("td-fee-val").innerHTML = "<strong>Rp" + s.feeTn.toFixed(2) + "T</strong>";
+        document.getElementById("td-fee-sh").textContent = s.feeShare.toFixed(1) + "%";
+
+        document.getElementById("td-ops-sh").textContent = s.opsShare.toFixed(1) + "%";
+        document.getElementById("td-tot-val").textContent = "Rp" + s.totTn.toFixed(2) + "T";
+        document.getElementById("td-tot-sh").innerHTML = s.profitPct.toFixed(1) + '%<br><span class="eq-src">of profit</span>';
+        document.getElementById("eq-tot").textContent =
+          s.label + ": " + s.reactM.toFixed(2) + "M reactivated \u00b7 Rp" + s.totTn.toFixed(2) + "T \u00f7 Rp55.1T FY24 profit";
+      }
+
+      function animateDonutSweep() {
+        var segs = document.querySelectorAll("#exhibit-layers .donut-seg");
+        if (!segs.length) return;
+        if (prefersReducedMotion) {
+          for (var r = 0; r < segs.length; r++) {
+            segs[r].style.transition = "none";
+            segs[r].style.strokeDashoffset = "0";
+          }
+          return;
+        }
+        for (var i = 0; i < segs.length; i++) {
+          var len = segs[i].getAttribute("data-arc-len") || "0";
+          segs[i].style.transition = "none";
+          segs[i].style.strokeDashoffset = len;
+        }
+        // Single layout flush before sweeping smoothly via stroke-dashoffset
+        if (segs[0]) { void segs[0].getBoundingClientRect(); }
+        for (var j = 0; j < segs.length; j++) {
+          var delay = segs[j].getAttribute("data-arc-delay") || "0";
+          segs[j].style.transition =
+            "stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1) " + delay + "ms, opacity 150ms ease, stroke-width 150ms ease";
+          segs[j].style.strokeDashoffset = "0";
+        }
+      }
+
+      function renderSidePanel(exhibit) {
+        tabPanelInfo.classList.toggle("is-active", DeckState.panelTab === "info");
+        tabPanelInfo.setAttribute("aria-selected", DeckState.panelTab === "info" ? "true" : "false");
+        tabPanelSources.classList.toggle("is-active", DeckState.panelTab === "sources");
+        tabPanelSources.setAttribute("aria-selected", DeckState.panelTab === "sources" ? "true" : "false");
+        sourcesCountEl.textContent = String(exhibit.sources.citations.length);
+
+        var html = "";
+        if (DeckState.panelTab === "info") {
+          var pinned = DeckState.selectedItemId && exhibit.items ? exhibit.items[DeckState.selectedItemId] : null;
+          if (pinned) {
+            html += '<div class="panel-top-row">';
+            html += '<span class="panel-badge">' + escHtml(pinned.badge) + '</span>';
+            html += '<button id="btn-reset-item" class="btn-reset-item" type="button">&larr; Back to exhibit summary</button>';
+            html += '</div>';
+            html += '<div class="panel-metric num">' + escHtml(pinned.metric) + '</div>';
+            html += '<h3 class="panel-heading">' + escHtml(pinned.heading) + '</h3>';
+            html += '<p class="panel-summary">' + escHtml(pinned.summary) + '</p>';
+            if (pinned.bullets && pinned.bullets.length) {
+              html += '<ul class="panel-bullets">';
+              for (var b = 0; b < pinned.bullets.length; b++) {
+                html += '<li>' + escHtml(pinned.bullets[b]) + '</li>';
+              }
+              html += '</ul>';
+            }
+            if (pinned.quote && pinned.quote.text) {
+              html += '<blockquote class="panel-quote">';
+              html += '<p>&ldquo;' + escHtml(pinned.quote.text) + '&rdquo;</p>';
+              html += '<cite>Google Play User Voice &middot; <code>' + escHtml(pinned.quote.reviewId) + '</code></cite>';
+              html += '</blockquote>';
+            }
+          } else {
+            var def = exhibit.defaultInfo;
+            html += '<div class="panel-top-row">';
+            html += '<span class="panel-badge">' + escHtml(def.badge) + '</span>';
+            if (exhibit.id === "exhibit-cost" && SCENARIOS[DeckState.costScenario]) {
+              var activeSc = SCENARIOS[DeckState.costScenario];
+              html += '<span class="panel-scenario-pill num">' + escHtml(activeSc.label.split(" ")[0]) + ': Rp' + activeSc.totTn.toFixed(2) + 'T</span>';
+            }
+            html += '</div>';
+            html += '<h3 class="panel-heading">' + escHtml(def.heading) + '</h3>';
+            html += '<p class="panel-summary">' + escHtml(def.summary) + '</p>';
+            if (def.bullets && def.bullets.length) {
+              html += '<ul class="panel-bullets">';
+              for (var d = 0; d < def.bullets.length; d++) {
+                html += '<li>' + escHtml(def.bullets[d]) + '</li>';
+              }
+              html += '</ul>';
+            }
+            if (def.hint) {
+              html += '<div class="panel-hint">' + escHtml(def.hint) + '</div>';
+            }
+          }
+        } else {
+          var src = exhibit.sources;
+          html += '<div class="panel-top-row"><span class="panel-badge">Exhibit ' + escHtml(exhibit.code) + ' &middot; Provenance &amp; Basis</span></div>';
+          html += '<p class="panel-summary">' + escHtml(src.summary) + '</p>';
+          html += '<div class="source-list">';
+          for (var c = 0; c < src.citations.length; c++) {
+            var item = src.citations[c];
+            var om = ORIGIN_META[item.origin] || ORIGIN_META.derived;
+            html += '<div class="source-item">';
+            html += '<div class="source-item-head">';
+            html += '<span class="origin-pill ' + om.cls + '">' + escHtml(om.label) + '</span>';
+            html += '<span class="source-val num">' + escHtml(item.value) + '</span>';
+            html += '</div>';
+            html += '<div class="source-label">' + escHtml(item.label) + '</div>';
+            html += '<div class="source-doc">' + escHtml(item.source) + '</div>';
+            html += '</div>';
+          }
+          html += '</div>';
+          if (src.caveats && src.caveats.length) {
+            html += '<div class="panel-caveats">';
+            html += '<div class="panel-caveats-title">Caveats &amp; Boundaries</div>';
+            html += '<ul>';
+            for (var v = 0; v < src.caveats.length; v++) {
+              html += '<li>' + escHtml(src.caveats[v]) + '</li>';
+            }
+            html += '</ul>';
+            html += '</div>';
+          }
+        }
+        panelBodyEl.innerHTML = html;
+      }
+
+      function renderDeck(prevState, navDirection) {
+        var isDeck = DeckState.viewMode === "deck";
+        mainEl.setAttribute("data-view", DeckState.viewMode);
+        document.body.setAttribute("data-view", DeckState.viewMode);
+
+        btnViewDeck.setAttribute("aria-pressed", isDeck ? "true" : "false");
+        btnViewFull.setAttribute("aria-pressed", isDeck ? "false" : "true");
+
+        var activeEx = EXHIBIT_REGISTRY[DeckState.activeSlide];
+        var slideChanged = !prevState || prevState.activeSlide !== DeckState.activeSlide || prevState.viewMode !== DeckState.viewMode;
+
+        for (var i = 0; i < EXHIBIT_REGISTRY.length; i++) {
+          var ex = EXHIBIT_REGISTRY[i];
+          var el = document.getElementById(ex.id);
+          if (!el) continue;
+          var active = i === DeckState.activeSlide;
+          el.classList.toggle("is-active-slide", active);
+          el.setAttribute("aria-hidden", isDeck && !active ? "true" : "false");
+          if (slideChanged) {
+            el.classList.remove("anim-enter-next", "anim-enter-prev", "is-animating");
+          }
+        }
+
+        if (isDeck && slideChanged) {
+          if (typeof hideTip === "function") { hideTip(); }
+          var activeEl = document.getElementById(activeEx.id);
+          if (activeEl && !prefersReducedMotion) {
+            void activeEl.offsetWidth;
+            activeEl.classList.add(navDirection === "prev" ? "anim-enter-prev" : "anim-enter-next", "is-animating");
+          }
+          if (activeEx.id === "exhibit-layers") {
+            animateDonutSweep();
+          }
+        }
+
+        for (var t = 0; t < deckTabs.length; t++) {
+          var idx = parseInt(deckTabs[t].getAttribute("data-slide"), 10);
+          var isCur = idx === DeckState.activeSlide;
+          deckTabs[t].classList.toggle("is-active", isCur);
+          deckTabs[t].setAttribute("aria-selected", isCur ? "true" : "false");
+          deckTabs[t].setAttribute("tabindex", isCur ? "0" : "-1");
+        }
+
+        deckCounterEl.textContent = (DeckState.activeSlide + 1) + " / " + EXHIBIT_REGISTRY.length;
+
+        var prevEx = EXHIBIT_REGISTRY[wrapSlide(DeckState.activeSlide - 1)];
+        var nextEx = EXHIBIT_REGISTRY[wrapSlide(DeckState.activeSlide + 1)];
+        var prevLabel = "Previous chart: " + prevEx.tabLabel;
+        var nextLabel = "Next chart: " + nextEx.tabLabel;
+
+        btnPrevStage.setAttribute("aria-label", prevLabel);
+        btnPrevStage.setAttribute("title", prevLabel);
+        btnNextStage.setAttribute("aria-label", nextLabel);
+        btnNextStage.setAttribute("title", nextLabel);
+        btnPrevTop.setAttribute("aria-label", prevLabel);
+        btnPrevTop.setAttribute("title", prevLabel);
+        btnNextTop.setAttribute("aria-label", nextLabel);
+        btnNextTop.setAttribute("title", nextLabel);
+
+        var selectable = document.querySelectorAll("[data-item-id], [data-layer-arc], [data-cost-row]");
+        for (var s = 0; s < selectable.length; s++) {
+          var itemKey =
+            selectable[s].getAttribute("data-item-id") ||
+            selectable[s].getAttribute("data-layer-arc") ||
+            selectable[s].getAttribute("data-cost-row");
+          var isSel = Boolean(DeckState.selectedItemId && itemKey === DeckState.selectedItemId);
+          selectable[s].classList.toggle("is-selected", isSel);
+          if (selectable[s].hasAttribute("aria-pressed")) {
+            selectable[s].setAttribute("aria-pressed", isSel ? "true" : "false");
+          }
+        }
+
+        var donutSvg = document.querySelector("#exhibit-layers .donut-svg");
+        if (donutSvg) {
+          var hasLayerSel = DeckState.selectedItemId === "L1" || DeckState.selectedItemId === "L2" || DeckState.selectedItemId === "L3";
+          donutSvg.classList.toggle("has-selection", hasLayerSel);
+        }
+
+        if (!prevState || prevState.costScenario !== DeckState.costScenario) {
+          applyScenario(DeckState.costScenario);
+        }
+
+        renderSidePanel(activeEx);
+      }
+
+      function setState(patch, navDirection) {
+        var prevState = {
+          viewMode: DeckState.viewMode,
+          activeSlide: DeckState.activeSlide,
+          panelTab: DeckState.panelTab,
+          selectedItemId: DeckState.selectedItemId,
+          costScenario: DeckState.costScenario
+        };
+
+        if (patch.viewMode === "deck" || patch.viewMode === "full") {
+          DeckState.viewMode = patch.viewMode;
+        }
+        if (typeof patch.activeSlide === "number") {
+          var nextIdx = wrapSlide(patch.activeSlide);
+          if (nextIdx !== prevState.activeSlide) {
+            DeckState.activeSlide = nextIdx;
+            DeckState.selectedItemId = null;
+          }
+        }
+        if (patch.panelTab === "info" || patch.panelTab === "sources") {
+          DeckState.panelTab = patch.panelTab;
+        }
+        if (Object.prototype.hasOwnProperty.call(patch, "selectedItemId")) {
+          DeckState.selectedItemId = patch.selectedItemId;
+          if (patch.selectedItemId !== null && patch.panelTab !== "sources") {
+            DeckState.panelTab = "info";
+          }
+        }
+        if (patch.costScenario && SCENARIOS[patch.costScenario]) {
+          DeckState.costScenario = patch.costScenario;
+        }
+
+        renderDeck(prevState, navDirection);
+      }
+
+      // View mode toggle
+      btnViewDeck.addEventListener("click", function () { setState({ viewMode: "deck" }); });
+      btnViewFull.addEventListener("click", function () { setState({ viewMode: "full" }); });
+
+      // Stage & topbar arrows
+      function goNext() { setState({ activeSlide: DeckState.activeSlide + 1 }, "next"); }
+      function goPrev() { setState({ activeSlide: DeckState.activeSlide - 1 }, "prev"); }
+      btnNextStage.addEventListener("click", goNext);
+      btnPrevStage.addEventListener("click", goPrev);
+      btnNextTop.addEventListener("click", goNext);
+      btnPrevTop.addEventListener("click", goPrev);
+
+      // Exhibit tabs
+      for (var ti = 0; ti < deckTabs.length; ti++) {
+        deckTabs[ti].addEventListener("click", function () {
+          var targetIdx = parseInt(this.getAttribute("data-slide"), 10);
+          var dir = targetIdx < DeckState.activeSlide ? "prev" : "next";
+          setState({ activeSlide: targetIdx }, dir);
+        });
+      }
+
+      // Side panel tabs & reset button (delegated)
+      tabPanelInfo.addEventListener("click", function () { setState({ panelTab: "info" }); });
+      tabPanelSources.addEventListener("click", function () { setState({ panelTab: "sources" }); });
+      panelBodyEl.addEventListener("click", function (e) {
+        if (e.target && e.target.closest && e.target.closest("#btn-reset-item")) {
+          setState({ selectedItemId: null, panelTab: "info" });
+        }
+      });
+
+      // Inline "Sources & methodology ->" cue buttons inside deck exhibit cards
+      var srcLinks = document.querySelectorAll("[data-open-sources]");
+      for (var sl = 0; sl < srcLinks.length; sl++) {
+        srcLinks[sl].addEventListener("click", function () {
+          setState({ panelTab: "sources" });
+        });
+      }
+
+      // Interactive item pinning across all 5 exhibits (click + keyboard Enter/Space)
+      function handleItemActivate(itemKey) {
+        if (!itemKey || DeckState.viewMode !== "deck") return;
+        hideTip();
+        var nextKey = DeckState.selectedItemId === itemKey ? null : itemKey;
+        setState({ selectedItemId: nextKey, panelTab: "info" });
+      }
+
+      var interactiveItems = document.querySelectorAll("[data-item-id], [data-layer-arc], [data-cost-row]");
+      for (var ii = 0; ii < interactiveItems.length; ii++) {
+        (function (el) {
+          var key =
+            el.getAttribute("data-item-id") ||
+            el.getAttribute("data-layer-arc") ||
+            el.getAttribute("data-cost-row");
+          el.addEventListener("click", function () { handleItemActivate(key); });
+          el.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleItemActivate(key);
+            }
+          });
+        })(interactiveItems[ii]);
+      }
+
+      // Bear / Base / Bull scenario toggle
+      for (var k = 0; k < scBtns.length; k++) {
+        scBtns[k].addEventListener("click", function () {
+          setState({ costScenario: this.getAttribute("data-sc") });
+        });
+      }
+
+      // Keyboard navigation in Deck Mode
+      document.addEventListener("keydown", function (e) {
+        if (DeckState.viewMode !== "deck") return;
+        var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) {
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          goNext();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          goPrev();
+        } else if (e.key === "Escape" && DeckState.selectedItemId !== null) {
+          e.preventDefault();
+          setState({ selectedItemId: null, panelTab: "info" });
+        }
+      });
+
+      // Touch horizontal swipe on mobile in Deck Mode
+      if (stageShell) {
+        var touchStartX = 0;
+        var touchStartY = 0;
+        var touchBlocked = false;
+        stageShell.addEventListener("touchstart", function (e) {
+          if (DeckState.viewMode !== "deck" || !e.touches || e.touches.length !== 1) return;
+          touchBlocked = Boolean(e.target && e.target.closest && e.target.closest(".table-scroll"));
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        stageShell.addEventListener("touchend", function (e) {
+          if (DeckState.viewMode !== "deck" || touchBlocked || !e.changedTouches || !e.changedTouches.length) return;
+          var dx = e.changedTouches[0].clientX - touchStartX;
+          var dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            if (dx < 0) { goNext(); } else { goPrev(); }
+          }
+        }, { passive: true });
+      }
+
+      // Lightweight SVG hover tooltips (zero dependencies)
+      var tip = document.getElementById("tooltip");
+      var targets = document.querySelectorAll("[data-tip-title]");
+
+      function showTip(el, e) {
+        var elKey =
+          el.getAttribute("data-item-id") ||
+          el.getAttribute("data-layer-arc") ||
+          el.getAttribute("data-cost-row");
+        if (DeckState.viewMode === "deck" && DeckState.selectedItemId && elKey === DeckState.selectedItemId) {
+          hideTip();
+          return;
+        }
+        var title = el.getAttribute("data-tip-title") || "";
+        var rowsRaw = el.getAttribute("data-tip-rows") || "";
+        var note = el.getAttribute("data-tip-note") || "";
+        var parts = rowsRaw ? rowsRaw.split("|") : [];
+        var html = '<div class="tt-head">' + escHtml(title) + '</div>';
+        for (var i = 0; i + 1 < parts.length; i += 2) {
+          html += '<div class="tt-row"><span>' + escHtml(parts[i]) + '</span><b>' + escHtml(parts[i + 1]) + '</b></div>';
+        }
+        if (note) {
+          html += '<div class="tt-note">' + escHtml(note) + '</div>';
+        }
+        tip.innerHTML = html;
+        tip.classList.add("is-visible");
+        tip.setAttribute("aria-hidden", "false");
+        moveTip(e);
+      }
+
+      function moveTip(e) {
+        var pad = 14;
+        var w = tip.offsetWidth || 260;
+        var h = tip.offsetHeight || 100;
+        var left = e.clientX + pad;
+        var top = e.clientY + pad;
+        if (left + w > window.innerWidth - 10) left = e.clientX - w - pad;
+        if (top + h > window.innerHeight - 10) top = e.clientY - h - pad;
+        tip.style.left = Math.max(8, left) + "px";
+        tip.style.top = Math.max(8, top) + "px";
+      }
+
+      function hideTip() {
+        tip.classList.remove("is-visible");
+        tip.setAttribute("aria-hidden", "true");
+      }
+
+      for (var tIdx = 0; tIdx < targets.length; tIdx++) {
+        (function (el) {
+          el.addEventListener("mouseenter", function (e) { showTip(el, e); });
+          el.addEventListener("mousemove", moveTip);
+          el.addEventListener("mouseleave", hideTip);
+        })(targets[tIdx]);
+      }
+
+      // Initial render in Deck Mode (Exhibit 01 Funnel)
+      renderDeck(null, "next");
+    })();'''
+    return (
+        script_tpl
+        .replace("__EXHIBIT_REGISTRY__", registry_json)
+        .replace("__SCENARIOS__", scenarios_json)
+        .replace("__FEE_PER_ACTIVE__", fee_per_active_str)
+    )
+
 
 def render_dashboard_html(
     assumptions: dict[str, Any],
@@ -735,13 +1860,16 @@ def render_dashboard_html(
     ops_b = ch["ops_overhead"]["breakdown_bn"]
     fee_per_active = cost["derived_inputs"]["fee_per_active_idr"]
 
-    # Layer detail cards beside the donut
+    exhibit_registry = build_exhibit_registry(assumptions, df, cost, irr_summary)
+    registry_js = _json_for_script(exhibit_registry)
+
+    # Layer detail cards beside the donut (clickable to pin L1/L2/L3 in Deck Mode)
     layer_rows_html = []
     for lyr in (1, 2, 3):
         lm = layers_meta[str(lyr)]
         ls = layer_shares[lyr]
         layer_rows_html.append(
-            f'''<div class="layer-item" style="border-left-color: {lm['color']};">
+            f'''<div class="layer-item" data-item-id="L{lyr}" tabindex="0" role="button" aria-pressed="false" style="border-left-color: {lm['color']};">
   <div class="layer-item-top">
     <span class="layer-name">{_esc(lm['name'])}</span>
     <span class="layer-pct num" style="color: {lm['color']};">{ls['share_pct']:.1f}% <small>({ls['count']} / {n_neg})</small></span>
@@ -767,17 +1895,18 @@ def render_dashboard_html(
             '<code>data/irr_human_review_sheet.csv</code>; awaiting dual-pass audit completion.'
         )
 
-    # Roadmap table rows (Visual 6)
+    # Roadmap table grouped by phase <tbody> (clickable P0/P1/P2 in Deck Mode)
     phase_accent = {
-        "Phase 0": ("phase-p0", "#B33A2B"),
-        "Phase 1": ("phase-p1", "#B57614"),
-        "Phase 2": ("phase-p2", "#0B5C59"),
+        "Phase 0": ("P0", "phase-p0", "#B33A2B"),
+        "Phase 1": ("P1", "phase-p1", "#B57614"),
+        "Phase 2": ("P2", "phase-p2", "#0B5C59"),
     }
-    roadmap_rows = []
+    roadmap_tbodies = []
     for phase_block in assumptions["recommendations"]:
         ph = phase_block["phase"]
-        cls_p, col_p = phase_accent[ph]
+        pid, cls_p, col_p = phase_accent[ph]
         actions = phase_block["actions"]
+        phase_rows = []
         for idx, act in enumerate(actions):
             phase_cell = ""
             if idx == 0:
@@ -789,7 +1918,7 @@ def render_dashboard_html(
                     f'<span class="phase-budget">{_esc(phase_block["budget_est"])}</span>'
                     f'</td>'
                 )
-            roadmap_rows.append(
+            phase_rows.append(
                 f'''<tr>
   {phase_cell}
   <td class="act-col">{_esc(act['action'])}</td>
@@ -797,9 +1926,25 @@ def render_dashboard_html(
   <td class="kpi-col">{_esc(act['kpi'])}</td>
 </tr>'''
             )
+        roadmap_tbodies.append(
+            f'<tbody class="roadmap-phase-group" data-item-id="{pid}" tabindex="0" role="button" aria-pressed="false" aria-label="{_esc_attr(ph + ": " + phase_block["phase_title"])}">\n'
+            + "\n".join(phase_rows)
+            + "\n</tbody>"
+        )
+
+    # Deck tabs generated directly from EXHIBIT_REGISTRY
+    deck_tabs_html = []
+    for idx, ex in enumerate(exhibit_registry):
+        is_first = idx == 0
+        deck_tabs_html.append(
+            f'<button class="deck-tab{" is-active" if is_first else ""}" type="button" role="tab" '
+            f'data-slide="{idx}" aria-selected="{"true" if is_first else "false"}" '
+            f'aria-controls="{ex["id"]}" tabindex="{"0" if is_first else "-1"}">'
+            f'{_esc(ex["tabLabel"])}</button>'
+        )
 
     # Scenario JSON embedded cleanly for the interactive toggle in Exhibit 04
-    scenarios_js = json.dumps(
+    scenarios_js = _json_for_script(
         {
             k: {
                 "label": v["label"],
@@ -822,6 +1967,7 @@ def render_dashboard_html(
         }
     )
 
+    deck_script_js = _render_deck_script(registry_js, scenarios_js, f"{fee_per_active:,.0f}")
     macro = assumptions["macro_literacy_context"]
 
     return f'''<!DOCTYPE html>
@@ -847,6 +1993,7 @@ def render_dashboard_html(
 
       --navy: #0F3D6E;
       --navy-mid: #2A629A;
+      --navy-soft: #EBF2F8;
       --gate: #B33A2B;
       --gate-soft: #F9EAEA;
       --wall: #B57614;
@@ -904,9 +2051,9 @@ def render_dashboard_html(
 
     .container {{
       width: 100%;
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding-inline: clamp(16px, 3vw, 36px);
+      padding-inline: clamp(12px, 2.8vw, 32px);
     }}
 
     /* ==========================================================================
@@ -927,20 +2074,21 @@ def render_dashboard_html(
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       height: 100%;
     }}
 
     .brand {{
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       white-space: nowrap;
       font-size: 11px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       font-weight: 700;
       color: var(--ink);
+      min-width: 0;
     }}
 
     .brand-mark {{
@@ -948,6 +2096,7 @@ def render_dashboard_html(
       height: 8px;
       background: var(--navy);
       display: inline-block;
+      flex-shrink: 0;
     }}
 
     .brand-sep {{
@@ -969,11 +2118,15 @@ def render_dashboard_html(
       height: 100%;
     }}
 
+    body[data-view="deck"] .nav-links {{
+      display: none;
+    }}
+
     .nav-link {{
       display: inline-flex;
       align-items: center;
       height: 100%;
-      padding: 0 11px;
+      padding: 0 10px;
       font-size: 12px;
       font-weight: 500;
       color: var(--muted);
@@ -991,13 +2144,40 @@ def render_dashboard_html(
     .topbar-actions {{
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       white-space: nowrap;
+      flex-shrink: 0;
     }}
 
-    .updated-meta {{
-      font-size: 11px;
+    .view-toggle {{
+      display: inline-flex;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      padding: 2px;
+      gap: 2px;
+    }}
+
+    .view-btn {{
+      appearance: none;
+      border: none;
+      background: transparent;
       color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 1px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }}
+
+    .view-btn:hover {{ color: var(--ink); }}
+
+    .view-btn[aria-pressed="true"] {{
+      background: var(--navy);
+      color: #FFFFFF;
     }}
 
     .btn-print {{
@@ -1006,7 +2186,7 @@ def render_dashboard_html(
       color: var(--ink);
       border: 1px solid var(--rule-strong);
       border-radius: var(--radius);
-      padding: 5px 11px;
+      padding: 5px 10px;
       font-family: var(--font-sans);
       font-size: 11px;
       font-weight: 600;
@@ -1024,14 +2204,14 @@ def render_dashboard_html(
        MASTHEAD & EDITORIAL HEADER
        ========================================================================== */
     main {{
-      padding-top: 22px;
-      padding-bottom: 40px;
+      padding-top: 18px;
+      padding-bottom: 36px;
     }}
 
     .masthead {{
       border-top: 2px solid var(--rule-strong);
-      padding-top: 14px;
-      margin-bottom: 18px;
+      padding-top: 12px;
+      margin-bottom: 14px;
     }}
 
     .section-meta {{
@@ -1040,7 +2220,7 @@ def render_dashboard_html(
       align-items: center;
       justify-content: space-between;
       gap: 6px 16px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       font-size: 11px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -1071,24 +2251,24 @@ def render_dashboard_html(
 
     h1.hero-title {{
       font-family: var(--font-serif);
-      font-size: clamp(1.65rem, 2.7vw, 2.25rem);
+      font-size: clamp(1.5rem, 2.5vw, 2.15rem);
       font-weight: 600;
       line-height: 1.16;
       letter-spacing: -0.015em;
       color: var(--ink);
-      margin: 0 0 8px 0;
+      margin: 0 0 6px 0;
     }}
 
     .hero-sub {{
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      line-height: 1.48;
       color: var(--ink-secondary);
-      max-width: 92ch;
+      max-width: 96ch;
       margin: 0;
     }}
 
     /* ==========================================================================
-       VISUAL 1 · 5-COLUMN EDITORIAL KPI RIBBON
+       VISUAL 1 · 5-COLUMN EDITORIAL KPI RIBBON (PERSISTENT ANCHOR)
        ========================================================================== */
     .kpi-ribbon {{
       display: grid;
@@ -1098,22 +2278,22 @@ def render_dashboard_html(
       border-left: 1px solid var(--rule);
       border-right: 1px solid var(--rule);
       background: var(--surface);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }}
 
     .kpi-cell {{
-      padding: 13px 15px 12px;
+      padding: 11px 14px 10px;
       border-right: 1px solid var(--rule);
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
     }}
 
     .kpi-cell:last-child {{ border-right: none; }}
 
     .kpi-val {{
-      font-size: clamp(1.35rem, 2.1vw, 1.72rem);
+      font-size: clamp(1.28rem, 2vw, 1.66rem);
       font-weight: 700;
       line-height: 1.12;
       letter-spacing: -0.02em;
@@ -1155,7 +2335,595 @@ def render_dashboard_html(
     .origin-estimate {{ background: var(--gate-soft); color: #9E2A1E; }}
 
     /* ==========================================================================
-       EXHIBIT PANELS & GRID ARCHITECTURE
+       DECK CONTROLS BAR & INTERACTIVE STAGE ARCHITECTURE
+       ========================================================================== */
+    main[data-view="full"] .deck-only {{
+      display: none !important;
+    }}
+
+    .deck-controls {{
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 0 12px 0 8px;
+      margin-bottom: 14px;
+    }}
+
+    .deck-tabs {{
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      overflow-x: auto;
+      min-width: 0;
+      flex: 1;
+      scrollbar-width: none;
+    }}
+
+    .deck-tabs::-webkit-scrollbar {{ display: none; }}
+
+    .deck-tab {{
+      appearance: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 12px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }}
+
+    .deck-tab:hover {{
+      color: var(--ink);
+      background: var(--bg);
+    }}
+
+    .deck-tab.is-active,
+    .deck-tab[aria-selected="true"] {{
+      color: var(--navy);
+      border-bottom-color: var(--navy);
+      background: transparent;
+    }}
+
+    .deck-nav-compact {{
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0 6px 10px;
+      border-left: 1px solid var(--rule);
+      flex-shrink: 0;
+    }}
+
+    .deck-counter {{
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      padding: 2px 7px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius);
+      white-space: nowrap;
+    }}
+
+    .deck-step-btn {{
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }}
+
+    .deck-step-btn:hover {{
+      border-color: var(--navy);
+      background: var(--navy);
+      color: #FFFFFF;
+    }}
+
+    /* Workspace grid in Deck Mode: Stage (1.45fr) + Clickable Info & Sources Panel (0.85fr) */
+    main[data-view="deck"] .deck-workspace {{
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(305px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 18px;
+    }}
+
+    main[data-view="deck"] .deck-stage-shell {{
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) 46px;
+      gap: 8px;
+      align-items: center;
+      min-width: 0;
+    }}
+
+    main[data-view="deck"] .deck-slides-track {{
+      min-width: 0;
+    }}
+
+    main[data-view="deck"] .exhibit-grid.cols-funnel-layers {{
+      display: contents;
+    }}
+
+    main[data-view="deck"] .exhibit {{
+      display: none;
+      margin-bottom: 0;
+    }}
+
+    main[data-view="deck"] .exhibit.is-active-slide {{
+      display: flex;
+    }}
+
+    main[data-view="deck"] .exhibit-foot {{
+      display: none;
+    }}
+
+    main[data-view="deck"] #exhibit-cost .cost-inner {{
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }}
+
+    main[data-view="deck"] #exhibit-roadmap .booktabs {{
+      font-size: 11.5px;
+    }}
+
+    main[data-view="deck"] #exhibit-roadmap .booktabs thead th,
+    main[data-view="deck"] #exhibit-roadmap .booktabs tbody td {{
+      padding: 6.5px 8px;
+    }}
+
+    main[data-view="deck"] #exhibit-roadmap .phase-cell {{
+      width: 132px;
+    }}
+
+    main[data-view="deck"] #exhibit-roadmap .target-col {{
+      width: 72px;
+      white-space: normal;
+    }}
+
+    main[data-view="deck"] #exhibit-roadmap .kpi-col {{
+      width: 165px;
+    }}
+
+    /* Tactile Stage Arrows */
+    .stage-arrow {{
+      appearance: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }}
+
+    .stage-arrow svg {{
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.16s ease;
+    }}
+
+    .stage-arrow-prev {{
+      width: 36px;
+      min-height: 92px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      color: var(--ink-secondary);
+      flex-direction: column;
+      gap: 4px;
+    }}
+
+    .stage-arrow-prev:hover {{
+      background: var(--surface-subtle);
+      border-color: var(--ink);
+      color: var(--ink);
+    }}
+
+    .stage-arrow-prev:hover svg {{
+      transform: translateX(-2px);
+    }}
+
+    .stage-arrow-next {{
+      width: 46px;
+      min-height: 118px;
+      background: var(--surface);
+      border: 1.5px solid var(--navy);
+      color: var(--navy);
+      flex-direction: column;
+      gap: 5px;
+    }}
+
+    .stage-arrow-next:hover {{
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }}
+
+    .stage-arrow-next:hover svg {{
+      transform: translateX(2px);
+    }}
+
+    .arrow-desk-lbl {{
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }}
+
+    .arrow-mob-lbl {{
+      display: none;
+      font-size: 11.5px;
+      font-weight: 600;
+    }}
+
+    .deck-card-cue {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+      font-size: 11px;
+      color: var(--muted);
+    }}
+
+    .inline-sources-link {{
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 0;
+      white-space: nowrap;
+    }}
+
+    .inline-sources-link:hover {{
+      text-decoration: underline;
+    }}
+
+    /* Clickable Info & Sources Side Panel */
+    .side-panel {{
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-top: 2px solid var(--navy);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: sticky;
+      top: calc(var(--nav-h) + 12px);
+    }}
+
+    .side-panel-tabs {{
+      display: flex;
+      border-bottom: 1px solid var(--rule);
+      background: var(--bg);
+    }}
+
+    .side-tab {{
+      appearance: none;
+      flex: 1;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 10px 10px 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }}
+
+    .side-tab:hover {{
+      color: var(--ink);
+    }}
+
+    .side-tab.is-active,
+    .side-tab[aria-selected="true"] {{
+      background: var(--surface);
+      color: var(--navy);
+      border-bottom-color: var(--navy);
+    }}
+
+    .tab-badge {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 17px;
+      padding: 0 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 2px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }}
+
+    .side-tab.is-active .tab-badge {{
+      background: var(--navy-soft);
+      color: var(--navy);
+    }}
+
+    .side-panel-body {{
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }}
+
+    .panel-top-row {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }}
+
+    .panel-badge {{
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }}
+
+    .panel-scenario-pill {{
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--rule);
+      padding: 1px 6px;
+      border-radius: var(--radius);
+    }}
+
+    .btn-reset-item {{
+      appearance: none;
+      background: var(--surface-subtle);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }}
+
+    .btn-reset-item:hover {{
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }}
+
+    .panel-metric {{
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }}
+
+    .panel-heading {{
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ink);
+      margin: 0;
+    }}
+
+    .panel-summary {{
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      margin: 0;
+    }}
+
+    .panel-bullets {{
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }}
+
+    .panel-bullets li {{
+      position: relative;
+      padding-left: 13px;
+      font-size: 11.8px;
+      line-height: 1.44;
+      color: var(--ink-secondary);
+    }}
+
+    .panel-bullets li::before {{
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 5px;
+      height: 5px;
+      background: var(--navy);
+    }}
+
+    .panel-quote {{
+      margin: 2px 0 0;
+      padding: 9px 11px;
+      background: var(--bg);
+      border-left: 3px solid var(--gate);
+      border-radius: var(--radius);
+    }}
+
+    .panel-quote p {{
+      margin: 0 0 5px;
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-style: italic;
+      line-height: 1.45;
+      color: var(--ink);
+    }}
+
+    .panel-quote cite {{
+      font-style: normal;
+      font-size: 10.5px;
+      color: var(--muted);
+    }}
+
+    .panel-hint {{
+      margin-top: 2px;
+      padding: 8px 10px;
+      background: var(--navy-soft);
+      border-left: 2px solid var(--navy);
+      font-size: 11px;
+      line-height: 1.42;
+      color: var(--ink-secondary);
+    }}
+
+    .source-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }}
+
+    .source-item {{
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+    }}
+
+    .source-item-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }}
+
+    .source-val {{
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: right;
+    }}
+
+    .source-label {{
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }}
+
+    .source-doc {{
+      font-size: 10.8px;
+      color: var(--muted);
+      line-height: 1.38;
+      margin-top: 2px;
+    }}
+
+    .panel-caveats {{
+      padding: 9px 11px;
+      background: var(--wall-soft);
+      border-left: 2px solid var(--wall);
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }}
+
+    .panel-caveats-title {{
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #8F5A08;
+      margin-bottom: 5px;
+    }}
+
+    .panel-caveats ul {{
+      margin: 0;
+      padding-left: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }}
+
+    .panel-caveats li {{
+      line-height: 1.4;
+    }}
+
+    /* ==========================================================================
+       RESTRAINED, MOTIVATED CHART & SLIDE ANIMATIONS
+       ========================================================================== */
+    @keyframes slideEnterNext {{
+      from {{ opacity: 0; transform: translateX(14px); }}
+      to   {{ opacity: 1; transform: translateX(0); }}
+    }}
+
+    @keyframes slideEnterPrev {{
+      from {{ opacity: 0; transform: translateX(-14px); }}
+      to   {{ opacity: 1; transform: translateX(0); }}
+    }}
+
+    @keyframes barGrowX {{
+      from {{ transform: scaleX(0); opacity: 0.35; }}
+      to   {{ transform: scaleX(1); opacity: 1; }}
+    }}
+
+    main[data-view="deck"] .exhibit.anim-enter-next {{
+      animation: slideEnterNext 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }}
+
+    main[data-view="deck"] .exhibit.anim-enter-prev {{
+      animation: slideEnterPrev 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }}
+
+    main[data-view="deck"] .exhibit.is-active-slide.is-animating .anim-bar {{
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: barGrowX 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--bar-i, 0) * 35ms);
+    }}
+
+    .cost-bar {{
+      transition: width 360ms cubic-bezier(0.16, 1, 0.3, 1), x 360ms cubic-bezier(0.16, 1, 0.3, 1);
+    }}
+
+    /* ==========================================================================
+       EXHIBIT PANELS & GRID ARCHITECTURE (FULL VIEW & SHARED)
        ========================================================================== */
     .exhibit-grid {{
       display: grid;
@@ -1166,10 +2934,6 @@ def render_dashboard_html(
 
     .exhibit-grid.cols-funnel-layers {{
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    }}
-
-    .exhibit-grid.cols-cost {{
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     }}
 
     .exhibit {{
@@ -1266,10 +3030,14 @@ def render_dashboard_html(
     .svg-zone-lbl {{ fill: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; }}
 
     .hover-row {{ cursor: pointer; }}
-    .hover-row .row-bg {{ fill: transparent; transition: fill 0.12s ease; }}
+    .hover-row .row-bg {{ fill: transparent; stroke: transparent; stroke-width: 1; transition: fill 0.12s ease, stroke 0.12s ease; }}
     .hover-row:hover .row-bg {{ fill: var(--surface-subtle); }}
-    .donut-seg {{ cursor: pointer; transition: opacity 0.15s ease; }}
-    .donut-seg:hover {{ opacity: 0.82; }}
+    .hover-row.is-selected .row-bg {{ fill: var(--navy-soft); stroke: var(--navy); stroke-width: 1; }}
+
+    .donut-seg {{ cursor: pointer; pointer-events: stroke; transition: opacity 0.15s ease, stroke-width 0.15s ease; }}
+    .donut-seg:hover {{ opacity: 0.86; }}
+    .donut-svg.has-selection .donut-seg {{ opacity: 0.42; }}
+    .donut-svg.has-selection .donut-seg.is-selected {{ opacity: 1; stroke-width: 34; }}
 
     /* ==========================================================================
        EXHIBIT 02 · DONUT + 3-LAYER DIAGNOSTIC STACK
@@ -1295,8 +3063,24 @@ def render_dashboard_html(
 
     .layer-item {{
       border-left: 3px solid var(--ink);
+      border-top: 1px solid transparent;
+      border-right: 1px solid transparent;
+      border-bottom: 1px solid transparent;
       background: var(--bg);
       padding: 8px 11px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }}
+
+    .layer-item:hover {{
+      background: var(--surface-subtle);
+    }}
+
+    .layer-item.is-selected {{
+      background: var(--navy-soft);
+      border-top-color: var(--navy);
+      border-right-color: var(--navy);
+      border-bottom-color: var(--navy);
     }}
 
     .layer-item-top {{
@@ -1420,6 +3204,19 @@ def render_dashboard_html(
       line-height: 1.4;
     }}
 
+    .formula-table tr.cost-table-row {{
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }}
+
+    .formula-table tr.cost-table-row:hover td {{
+      background: var(--bg);
+    }}
+
+    .formula-table tr.cost-table-row.is-selected td {{
+      background: var(--navy-soft);
+    }}
+
     .formula-table tr.total-row td {{
       border-top: 1.5px solid var(--ink);
       border-bottom: none;
@@ -1487,10 +3284,26 @@ def render_dashboard_html(
       line-height: 1.4;
     }}
 
-    .booktabs tbody tr:last-child td {{ border-bottom: none; }}
+    .booktabs tbody:last-of-type tr:last-child td {{ border-bottom: none; }}
+
+    .roadmap-phase-group {{
+      cursor: pointer;
+    }}
+
+    .roadmap-phase-group:hover td:not(.phase-cell) {{
+      background: var(--bg);
+    }}
+
+    .roadmap-phase-group.is-selected td:not(.phase-cell) {{
+      background: var(--navy-soft);
+    }}
+
+    .roadmap-phase-group.is-selected .phase-cell {{
+      box-shadow: inset 0 0 0 1.5px var(--navy);
+    }}
 
     .phase-cell {{
-      width: 185px;
+      width: 175px;
       border-left: 3px solid var(--ink);
       background: var(--bg);
     }}
@@ -1521,8 +3334,8 @@ def render_dashboard_html(
       margin-top: 2px;
     }}
 
-    .target-col {{ width: 96px; white-space: nowrap; }}
-    .kpi-col {{ width: 240px; font-weight: 600; color: var(--ink); }}
+    .target-col {{ width: 90px; white-space: nowrap; }}
+    .kpi-col {{ width: 220px; font-weight: 600; color: var(--ink); }}
 
     /* ==========================================================================
        EXHIBIT FOOTNOTES & CLOSING PROVENANCE
@@ -1624,29 +3437,83 @@ def render_dashboard_html(
     }}
 
     /* ==========================================================================
+       REDUCED MOTION SUPPORT
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {{
+      *, *::before, *::after {{
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }}
+    }}
+
+    /* ==========================================================================
        RESPONSIVE BREAKPOINTS (SCREEN ONLY — NEVER TRIGGERS IN PRINT/PDF)
        ========================================================================== */
-    @media screen and (max-width: 1020px) {{
+    @media screen and (max-width: 1040px) {{
       .kpi-ribbon {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
       .kpi-cell {{ border-bottom: 1px solid var(--rule); }}
       .exhibit-grid.cols-funnel-layers,
       .cost-inner {{ grid-template-columns: 1fr; }}
     }}
 
+    @media screen and (max-width: 960px) {{
+      .nav-links {{ display: none; }}
+      main[data-view="deck"] .deck-workspace {{
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }}
+      main[data-view="deck"] .deck-stage-shell {{
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        align-items: stretch;
+      }}
+      main[data-view="deck"] .deck-slides-track {{
+        grid-column: 1 / -1;
+        order: 1;
+      }}
+      main[data-view="deck"] #btn-prev-stage {{
+        order: 2;
+        width: 100%;
+        min-height: 42px;
+        height: 42px;
+        flex-direction: row;
+        gap: 6px;
+      }}
+      main[data-view="deck"] #btn-next-stage {{
+        order: 3;
+        width: 100%;
+        min-height: 42px;
+        height: 42px;
+        flex-direction: row;
+        gap: 6px;
+      }}
+      .arrow-desk-lbl {{ display: none; }}
+      .arrow-mob-lbl {{ display: inline; }}
+      .side-panel {{ position: static; }}
+    }}
+
     @media screen and (max-width: 760px) {{
-      .nav-links, .updated-meta {{ display: none; }}
       .kpi-ribbon {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
       .layers-layout {{ grid-template-columns: 1fr; }}
       .donut-svg {{ max-width: 190px; }}
-      .exhibit {{ padding: 14px 13px 12px; }}
+      .exhibit {{ padding: 14px 12px 12px; }}
       .seg-toggle {{ flex-wrap: wrap; max-width: 100%; }}
       .seg-btn {{ font-size: 10px; padding: 4px 7px; }}
+      .deck-tab {{ font-size: 11.5px; padding: 9px 9px 8px; }}
     }}
 
     @media screen and (max-width: 540px) {{
-      .brand-sep, .brand-sub {{ display: none; }}
-      .brand {{ font-size: 10.5px; letter-spacing: 0.05em; }}
-      .btn-print {{ padding: 4px 8px; font-size: 10.5px; }}
+      .brand-prefix, .brand-suffix, .brand-sep, .brand-sub {{ display: none; }}
+      .brand {{ font-size: 10.5px; letter-spacing: 0.04em; gap: 6px; }}
+      .topbar-inner {{ gap: 6px; }}
+      .topbar-actions {{ gap: 6px; }}
+      .view-btn {{ font-size: 10.5px; padding: 3px 7px; }}
+      .btn-print {{ padding: 4px 7px; font-size: 10.5px; }}
+      .deck-controls {{ padding: 0 8px 0 4px; gap: 6px; }}
+      .deck-step-btn {{ width: 26px; height: 26px; }}
+      .deck-card-cue {{ flex-direction: column; align-items: flex-start; gap: 4px; }}
       .booktabs {{ font-size: 11px; }}
       .booktabs thead th, .booktabs tbody td {{ padding: 6px 6px; }}
       .phase-cell {{ width: 98px; }}
@@ -1660,8 +3527,8 @@ def render_dashboard_html(
     }}
 
     /* ==========================================================================
-       PRINT / PDF EXPORT (EXACT 3-PAGE 16:10 WIDESCREEN EXECUTIVE BRIEFING)
-       Matches the desktop institutional grid — zero mobile collapse
+       PRINT / PDF EXPORT (EXACT 4-PAGE 16:10 WIDESCREEN EXECUTIVE BRIEFING)
+       Forces Full View layout cleanly regardless of active screen Deck Mode
        ========================================================================== */
     @page {{
       size: 13.333in 8.333in;
@@ -1673,9 +3540,51 @@ def render_dashboard_html(
         background: var(--bg);
         font-size: 12px;
       }}
-      .topbar, .chart-tooltip, .seg-toggle, .screen-only {{ display: none !important; }}
+      .topbar, .chart-tooltip, .seg-toggle, .screen-only,
+      .deck-only, .deck-controls, .stage-arrow, #deck-side-panel {{
+        display: none !important;
+      }}
       .container {{ max-width: none; width: 100%; padding-inline: 0; }}
       main {{ padding: 0; }}
+      main[data-view="deck"] .deck-workspace,
+      main[data-view="deck"] .deck-stage-shell,
+      main[data-view="deck"] .deck-slides-track {{
+        display: block !important;
+        margin-bottom: 0 !important;
+      }}
+      main[data-view="deck"] .exhibit-grid.cols-funnel-layers {{
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) !important;
+        gap: 14px !important;
+        margin-bottom: 12px !important;
+      }}
+      main[data-view="deck"] .exhibit {{
+        display: flex !important;
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        margin-bottom: 12px !important;
+      }}
+      main[data-view="deck"] .exhibit-grid > .exhibit {{
+        margin-bottom: 0 !important;
+      }}
+      main[data-view="deck"] .exhibit-foot {{
+        display: block !important;
+      }}
+      main[data-view="deck"] #exhibit-cost .cost-inner {{
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+        gap: 20px !important;
+      }}
+      main[data-view="deck"] #exhibit-roadmap .phase-cell {{ width: 175px !important; }}
+      main[data-view="deck"] #exhibit-roadmap .target-col {{ width: 90px !important; white-space: nowrap !important; }}
+      main[data-view="deck"] #exhibit-roadmap .kpi-col {{ width: 220px !important; }}
+      .anim-bar, .donut-seg, .cost-bar {{
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }}
+
       .masthead {{ padding-top: 8px; margin-bottom: 12px; }}
       h1.hero-title {{ font-size: 24px; margin-bottom: 5px; }}
       .hero-sub {{ font-size: 12px; }}
@@ -1730,12 +3639,12 @@ def render_dashboard_html(
     }}
   </style>
 </head>
-<body>
+<body data-view="deck">
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span>Bank Mandiri &middot; Livin&rsquo; Diagnosis</span>
+        <span><span class="brand-prefix">Bank </span>Mandiri &middot; Livin&rsquo;<span class="brand-suffix"> Diagnosis</span></span>
         <span class="brand-sep" aria-hidden="true"></span>
         <span class="brand-sub">Billions 2026</span>
       </div>
@@ -1747,24 +3656,27 @@ def render_dashboard_html(
         <a class="nav-link" href="#exhibit-roadmap">Roadmap</a>
       </nav>
       <div class="topbar-actions">
-        <span class="updated-meta">Updated {_esc(meta["last_updated"])}</span>
+        <div class="view-toggle" role="group" aria-label="Dashboard view mode">
+          <button id="btn-view-deck" class="view-btn" type="button" data-view-target="deck" aria-pressed="true">Deck</button>
+          <button id="btn-view-full" class="view-btn" type="button" data-view-target="full" aria-pressed="false">Full View</button>
+        </div>
         <button class="btn-print" type="button" onclick="window.print()">Print / PDF</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" data-view="deck">
     <!-- MASTHEAD -->
     <section class="masthead">
       <div class="section-meta">
         <span class="section-tag"><i aria-hidden="true"></i>{_esc(meta["entity"])}</span>
-        <span class="section-scope">{_esc(meta["dataset_window"])} &middot; AR 2024 &middot; Model v4</span>
+        <span class="section-scope">{_esc(meta["dataset_window"])} &middot; AR 2024 &middot; Model v4 &middot; Updated {_esc(meta["last_updated"])}</span>
       </div>
       <h1 class="hero-title">{_esc(meta["headline"])}</h1>
       <p class="hero-sub">{_esc(meta["subheadline"])}</p>
     </section>
 
-    <!-- VISUAL 1: 5-COLUMN KPI RIBBON -->
+    <!-- VISUAL 1: 5-COLUMN KPI RIBBON (PERSISTENT ABOVE STAGE) -->
     <section id="sec-kpis" class="kpi-ribbon" aria-label="Headline dormancy KPIs">
       <div class="kpi-cell">
         <div class="kpi-val is-navy">30.7M</div>
@@ -1793,186 +3705,246 @@ def render_dashboard_html(
       </div>
     </section>
 
-    <!-- ROW 1: VISUAL 4 (FUNNEL) + VISUAL 2 (THREE LAYERS DONUT) -->
-    <div class="exhibit-grid cols-funnel-layers">
-      <!-- EXHIBIT 01: FUNNEL -->
-      <article id="exhibit-funnel" class="exhibit">
-        <div class="exhibit-head">
-          <div>
-            <div class="exhibit-kicker">Exhibit 01 &middot; Activation Funnel</div>
-            <h2 class="exhibit-title">Two in five registered Livin&rsquo; users are inactive</h2>
-            <p class="exhibit-sub">Registered base vs. MAU, with the 12.2M dormant gap, AR 2024 audited floor, and Pillar A recovery target.</p>
-          </div>
-        </div>
-        <div class="legend">
-          <span class="legend-item"><i class="swatch" style="background:#0F3D6E;"></i>Registered (Q1 25)</span>
-          <span class="legend-item"><i class="swatch" style="background:#2A629A;"></i>Active MAU (2024)</span>
-          <span class="legend-item"><i class="swatch" style="background:#F9EAEA; border:1px solid #B33A2B;"></i>Dormant gap (12.2M)</span>
-          <span class="legend-item"><i class="swatch" style="background:#0B5C59;"></i>Target recovery (+4.3M)</span>
-        </div>
-        <div class="chart-wrap">
-          {_svg_funnel(cost)}
-        </div>
-        <div class="exhibit-foot">
-          <strong>Sources &amp; basis:</strong> 30.7M registered from The Digital Banker (Q1 2025, <em>external</em>); ~18.5M MAU from GrowthShareMatrix (2024, <em>external</em>); 14.874M active users from Bank Mandiri AR 2024 p. 308 (<em>official</em>). The 12.2M dormant gap is a <em>derived subtraction</em> across two different periods (Q1 2025 vs. 2024), not an official Mandiri figure; comparing against audited Dec-2024 actives implies ~15.8M inactive.
-        </div>
-      </article>
-
-      <!-- EXHIBIT 02: THREE DORMANCY LAYERS -->
-      <article id="exhibit-layers" class="exhibit">
-        <div class="exhibit-head">
-          <div>
-            <div class="exhibit-kicker">Exhibit 02 &middot; Dormancy Layer Share</div>
-            <h2 class="exhibit-title">55% of negative reviews fail before reaching any feature</h2>
-            <p class="exhibit-sub">Mutually exclusive primary-cause coding of all {n_neg} negative (1&ndash;2&#9733;) Google Play reviews out of {n_total} total.</p>
-          </div>
-        </div>
-        <div class="layers-layout">
-          {_svg_layers_donut(layer_shares, layers_meta, n_neg)}
-          <div class="layer-stack">
-            {''.join(layer_rows_html)}
-          </div>
-        </div>
-        <div class="irr-strip">
-          {irr_banner_html}
-        </div>
-        <div class="exhibit-foot">
-          <strong>Sources &amp; basis:</strong> Primary single-label coding of <code>data/coding.csv</code> (n = {n_neg} negative reviews; {n_neu} neutral 3&#9733;, {n_pos} positive 4&ndash;5&#9733;; scraped 5 Aug 2026, <em>derived from primary Play Store dataset</em>). Earlier multi-label case notes reported 55% Gate / 26% Wall / 19% Void; single-label primary coding yields <strong>{layer_shares[1]['share_pct']:.1f}% / {layer_shares[2]['share_pct']:.1f}% / {layer_shares[3]['share_pct']:.1f}%</strong> (sum = 100.0%). Play Store skews negative and measures complaint share, not population incidence.
-        </div>
-      </article>
+    <!-- DECK CONTROLS BAR (VISIBLE IN DECK MODE ONLY) -->
+    <div class="deck-controls deck-only">
+      <div class="deck-tabs" role="tablist" aria-label="Dashboard exhibits">
+        {''.join(deck_tabs_html)}
+      </div>
+      <div class="deck-nav-compact">
+        <span id="deck-counter" class="deck-counter num" aria-live="polite">1 / 5</span>
+        <button id="btn-prev-top" class="deck-step-btn" type="button" aria-label="Previous chart: 05 Roadmap" title="Previous chart: 05 Roadmap">&larr;</button>
+        <button id="btn-next-top" class="deck-step-btn" type="button" aria-label="Next chart: 02 Layers" title="Next chart: 02 Layers">&rarr;</button>
+      </div>
     </div>
 
-    <!-- ROW 2: VISUAL 3 (12 CAUSE CODES RANKED BY SEVERITY) -->
-    <article id="exhibit-severity" class="exhibit">
-      <div class="exhibit-head">
-        <div>
-          <div class="exhibit-kicker">Exhibit 03 &middot; Root-Cause Ranking</div>
-          <h2 class="exhibit-title">Login/OTP failures (9.8/10) and transaction blocks (8.2/10) outrank UX clutter</h2>
-          <p class="exhibit-sub">All 12 failure modes ranked by case severity score (frequency &times; impact &times; contagion), paired with primary-coded review volume and fix phase.<span class="screen-only"> Hover any row for user voice.</span></p>
-        </div>
-        <div class="legend" style="margin-bottom:0;">
-          <span class="legend-item"><i class="swatch" style="background:#B33A2B;"></i>Layer 1: Gate</span>
-          <span class="legend-item"><i class="swatch" style="background:#B57614;"></i>Layer 2: Wall</span>
-          <span class="legend-item"><i class="swatch" style="background:#0B5C59;"></i>Layer 3: Void</span>
-        </div>
-      </div>
-      <div class="chart-wrap">
-        {_svg_severity_bars(assumptions, cause_counts)}
-      </div>
-      <div class="exhibit-foot">
-        <strong>Sources &amp; basis:</strong> Severity scores (0&ndash;10) from <em>Livin_User_Inactivity_Diagnosis.md</em> &sect;4 (<em>team-derived</em> composite of frequency, impact, and word-of-mouth contagion); primary counts from <code>data/coding.csv</code> (n = {n_neg} 1&ndash;2&#9733; reviews; 8 unelaborated 1&ndash;2&#9733; reviews assigned to C6). C9 (Customer support invisibility) amplifies all layers and is grouped in Layer 2 for mutually exclusive primary coding.
-      </div>
-    </article>
+    <!-- DECK WORKSPACE: INTERACTIVE STAGE + CLICKABLE INFO & SOURCES PANEL -->
+    <div class="deck-workspace">
+      <div class="deck-stage-shell">
+        <button id="btn-prev-stage" class="stage-arrow stage-arrow-prev deck-only" type="button" aria-label="Previous chart: 05 Roadmap" title="Previous chart: 05 Roadmap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span class="arrow-mob-lbl">Previous</span>
+        </button>
 
-    <!-- ROW 3: VISUAL 5 (Rp1.86T COST MODEL WITH VISIBLE CALCULATION) -->
-    <article id="exhibit-cost" class="exhibit">
-      <div class="exhibit-head">
-        <div>
-          <div class="exhibit-kicker">Exhibit 04 &middot; Quantified Dormancy Loss</div>
-          <h2 class="exhibit-title">Idle CASA float drives 73% of the estimated Rp1.86T annual loss</h2>
-          <p class="exhibit-sub">Visible first-principles calculation combining audited Bank Mandiri AR 2024 rates with explicit team recovery assumptions.</p>
-        </div>
-        <div class="seg-toggle" role="group" aria-label="Cost model sensitivity scenario">
-          <button class="seg-btn" type="button" data-sc="bear" aria-pressed="false">Bear (25% / Rp4.0M)</button>
-          <button class="seg-btn" type="button" data-sc="base" aria-pressed="true">Base (35% / Rp6.5M)</button>
-          <button class="seg-btn" type="button" data-sc="bull" aria-pressed="false">Bull (50% / Rp8.0M)</button>
-        </div>
-      </div>
+        <div class="deck-slides-track">
+          <!-- ROW 1: VISUAL 4 (FUNNEL) + VISUAL 2 (THREE LAYERS DONUT) -->
+          <div class="exhibit-grid cols-funnel-layers">
+            <!-- EXHIBIT 01: FUNNEL -->
+            <article id="exhibit-funnel" class="exhibit is-active-slide" data-slide-index="0">
+              <div class="exhibit-head">
+                <div>
+                  <div class="exhibit-kicker">Exhibit 01 &middot; Activation Funnel</div>
+                  <h2 class="exhibit-title">Two in five registered Livin&rsquo; users are inactive</h2>
+                  <p class="exhibit-sub">Registered base vs. MAU, with the 12.2M dormant gap, AR 2024 audited floor, and Pillar A recovery target.</p>
+                </div>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><i class="swatch" style="background:#0F3D6E;"></i>Registered (Q1 25)</span>
+                <span class="legend-item"><i class="swatch" style="background:#2A629A;"></i>Active MAU (2024)</span>
+                <span class="legend-item"><i class="swatch" style="background:#F9EAEA; border:1px solid #B33A2B;"></i>Dormant gap (12.2M)</span>
+                <span class="legend-item"><i class="swatch" style="background:#0B5C59;"></i>Target recovery (+4.3M)</span>
+              </div>
+              <div class="chart-wrap">
+                {_svg_funnel(cost)}
+              </div>
+              <div class="deck-card-cue deck-only">
+                <span>Click any funnel row to pin provenance &amp; formulas in the side panel.</span>
+                <button type="button" class="inline-sources-link" data-open-sources="true">Sources &amp; caveats &rarr;</button>
+              </div>
+              <div class="exhibit-foot">
+                <strong>Sources &amp; basis:</strong> 30.7M registered from The Digital Banker (Q1 2025, <em>external</em>); ~18.5M MAU from GrowthShareMatrix (2024, <em>external</em>); 14.874M active users from Bank Mandiri AR 2024 p. 308 (<em>official</em>). The 12.2M dormant gap is a <em>derived subtraction</em> across two different periods (Q1 2025 vs. 2024), not an official Mandiri figure; comparing against audited Dec-2024 actives implies ~15.8M inactive.
+              </div>
+            </article>
 
-      <div class="cost-inner">
-        <div class="chart-wrap">
-          {_svg_cost_bars(cost)}
-        </div>
-
-        <div>
-          <table class="formula-table" aria-label="Visible calculation of annual dormancy loss">
-            <thead>
-              <tr>
-                <th>Loss Channel &amp; Visible Formula</th>
-                <th class="r">Annual (IDR)</th>
-                <th class="r">Share</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <strong>1. Lost CASA Float (NIM Spread)</strong>
-                  <span id="eq-casa" class="eq-line">12.2M &times; 35% &times; (Rp8.0M &minus; Rp1.5M) &times; 4.93% NIM</span>
-                  <span class="eq-src"><span class="origin-pill origin-official">Official</span>AR24 p.79 NIM 4.93% &middot; <span class="origin-pill origin-estimate">Team Est.</span>Rp6.5M CASA delta</span>
-                </td>
-                <td id="td-casa-val" class="r"><strong>Rp{ch['casa_float']['idr_tn']:.2f}T</strong></td>
-                <td id="td-casa-sh" class="r">{ch['casa_float']['share_pct']:.1f}%</td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>2. Lost Interchange &amp; Fee Income</strong>
-                  <span id="eq-fee" class="eq-line">12.2M &times; 35% &times; 60% ramp &times; Rp{fee_per_active:,.0f}/yr</span>
-                  <span class="eq-src"><span class="origin-pill origin-official">Official</span>AR24 p.308 (Rp2.624T &divide; 14.874M) &middot; <span class="origin-pill origin-estimate">Team Est.</span>60% ramp</span>
-                </td>
-                <td id="td-fee-val" class="r"><strong>Rp{ch['fee_income']['idr_tn']:.2f}T</strong></td>
-                <td id="td-fee-sh" class="r">{ch['fee_income']['share_pct']:.1f}%</td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>3. SMS OTP &amp; Call-Center Overhead</strong>
-                  <span id="eq-ops" class="eq-line">OTP Rp{ops_b['failed_login_otp_bn']:.2f}B + Qtr SMS Rp{ops_b['periodic_security_sms_bn']:.2f}B + Calls Rp{ops_b['call_center_bn']:.2f}B + PW Rp{ops_b['password_reset_bn']:.2f}B</span>
-                  <span class="eq-src"><span class="origin-pill origin-external">Benchmark</span>Rp300/SMS, Rp20K/call &middot; <span class="origin-pill origin-estimate">Team Est.</span>25% fail, 8% call, 12% reset</span>
-                </td>
-                <td id="td-ops-val" class="r"><strong>Rp{ch['ops_overhead']['idr_tn']:.2f}T</strong><br><span class="eq-src">(Rp{ch['ops_overhead']['idr_bn']:.1f}B)</span></td>
-                <td id="td-ops-sh" class="r">{ch['ops_overhead']['share_pct']:.1f}%</td>
-              </tr>
-              <tr class="total-row">
-                <td>
-                  Total Quantified Annual Loss
-                  <span id="eq-tot" class="eq-line">Exact: Rp{base['total_loss_tn']:.4f}T &divide; Rp55.1T FY24 Net Profit (AR24 p.28)</span>
-                </td>
-                <td id="td-tot-val" class="r">Rp{base['total_loss_tn']:.2f}T</td>
-                <td id="td-tot-sh" class="r">{base['pct_fy2024_profit']:.1f}%<br><span class="eq-src">of profit</span></td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="risk-strip">
-            <strong>Key estimation risks:</strong> (1) CASA balance delta (Rp6.5M) is an industry/team estimate — Bank Mandiri does not disclose CASA by activity status; (2) incremental deposits may earn below headline 4.93% NIM if held in liquid assets; (3) total scales linearly with recovery rate (Bear 25% &rarr; Rp{cost['scenarios']['bear']['total_loss_tn']:.2f}T; Bull 50% &rarr; Rp{cost['scenarios']['bull']['total_loss_tn']:.2f}T).
+            <!-- EXHIBIT 02: THREE DORMANCY LAYERS -->
+            <article id="exhibit-layers" class="exhibit" data-slide-index="1">
+              <div class="exhibit-head">
+                <div>
+                  <div class="exhibit-kicker">Exhibit 02 &middot; Dormancy Layer Share</div>
+                  <h2 class="exhibit-title">55% of negative reviews fail before reaching any feature</h2>
+                  <p class="exhibit-sub">Mutually exclusive primary-cause coding of all {n_neg} negative (1&ndash;2&#9733;) Google Play reviews out of {n_total} total.</p>
+                </div>
+              </div>
+              <div class="layers-layout">
+                {_svg_layers_donut(layer_shares, layers_meta, n_neg)}
+                <div class="layer-stack">
+                  {''.join(layer_rows_html)}
+                </div>
+              </div>
+              <div class="irr-strip">
+                {irr_banner_html}
+              </div>
+              <div class="deck-card-cue deck-only">
+                <span>Click any donut slice or layer card to pin its root causes &amp; user quote.</span>
+                <button type="button" class="inline-sources-link" data-open-sources="true">Sources &amp; caveats &rarr;</button>
+              </div>
+              <div class="exhibit-foot">
+                <strong>Sources &amp; basis:</strong> Primary single-label coding of <code>data/coding.csv</code> (n = {n_neg} negative reviews; {n_neu} neutral 3&#9733;, {n_pos} positive 4&ndash;5&#9733;; scraped 5 Aug 2026, <em>derived from primary Play Store dataset</em>). Earlier multi-label case notes reported 55% Gate / 26% Wall / 19% Void; single-label primary coding yields <strong>{layer_shares[1]['share_pct']:.1f}% / {layer_shares[2]['share_pct']:.1f}% / {layer_shares[3]['share_pct']:.1f}%</strong> (sum = 100.0%). Play Store skews negative and measures complaint share, not population incidence.
+              </div>
+            </article>
           </div>
+
+          <!-- ROW 2: VISUAL 3 (12 CAUSE CODES RANKED BY SEVERITY) -->
+          <article id="exhibit-severity" class="exhibit" data-slide-index="2">
+            <div class="exhibit-head">
+              <div>
+                <div class="exhibit-kicker">Exhibit 03 &middot; Root-Cause Ranking</div>
+                <h2 class="exhibit-title">Login/OTP failures (9.8/10) and transaction blocks (8.2/10) outrank UX clutter</h2>
+                <p class="exhibit-sub">All 12 failure modes ranked by case severity score (frequency &times; impact &times; contagion), paired with primary-coded review volume and fix phase.<span class="screen-only"> Click any bar to pin details and user voice.</span></p>
+              </div>
+              <div class="legend" style="margin-bottom:0;">
+                <span class="legend-item"><i class="swatch" style="background:#B33A2B;"></i>Layer 1: Gate</span>
+                <span class="legend-item"><i class="swatch" style="background:#B57614;"></i>Layer 2: Wall</span>
+                <span class="legend-item"><i class="swatch" style="background:#0B5C59;"></i>Layer 3: Void</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              {_svg_severity_bars(assumptions, cause_counts)}
+            </div>
+            <div class="deck-card-cue deck-only">
+              <span>Click any C1&ndash;C12 row to pin review counts, fix phase, and translated user quote.</span>
+              <button type="button" class="inline-sources-link" data-open-sources="true">Sources &amp; caveats &rarr;</button>
+            </div>
+            <div class="exhibit-foot">
+              <strong>Sources &amp; basis:</strong> Severity scores (0&ndash;10) from <em>Livin_User_Inactivity_Diagnosis.md</em> &sect;4 (<em>team-derived</em> composite of frequency, impact, and word-of-mouth contagion); primary counts from <code>data/coding.csv</code> (n = {n_neg} 1&ndash;2&#9733; reviews; 8 unelaborated 1&ndash;2&#9733; reviews assigned to C6). C9 (Customer support invisibility) amplifies all layers and is grouped in Layer 2 for mutually exclusive primary coding.
+            </div>
+          </article>
+
+          <!-- ROW 3: VISUAL 5 (Rp1.86T COST MODEL WITH VISIBLE CALCULATION) -->
+          <article id="exhibit-cost" class="exhibit" data-slide-index="3">
+            <div class="exhibit-head">
+              <div>
+                <div class="exhibit-kicker">Exhibit 04 &middot; Quantified Dormancy Loss</div>
+                <h2 class="exhibit-title">Idle CASA float drives 73% of the estimated Rp1.86T annual loss</h2>
+                <p class="exhibit-sub">Visible first-principles calculation combining audited Bank Mandiri AR 2024 rates with explicit team recovery assumptions.</p>
+              </div>
+              <div class="seg-toggle" role="group" aria-label="Cost model sensitivity scenario">
+                <button class="seg-btn" type="button" data-sc="bear" aria-pressed="false">Bear (25% / Rp4.0M)</button>
+                <button class="seg-btn" type="button" data-sc="base" aria-pressed="true">Base (35% / Rp6.5M)</button>
+                <button class="seg-btn" type="button" data-sc="bull" aria-pressed="false">Bull (50% / Rp8.0M)</button>
+              </div>
+            </div>
+
+            <div class="cost-inner">
+              <div class="chart-wrap">
+                {_svg_cost_bars(cost)}
+              </div>
+
+              <div>
+                <table class="formula-table" aria-label="Visible calculation of annual dormancy loss">
+                  <thead>
+                    <tr>
+                      <th>Loss Channel &amp; Visible Formula</th>
+                      <th class="r">Annual (IDR)</th>
+                      <th class="r">Share</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="cost-table-row" data-cost-row="cost-casa" tabindex="0">
+                      <td>
+                        <strong>1. Lost CASA Float (NIM Spread)</strong>
+                        <span id="eq-casa" class="eq-line">12.2M &times; 35% &times; (Rp8.0M &minus; Rp1.5M) &times; 4.93% NIM</span>
+                        <span class="eq-src"><span class="origin-pill origin-official">Official</span>AR24 p.79 NIM 4.93% &middot; <span class="origin-pill origin-estimate">Team Est.</span>Rp6.5M CASA delta</span>
+                      </td>
+                      <td id="td-casa-val" class="r"><strong>Rp{ch['casa_float']['idr_tn']:.2f}T</strong></td>
+                      <td id="td-casa-sh" class="r">{ch['casa_float']['share_pct']:.1f}%</td>
+                    </tr>
+                    <tr class="cost-table-row" data-cost-row="cost-fee" tabindex="0">
+                      <td>
+                        <strong>2. Lost Interchange &amp; Fee Income</strong>
+                        <span id="eq-fee" class="eq-line">12.2M &times; 35% &times; 60% ramp &times; Rp{fee_per_active:,.0f}/yr</span>
+                        <span class="eq-src"><span class="origin-pill origin-official">Official</span>AR24 p.308 (Rp2.624T &divide; 14.874M) &middot; <span class="origin-pill origin-estimate">Team Est.</span>60% ramp</span>
+                      </td>
+                      <td id="td-fee-val" class="r"><strong>Rp{ch['fee_income']['idr_tn']:.2f}T</strong></td>
+                      <td id="td-fee-sh" class="r">{ch['fee_income']['share_pct']:.1f}%</td>
+                    </tr>
+                    <tr class="cost-table-row" data-cost-row="cost-ops" tabindex="0">
+                      <td>
+                        <strong>3. SMS OTP &amp; Call-Center Overhead</strong>
+                        <span id="eq-ops" class="eq-line">OTP Rp{ops_b['failed_login_otp_bn']:.2f}B + Qtr SMS Rp{ops_b['periodic_security_sms_bn']:.2f}B + Calls Rp{ops_b['call_center_bn']:.2f}B + PW Rp{ops_b['password_reset_bn']:.2f}B</span>
+                        <span class="eq-src"><span class="origin-pill origin-external">Benchmark</span>Rp300/SMS, Rp20K/call &middot; <span class="origin-pill origin-estimate">Team Est.</span>25% fail, 8% call, 12% reset</span>
+                      </td>
+                      <td id="td-ops-val" class="r"><strong>Rp{ch['ops_overhead']['idr_tn']:.2f}T</strong><br><span class="eq-src">(Rp{ch['ops_overhead']['idr_bn']:.1f}B)</span></td>
+                      <td id="td-ops-sh" class="r">{ch['ops_overhead']['share_pct']:.1f}%</td>
+                    </tr>
+                    <tr class="total-row">
+                      <td>
+                        Total Quantified Annual Loss
+                        <span id="eq-tot" class="eq-line">Exact: Rp{base['total_loss_tn']:.4f}T &divide; Rp55.1T FY24 Net Profit (AR24 p.28)</span>
+                      </td>
+                      <td id="td-tot-val" class="r">Rp{base['total_loss_tn']:.2f}T</td>
+                      <td id="td-tot-sh" class="r">{base['pct_fy2024_profit']:.1f}%<br><span class="eq-src">of profit</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="risk-strip">
+                  <strong>Key estimation risks:</strong> (1) CASA balance delta (Rp6.5M) is an industry/team estimate — Bank Mandiri does not disclose CASA by activity status; (2) incremental deposits may earn below headline 4.93% NIM if held in liquid assets; (3) total scales linearly with recovery rate (Bear 25% &rarr; Rp{cost['scenarios']['bear']['total_loss_tn']:.2f}T; Bull 50% &rarr; Rp{cost['scenarios']['bull']['total_loss_tn']:.2f}T).
+                </div>
+              </div>
+            </div>
+
+            <div class="deck-card-cue deck-only">
+              <span>Click any channel bar or formula row to inspect its scenario bounds &amp; risks.</span>
+              <button type="button" class="inline-sources-link" data-open-sources="true">Sources &amp; caveats &rarr;</button>
+            </div>
+            <div class="exhibit-foot">
+              <strong>Sources &amp; basis:</strong> Audited inputs from Bank Mandiri Annual Report 2024 (p. 28 Net Profit Rp55.1T; p. 59 CASA ratio 74.83%; p. 76 Total CASA Rp1,271.2T; p. 79 NIM 4.93%; p. 308 Livin&rsquo; fees Rp2.624T &amp; 14.874M actives — <em>official</em>). Recovery rate (35%), fee ramp (60%), CASA delta (Rp6.5M), and support rates are <em>derived team estimates</em> from <code>data/assumptions.json</code> and <em>Livin_CoPilot_Financial_Model_v4.xlsx</em>.
+            </div>
+          </article>
+
+          <!-- ROW 4: VISUAL 6 (PHASE 0 / 1 / 2 RECOMMENDATIONS TABLE) -->
+          <article id="exhibit-roadmap" class="exhibit" data-slide-index="4">
+            <div class="exhibit-head">
+              <div>
+                <div class="exhibit-kicker">Exhibit 05 &middot; Phased Execution Roadmap</div>
+                <h2 class="exhibit-title">Fix the access gate in Phase 0 before spending on feature personalization</h2>
+                <p class="exhibit-sub">Sequenced intervention plan mapping every cause code (C1&ndash;C12) to concrete release gates and measurable KPIs.</p>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="booktabs" aria-label="Phase 0, Phase 1, and Phase 2 recommendations with target cause codes and KPIs">
+                <thead>
+                  <tr>
+                    <th>Phase &amp; Gate</th>
+                    <th>Recommended Action</th>
+                    <th>Targets</th>
+                    <th>Success KPI</th>
+                  </tr>
+                </thead>
+                {''.join(roadmap_tbodies)}
+              </table>
+            </div>
+
+            <div class="deck-card-cue deck-only">
+              <span>Click Phase 0, Phase 1, or Phase 2 to pin budget, cause coverage, and KPIs.</span>
+              <button type="button" class="inline-sources-link" data-open-sources="true">Sources &amp; caveats &rarr;</button>
+            </div>
+            <div class="exhibit-foot">
+              <strong>Sources &amp; basis:</strong> Recommendations and KPI targets from <em>Livin_User_Inactivity_Diagnosis.md</em> &sect;6 and <em>Livin_CoPilot_Financial_Model_v4.xlsx</em> (<em>case-team strategy recommendations</em>). Estimated 24-month Co-Pilot + transformation investment totals ~Rp455B (~Rp85B M0&ndash;M6, ~Rp120B M6&ndash;M12, ~Rp250B M12&ndash;M24 — <em>team estimate</em>).
+            </div>
+          </article>
         </div>
+
+        <button id="btn-next-stage" class="stage-arrow stage-arrow-next deck-only" type="button" aria-label="Next chart: 02 Layers" title="Next chart: 02 Layers">
+          <span class="arrow-mob-lbl">Next</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="arrow-desk-lbl">Next</span>
+        </button>
       </div>
 
-      <div class="exhibit-foot">
-        <strong>Sources &amp; basis:</strong> Audited inputs from Bank Mandiri Annual Report 2024 (p. 28 Net Profit Rp55.1T; p. 59 CASA ratio 74.83%; p. 76 Total CASA Rp1,271.2T; p. 79 NIM 4.93%; p. 308 Livin&rsquo; fees Rp2.624T &amp; 14.874M actives — <em>official</em>). Recovery rate (35%), fee ramp (60%), CASA delta (Rp6.5M), and support rates are <em>derived team estimates</em> from <code>data/assumptions.json</code> and <em>Livin_CoPilot_Financial_Model_v4.xlsx</em>.
-      </div>
-    </article>
-
-    <!-- ROW 4: VISUAL 6 (PHASE 0 / 1 / 2 RECOMMENDATIONS TABLE) -->
-    <article id="exhibit-roadmap" class="exhibit">
-      <div class="exhibit-head">
-        <div>
-          <div class="exhibit-kicker">Exhibit 05 &middot; Phased Execution Roadmap</div>
-          <h2 class="exhibit-title">Fix the access gate in Phase 0 before spending on feature personalization</h2>
-          <p class="exhibit-sub">Sequenced intervention plan mapping every cause code (C1&ndash;C12) to concrete release gates and measurable KPIs.</p>
+      <!-- CLICKABLE INFO & SOURCES SIDE PANEL (VISIBLE IN DECK MODE ONLY) -->
+      <aside id="deck-side-panel" class="side-panel deck-only" aria-label="Exhibit insight and sources">
+        <div class="side-panel-tabs" role="tablist" aria-label="Side panel view">
+          <button id="tab-panel-info" class="side-tab is-active" type="button" role="tab" aria-selected="true" data-panel-tab="info">Insight &amp; Detail</button>
+          <button id="tab-panel-sources" class="side-tab" type="button" role="tab" aria-selected="false" data-panel-tab="sources">
+            Sources &amp; Basis
+            <span id="panel-sources-count" class="tab-badge num">{len(exhibit_registry[0]['sources']['citations'])}</span>
+          </button>
         </div>
-      </div>
-
-      <div class="table-scroll">
-        <table class="booktabs" aria-label="Phase 0, Phase 1, and Phase 2 recommendations with target cause codes and KPIs">
-          <thead>
-            <tr>
-              <th>Phase &amp; Gate</th>
-              <th>Recommended Action</th>
-              <th>Targets</th>
-              <th>Success KPI</th>
-            </tr>
-          </thead>
-          <tbody>
-            {''.join(roadmap_rows)}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="exhibit-foot">
-        <strong>Sources &amp; basis:</strong> Recommendations and KPI targets from <em>Livin_User_Inactivity_Diagnosis.md</em> &sect;6 and <em>Livin_CoPilot_Financial_Model_v4.xlsx</em> (<em>case-team strategy recommendations</em>). Estimated 24-month Co-Pilot + transformation investment totals ~Rp455B (~Rp85B M0&ndash;M6, ~Rp120B M6&ndash;M12, ~Rp250B M12&ndash;M24 — <em>team estimate</em>).
-      </div>
-    </article>
+        <div id="side-panel-body" class="side-panel-body" aria-live="polite"></div>
+      </aside>
+    </div>
 
     <!-- METHODOLOGY & TRANSPARENCY FOOTER CALLOUT -->
     <section class="footnote-box" aria-label="Methodology and data limitations">
@@ -1995,129 +3967,7 @@ def render_dashboard_html(
   <div id="tooltip" class="chart-tooltip" role="tooltip" aria-hidden="true"></div>
 
   <script>
-    (function () {{
-      // 1. Lightweight SVG hover tooltips (zero dependencies)
-      var tip = document.getElementById("tooltip");
-      var targets = document.querySelectorAll("[data-tip-title]");
-
-      function showTip(el, e) {{
-        var title = el.getAttribute("data-tip-title") || "";
-        var rowsRaw = el.getAttribute("data-tip-rows") || "";
-        var note = el.getAttribute("data-tip-note") || "";
-        var parts = rowsRaw ? rowsRaw.split("|") : [];
-        var html = '<div class="tt-head">' + title + '</div>';
-        for (var i = 0; i + 1 < parts.length; i += 2) {{
-          html += '<div class="tt-row"><span>' + parts[i] + '</span><b>' + parts[i + 1] + '</b></div>';
-        }}
-        if (note) {{
-          html += '<div class="tt-note">' + note + '</div>';
-        }}
-        tip.innerHTML = html;
-        tip.classList.add("is-visible");
-        tip.setAttribute("aria-hidden", "false");
-        moveTip(e);
-      }}
-
-      function moveTip(e) {{
-        var pad = 14;
-        var w = tip.offsetWidth || 260;
-        var h = tip.offsetHeight || 100;
-        var left = e.clientX + pad;
-        var top = e.clientY + pad;
-        if (left + w > window.innerWidth - 10) left = e.clientX - w - pad;
-        if (top + h > window.innerHeight - 10) top = e.clientY - h - pad;
-        tip.style.left = Math.max(8, left) + "px";
-        tip.style.top = Math.max(8, top) + "px";
-      }}
-
-      function hideTip() {{
-        tip.classList.remove("is-visible");
-        tip.setAttribute("aria-hidden", "true");
-      }}
-
-      for (var i = 0; i < targets.length; i++) {{
-        (function (el) {{
-          el.addEventListener("mouseenter", function (e) {{ showTip(el, e); }});
-          el.addEventListener("mousemove", moveTip);
-          el.addEventListener("mouseleave", hideTip);
-        }})(targets[i]);
-      }}
-
-      // 2. Interactive Bear / Base / Bull sensitivity switcher on Exhibit 04
-      var SCENARIOS = {scenarios_js};
-      var btns = document.querySelectorAll(".seg-btn[data-sc]");
-      var X0 = 152.0;
-      var MAX_TN = 2.60;
-      var MAX_W = 340.0;
-      function bw(tn) {{ return Math.min(MAX_W, (tn / MAX_TN) * MAX_W); }}
-
-      function applyScenario(key) {{
-        var s = SCENARIOS[key];
-        if (!s) return;
-        for (var j = 0; j < btns.length; j++) {{
-          btns[j].setAttribute("aria-pressed", btns[j].getAttribute("data-sc") === key ? "true" : "false");
-        }}
-        var wCasa = bw(s.casaTn);
-        var wFee = bw(s.feeTn);
-        var wOps = Math.max(6.0, bw(s.opsTn));
-
-        document.getElementById("bar-casa").setAttribute("width", wCasa.toFixed(1));
-        var lblCasa = document.getElementById("lbl-casa");
-        lblCasa.setAttribute("x", (X0 + wCasa + 8).toFixed(1));
-        lblCasa.textContent = "Rp" + s.casaTn.toFixed(2) + "T (" + s.casaShare.toFixed(1) + "%)";
-
-        document.getElementById("bar-fee").setAttribute("width", wFee.toFixed(1));
-        var lblFee = document.getElementById("lbl-fee");
-        lblFee.setAttribute("x", (X0 + wFee + 8).toFixed(1));
-        lblFee.textContent = "Rp" + s.feeTn.toFixed(2) + "T (" + s.feeShare.toFixed(1) + "%)";
-
-        document.getElementById("bar-ops").setAttribute("width", wOps.toFixed(1));
-        var lblOps = document.getElementById("lbl-ops");
-        lblOps.setAttribute("x", (X0 + wOps + 8).toFixed(1));
-        lblOps.textContent = "Rp" + s.opsTn.toFixed(2) + "T (Rp" + s.opsBn.toFixed(1) + "B \\u00b7 " + s.opsShare.toFixed(1) + "%)";
-
-        // Total stacked bar (clipped safely inside viewBox for Bull 3.24T)
-        var totMax = Math.max(MAX_TN, s.totTn * 1.15);
-        var scaleTot = function (tn) {{ return (tn / totMax) * MAX_W; }};
-        var wtC = scaleTot(s.casaTn);
-        var wtF = scaleTot(s.feeTn);
-        var wtO = Math.max(4.0, scaleTot(s.opsTn));
-        var btC = document.getElementById("bar-tot-casa");
-        var btF = document.getElementById("bar-tot-fee");
-        var btO = document.getElementById("bar-tot-ops");
-        btC.setAttribute("width", wtC.toFixed(1));
-        btF.setAttribute("x", (X0 + wtC).toFixed(1));
-        btF.setAttribute("width", wtF.toFixed(1));
-        btO.setAttribute("x", (X0 + wtC + wtF).toFixed(1));
-        btO.setAttribute("width", wtO.toFixed(1));
-        var lblTot = document.getElementById("lbl-tot");
-        lblTot.setAttribute("x", (X0 + wtC + wtF + wtO + 8).toFixed(1));
-        lblTot.textContent = "Rp" + s.totTn.toFixed(2) + "T (" + s.profitPct.toFixed(1) + "% FY24 profit)";
-
-        // Formula table updates
-        document.getElementById("eq-casa").textContent =
-          "12.2M \\u00d7 " + s.actPct + "% \\u00d7 Rp" + s.casaDeltaM.toFixed(1) + "M delta \\u00d7 " + s.nimPct.toFixed(2) + "% NIM";
-        document.getElementById("td-casa-val").innerHTML = "<strong>Rp" + s.casaTn.toFixed(2) + "T</strong>";
-        document.getElementById("td-casa-sh").textContent = s.casaShare.toFixed(1) + "%";
-
-        document.getElementById("eq-fee").textContent =
-          "12.2M \\u00d7 " + s.actPct + "% \\u00d7 " + s.feeRampPct + "% ramp \\u00d7 Rp{fee_per_active:,.0f}/yr";
-        document.getElementById("td-fee-val").innerHTML = "<strong>Rp" + s.feeTn.toFixed(2) + "T</strong>";
-        document.getElementById("td-fee-sh").textContent = s.feeShare.toFixed(1) + "%";
-
-        document.getElementById("td-ops-sh").textContent = s.opsShare.toFixed(1) + "%";
-        document.getElementById("td-tot-val").textContent = "Rp" + s.totTn.toFixed(2) + "T";
-        document.getElementById("td-tot-sh").innerHTML = s.profitPct.toFixed(1) + '%<br><span class="eq-src">of profit</span>';
-        document.getElementById("eq-tot").textContent =
-          s.label + ": " + s.reactM.toFixed(2) + "M reactivated \\u00b7 Rp" + s.totTn.toFixed(2) + "T \\u00f7 Rp55.1T FY24 profit";
-      }}
-
-      for (var k = 0; k < btns.length; k++) {{
-        btns[k].addEventListener("click", function () {{
-          applyScenario(this.getAttribute("data-sc"));
-        }});
-      }}
-    }})();
+{deck_script_js}
   </script>
 </body>
 </html>

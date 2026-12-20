@@ -21,6 +21,7 @@
 
       --navy: #0F3D6E;
       --navy-mid: #2A629A;
+      --navy-soft: #EBF2F8;
       --gate: #B33A2B;
       --gate-soft: #F9EAEA;
       --wall: #B57614;
@@ -78,9 +79,9 @@
 
     .container {
       width: 100%;
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
-      padding-inline: clamp(16px, 3vw, 36px);
+      padding-inline: clamp(12px, 2.8vw, 32px);
     }
 
     /* ==========================================================================
@@ -101,20 +102,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       height: 100%;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       white-space: nowrap;
       font-size: 11px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       font-weight: 700;
       color: var(--ink);
+      min-width: 0;
     }
 
     .brand-mark {
@@ -122,6 +124,7 @@
       height: 8px;
       background: var(--navy);
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .brand-sep {
@@ -143,11 +146,15 @@
       height: 100%;
     }
 
+    body[data-view="deck"] .nav-links {
+      display: none;
+    }
+
     .nav-link {
       display: inline-flex;
       align-items: center;
       height: 100%;
-      padding: 0 11px;
+      padding: 0 10px;
       font-size: 12px;
       font-weight: 500;
       color: var(--muted);
@@ -165,13 +172,40 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .updated-meta {
-      font-size: 11px;
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .view-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
       color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 1px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .view-btn:hover { color: var(--ink); }
+
+    .view-btn[aria-pressed="true"] {
+      background: var(--navy);
+      color: #FFFFFF;
     }
 
     .btn-print {
@@ -180,7 +214,7 @@
       color: var(--ink);
       border: 1px solid var(--rule-strong);
       border-radius: var(--radius);
-      padding: 5px 11px;
+      padding: 5px 10px;
       font-family: var(--font-sans);
       font-size: 11px;
       font-weight: 600;
@@ -198,14 +232,14 @@
        MASTHEAD & EDITORIAL HEADER
        ========================================================================== */
     main {
-      padding-top: 22px;
-      padding-bottom: 40px;
+      padding-top: 18px;
+      padding-bottom: 36px;
     }
 
     .masthead {
       border-top: 2px solid var(--rule-strong);
-      padding-top: 14px;
-      margin-bottom: 18px;
+      padding-top: 12px;
+      margin-bottom: 14px;
     }
 
     .section-meta {
@@ -214,7 +248,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px 16px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       font-size: 11px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -245,24 +279,24 @@
 
     h1.hero-title {
       font-family: var(--font-serif);
-      font-size: clamp(1.65rem, 2.7vw, 2.25rem);
+      font-size: clamp(1.5rem, 2.5vw, 2.15rem);
       font-weight: 600;
       line-height: 1.16;
       letter-spacing: -0.015em;
       color: var(--ink);
-      margin: 0 0 8px 0;
+      margin: 0 0 6px 0;
     }
 
     .hero-sub {
-      font-size: 14px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      line-height: 1.48;
       color: var(--ink-secondary);
-      max-width: 92ch;
+      max-width: 96ch;
       margin: 0;
     }
 
     /* ==========================================================================
-       VISUAL 1 · 5-COLUMN EDITORIAL KPI RIBBON
+       VISUAL 1 · 5-COLUMN EDITORIAL KPI RIBBON (PERSISTENT ANCHOR)
        ========================================================================== */
     .kpi-ribbon {
       display: grid;
@@ -272,22 +306,22 @@
       border-left: 1px solid var(--rule);
       border-right: 1px solid var(--rule);
       background: var(--surface);
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
 
     .kpi-cell {
-      padding: 13px 15px 12px;
+      padding: 11px 14px 10px;
       border-right: 1px solid var(--rule);
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       min-width: 0;
     }
 
     .kpi-cell:last-child { border-right: none; }
 
     .kpi-val {
-      font-size: clamp(1.35rem, 2.1vw, 1.72rem);
+      font-size: clamp(1.28rem, 2vw, 1.66rem);
       font-weight: 700;
       line-height: 1.12;
       letter-spacing: -0.02em;
@@ -329,7 +363,595 @@
     .origin-estimate { background: var(--gate-soft); color: #9E2A1E; }
 
     /* ==========================================================================
-       EXHIBIT PANELS & GRID ARCHITECTURE
+       DECK CONTROLS BAR & INTERACTIVE STAGE ARCHITECTURE
+       ========================================================================== */
+    main[data-view="full"] .deck-only {
+      display: none !important;
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 0 12px 0 8px;
+      margin-bottom: 14px;
+    }
+
+    .deck-tabs {
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      overflow-x: auto;
+      min-width: 0;
+      flex: 1;
+      scrollbar-width: none;
+    }
+
+    .deck-tabs::-webkit-scrollbar { display: none; }
+
+    .deck-tab {
+      appearance: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 12px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .deck-tab:hover {
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    .deck-tab.is-active,
+    .deck-tab[aria-selected="true"] {
+      color: var(--navy);
+      border-bottom-color: var(--navy);
+      background: transparent;
+    }
+
+    .deck-nav-compact {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0 6px 10px;
+      border-left: 1px solid var(--rule);
+      flex-shrink: 0;
+    }
+
+    .deck-counter {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      padding: 2px 7px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius);
+      white-space: nowrap;
+    }
+
+    .deck-step-btn {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .deck-step-btn:hover {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Workspace grid in Deck Mode: Stage (1.45fr) + Clickable Info & Sources Panel (0.85fr) */
+    main[data-view="deck"] .deck-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(305px, 0.85fr);
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    main[data-view="deck"] .deck-stage-shell {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) 46px;
+      gap: 8px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    main[data-view="deck"] .deck-slides-track {
+      min-width: 0;
+    }
+
+    main[data-view="deck"] .exhibit-grid.cols-funnel-layers {
+      display: contents;
+    }
+
+    main[data-view="deck"] .exhibit {
+      display: none;
+      margin-bottom: 0;
+    }
+
+    main[data-view="deck"] .exhibit.is-active-slide {
+      display: flex;
+    }
+
+    main[data-view="deck"] .exhibit-foot {
+      display: none;
+    }
+
+    main[data-view="deck"] #exhibit-cost .cost-inner {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    main[data-view="deck"] #exhibit-roadmap .booktabs {
+      font-size: 11.5px;
+    }
+
+    main[data-view="deck"] #exhibit-roadmap .booktabs thead th,
+    main[data-view="deck"] #exhibit-roadmap .booktabs tbody td {
+      padding: 6.5px 8px;
+    }
+
+    main[data-view="deck"] #exhibit-roadmap .phase-cell {
+      width: 132px;
+    }
+
+    main[data-view="deck"] #exhibit-roadmap .target-col {
+      width: 72px;
+      white-space: normal;
+    }
+
+    main[data-view="deck"] #exhibit-roadmap .kpi-col {
+      width: 165px;
+    }
+
+    /* Tactile Stage Arrows */
+    .stage-arrow {
+      appearance: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-sans);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .stage-arrow svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.16s ease;
+    }
+
+    .stage-arrow-prev {
+      width: 36px;
+      min-height: 92px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      color: var(--ink-secondary);
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stage-arrow-prev:hover {
+      background: var(--surface-subtle);
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .stage-arrow-prev:hover svg {
+      transform: translateX(-2px);
+    }
+
+    .stage-arrow-next {
+      width: 46px;
+      min-height: 118px;
+      background: var(--surface);
+      border: 1.5px solid var(--navy);
+      color: var(--navy);
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stage-arrow-next:hover {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .stage-arrow-next:hover svg {
+      transform: translateX(2px);
+    }
+
+    .arrow-desk-lbl {
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .arrow-mob-lbl {
+      display: none;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .deck-card-cue {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .inline-sources-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 0;
+      white-space: nowrap;
+    }
+
+    .inline-sources-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Clickable Info & Sources Side Panel */
+    .side-panel {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-top: 2px solid var(--navy);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: sticky;
+      top: calc(var(--nav-h) + 12px);
+    }
+
+    .side-panel-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--rule);
+      background: var(--bg);
+    }
+
+    .side-tab {
+      appearance: none;
+      flex: 1;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 10px 10px 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .side-tab:hover {
+      color: var(--ink);
+    }
+
+    .side-tab.is-active,
+    .side-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--navy);
+      border-bottom-color: var(--navy);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 17px;
+      padding: 0 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 2px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .side-tab.is-active .tab-badge {
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+
+    .side-panel-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .panel-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+
+    .panel-scenario-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--rule);
+      padding: 1px 6px;
+      border-radius: var(--radius);
+    }
+
+    .btn-reset-item {
+      appearance: none;
+      background: var(--surface-subtle);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn-reset-item:hover {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .panel-metric {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    .panel-heading {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .panel-summary {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .panel-bullets {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .panel-bullets li {
+      position: relative;
+      padding-left: 13px;
+      font-size: 11.8px;
+      line-height: 1.44;
+      color: var(--ink-secondary);
+    }
+
+    .panel-bullets li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 5px;
+      height: 5px;
+      background: var(--navy);
+    }
+
+    .panel-quote {
+      margin: 2px 0 0;
+      padding: 9px 11px;
+      background: var(--bg);
+      border-left: 3px solid var(--gate);
+      border-radius: var(--radius);
+    }
+
+    .panel-quote p {
+      margin: 0 0 5px;
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-style: italic;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .panel-quote cite {
+      font-style: normal;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .panel-hint {
+      margin-top: 2px;
+      padding: 8px 10px;
+      background: var(--navy-soft);
+      border-left: 2px solid var(--navy);
+      font-size: 11px;
+      line-height: 1.42;
+      color: var(--ink-secondary);
+    }
+
+    .source-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .source-item {
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+    }
+
+    .source-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .source-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .source-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .source-doc {
+      font-size: 10.8px;
+      color: var(--muted);
+      line-height: 1.38;
+      margin-top: 2px;
+    }
+
+    .panel-caveats {
+      padding: 9px 11px;
+      background: var(--wall-soft);
+      border-left: 2px solid var(--wall);
+      font-size: 11px;
+      color: var(--ink-secondary);
+    }
+
+    .panel-caveats-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #8F5A08;
+      margin-bottom: 5px;
+    }
+
+    .panel-caveats ul {
+      margin: 0;
+      padding-left: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .panel-caveats li {
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       RESTRAINED, MOTIVATED CHART & SLIDE ANIMATIONS
+       ========================================================================== */
+    @keyframes slideEnterNext {
+      from { opacity: 0; transform: translateX(14px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideEnterPrev {
+      from { opacity: 0; transform: translateX(-14px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes barGrowX {
+      from { transform: scaleX(0); opacity: 0.35; }
+      to   { transform: scaleX(1); opacity: 1; }
+    }
+
+    main[data-view="deck"] .exhibit.anim-enter-next {
+      animation: slideEnterNext 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    main[data-view="deck"] .exhibit.anim-enter-prev {
+      animation: slideEnterPrev 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    main[data-view="deck"] .exhibit.is-active-slide.is-animating .anim-bar {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: barGrowX 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--bar-i, 0) * 35ms);
+    }
+
+    .cost-bar {
+      transition: width 360ms cubic-bezier(0.16, 1, 0.3, 1), x 360ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ==========================================================================
+       EXHIBIT PANELS & GRID ARCHITECTURE (FULL VIEW & SHARED)
        ========================================================================== */
     .exhibit-grid {
       display: grid;
@@ -340,10 +962,6 @@
 
     .exhibit-grid.cols-funnel-layers {
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    }
-
-    .exhibit-grid.cols-cost {
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     }
 
     .exhibit {
@@ -440,10 +1058,14 @@
     .svg-zone-lbl { fill: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; }
 
     .hover-row { cursor: pointer; }
-    .hover-row .row-bg { fill: transparent; transition: fill 0.12s ease; }
+    .hover-row .row-bg { fill: transparent; stroke: transparent; stroke-width: 1; transition: fill 0.12s ease, stroke 0.12s ease; }
     .hover-row:hover .row-bg { fill: var(--surface-subtle); }
-    .donut-seg { cursor: pointer; transition: opacity 0.15s ease; }
-    .donut-seg:hover { opacity: 0.82; }
+    .hover-row.is-selected .row-bg { fill: var(--navy-soft); stroke: var(--navy); stroke-width: 1; }
+
+    .donut-seg { cursor: pointer; pointer-events: stroke; transition: opacity 0.15s ease, stroke-width 0.15s ease; }
+    .donut-seg:hover { opacity: 0.86; }
+    .donut-svg.has-selection .donut-seg { opacity: 0.42; }
+    .donut-svg.has-selection .donut-seg.is-selected { opacity: 1; stroke-width: 34; }
 
     /* ==========================================================================
        EXHIBIT 02 · DONUT + 3-LAYER DIAGNOSTIC STACK
@@ -469,8 +1091,24 @@
 
     .layer-item {
       border-left: 3px solid var(--ink);
+      border-top: 1px solid transparent;
+      border-right: 1px solid transparent;
+      border-bottom: 1px solid transparent;
       background: var(--bg);
       padding: 8px 11px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .layer-item:hover {
+      background: var(--surface-subtle);
+    }
+
+    .layer-item.is-selected {
+      background: var(--navy-soft);
+      border-top-color: var(--navy);
+      border-right-color: var(--navy);
+      border-bottom-color: var(--navy);
     }
 
     .layer-item-top {
@@ -594,6 +1232,19 @@
       line-height: 1.4;
     }
 
+    .formula-table tr.cost-table-row {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .formula-table tr.cost-table-row:hover td {
+      background: var(--bg);
+    }
+
+    .formula-table tr.cost-table-row.is-selected td {
+      background: var(--navy-soft);
+    }
+
     .formula-table tr.total-row td {
       border-top: 1.5px solid var(--ink);
       border-bottom: none;
@@ -661,10 +1312,26 @@
       line-height: 1.4;
     }
 
-    .booktabs tbody tr:last-child td { border-bottom: none; }
+    .booktabs tbody:last-of-type tr:last-child td { border-bottom: none; }
+
+    .roadmap-phase-group {
+      cursor: pointer;
+    }
+
+    .roadmap-phase-group:hover td:not(.phase-cell) {
+      background: var(--bg);
+    }
+
+    .roadmap-phase-group.is-selected td:not(.phase-cell) {
+      background: var(--navy-soft);
+    }
+
+    .roadmap-phase-group.is-selected .phase-cell {
+      box-shadow: inset 0 0 0 1.5px var(--navy);
+    }
 
     .phase-cell {
-      width: 185px;
+      width: 175px;
       border-left: 3px solid var(--ink);
       background: var(--bg);
     }
@@ -695,8 +1362,8 @@
       margin-top: 2px;
     }
 
-    .target-col { width: 96px; white-space: nowrap; }
-    .kpi-col { width: 240px; font-weight: 600; color: var(--ink); }
+    .target-col { width: 90px; white-space: nowrap; }
+    .kpi-col { width: 220px; font-weight: 600; color: var(--ink); }
 
     /* ==========================================================================
        EXHIBIT FOOTNOTES & CLOSING PROVENANCE
@@ -798,29 +1465,83 @@
     }
 
     /* ==========================================================================
+       REDUCED MOTION SUPPORT
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ==========================================================================
        RESPONSIVE BREAKPOINTS (SCREEN ONLY — NEVER TRIGGERS IN PRINT/PDF)
        ========================================================================== */
-    @media screen and (max-width: 1020px) {
+    @media screen and (max-width: 1040px) {
       .kpi-ribbon { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .kpi-cell { border-bottom: 1px solid var(--rule); }
       .exhibit-grid.cols-funnel-layers,
       .cost-inner { grid-template-columns: 1fr; }
     }
 
+    @media screen and (max-width: 960px) {
+      .nav-links { display: none; }
+      main[data-view="deck"] .deck-workspace {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      main[data-view="deck"] .deck-stage-shell {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        align-items: stretch;
+      }
+      main[data-view="deck"] .deck-slides-track {
+        grid-column: 1 / -1;
+        order: 1;
+      }
+      main[data-view="deck"] #btn-prev-stage {
+        order: 2;
+        width: 100%;
+        min-height: 42px;
+        height: 42px;
+        flex-direction: row;
+        gap: 6px;
+      }
+      main[data-view="deck"] #btn-next-stage {
+        order: 3;
+        width: 100%;
+        min-height: 42px;
+        height: 42px;
+        flex-direction: row;
+        gap: 6px;
+      }
+      .arrow-desk-lbl { display: none; }
+      .arrow-mob-lbl { display: inline; }
+      .side-panel { position: static; }
+    }
+
     @media screen and (max-width: 760px) {
-      .nav-links, .updated-meta { display: none; }
       .kpi-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .layers-layout { grid-template-columns: 1fr; }
       .donut-svg { max-width: 190px; }
-      .exhibit { padding: 14px 13px 12px; }
+      .exhibit { padding: 14px 12px 12px; }
       .seg-toggle { flex-wrap: wrap; max-width: 100%; }
       .seg-btn { font-size: 10px; padding: 4px 7px; }
+      .deck-tab { font-size: 11.5px; padding: 9px 9px 8px; }
     }
 
     @media screen and (max-width: 540px) {
-      .brand-sep, .brand-sub { display: none; }
-      .brand { font-size: 10.5px; letter-spacing: 0.05em; }
-      .btn-print { padding: 4px 8px; font-size: 10.5px; }
+      .brand-prefix, .brand-suffix, .brand-sep, .brand-sub { display: none; }
+      .brand { font-size: 10.5px; letter-spacing: 0.04em; gap: 6px; }
+      .topbar-inner { gap: 6px; }
+      .topbar-actions { gap: 6px; }
+      .view-btn { font-size: 10.5px; padding: 3px 7px; }
+      .btn-print { padding: 4px 7px; font-size: 10.5px; }
+      .deck-controls { padding: 0 8px 0 4px; gap: 6px; }
+      .deck-step-btn { width: 26px; height: 26px; }
+      .deck-card-cue { flex-direction: column; align-items: flex-start; gap: 4px; }
       .booktabs { font-size: 11px; }
       .booktabs thead th, .booktabs tbody td { padding: 6px 6px; }
       .phase-cell { width: 98px; }
@@ -834,8 +1555,8 @@
     }
 
     /* ==========================================================================
-       PRINT / PDF EXPORT (EXACT 3-PAGE 16:10 WIDESCREEN EXECUTIVE BRIEFING)
-       Matches the desktop institutional grid — zero mobile collapse
+       PRINT / PDF EXPORT (EXACT 4-PAGE 16:10 WIDESCREEN EXECUTIVE BRIEFING)
+       Forces Full View layout cleanly regardless of active screen Deck Mode
        ========================================================================== */
     @page {
       size: 13.333in 8.333in;
@@ -847,9 +1568,51 @@
         background: var(--bg);
         font-size: 12px;
       }
-      .topbar, .chart-tooltip, .seg-toggle, .screen-only { display: none !important; }
+      .topbar, .chart-tooltip, .seg-toggle, .screen-only,
+      .deck-only, .deck-controls, .stage-arrow, #deck-side-panel {
+        display: none !important;
+      }
       .container { max-width: none; width: 100%; padding-inline: 0; }
       main { padding: 0; }
+      main[data-view="deck"] .deck-workspace,
+      main[data-view="deck"] .deck-stage-shell,
+      main[data-view="deck"] .deck-slides-track {
+        display: block !important;
+        margin-bottom: 0 !important;
+      }
+      main[data-view="deck"] .exhibit-grid.cols-funnel-layers {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) !important;
+        gap: 14px !important;
+        margin-bottom: 12px !important;
+      }
+      main[data-view="deck"] .exhibit {
+        display: flex !important;
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        margin-bottom: 12px !important;
+      }
+      main[data-view="deck"] .exhibit-grid > .exhibit {
+        margin-bottom: 0 !important;
+      }
+      main[data-view="deck"] .exhibit-foot {
+        display: block !important;
+      }
+      main[data-view="deck"] #exhibit-cost .cost-inner {
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
+        gap: 20px !important;
+      }
+      main[data-view="deck"] #exhibit-roadmap .phase-cell { width: 175px !important; }
+      main[data-view="deck"] #exhibit-roadmap .target-col { width: 90px !important; white-space: nowrap !important; }
+      main[data-view="deck"] #exhibit-roadmap .kpi-col { width: 220px !important; }
+      .anim-bar, .donut-seg, .cost-bar {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+
       .masthead { padding-top: 8px; margin-bottom: 12px; }
       h1.hero-title { font-size: 24px; margin-bottom: 5px; }
       .hero-sub { font-size: 12px; }
@@ -904,12 +1667,12 @@
     }
   </style>
 </head>
-<body>
+<body data-view="deck">
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span>Bank Mandiri &middot; Livin&rsquo; Diagnosis</span>
+        <span><span class="brand-prefix">Bank </span>Mandiri &middot; Livin&rsquo;<span class="brand-suffix"> Diagnosis</span></span>
         <span class="brand-sep" aria-hidden="true"></span>
         <span class="brand-sub">Billions 2026</span>
       </div>
@@ -921,24 +1684,27 @@
         <a class="nav-link" href="#exhibit-roadmap">Roadmap</a>
       </nav>
       <div class="topbar-actions">
-        <span class="updated-meta">Updated 2026-12-21</span>
+        <div class="view-toggle" role="group" aria-label="Dashboard view mode">
+          <button id="btn-view-deck" class="view-btn" type="button" data-view-target="deck" aria-pressed="true">Deck</button>
+          <button id="btn-view-full" class="view-btn" type="button" data-view-target="full" aria-pressed="false">Full View</button>
+        </div>
         <button class="btn-print" type="button" onclick="window.print()">Print / PDF</button>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container" data-view="deck">
     <!-- MASTHEAD -->
     <section class="masthead">
       <div class="section-meta">
         <span class="section-tag"><i aria-hidden="true"></i>PT Bank Mandiri (Persero) Tbk · Livin' by Mandiri</span>
-        <span class="section-scope">23 Mar – 5 Aug 2026 (n = 623 Google Play reviews; 309 negative 1–2★) &middot; AR 2024 &middot; Model v4</span>
+        <span class="section-scope">23 Mar – 5 Aug 2026 (n = 623 Google Play reviews; 309 negative 1–2★) &middot; AR 2024 &middot; Model v4 &middot; Updated 2026-12-21</span>
       </div>
       <h1 class="hero-title">Livin' dormancy is an access problem, not a feature problem</h1>
       <p class="hero-sub">12.2M registered Livin' by Mandiri users (~40%) are dormant — an estimated Rp1.86T/yr revenue and CASA float loss (3.4% of FY2024 net profit). Primary-cause audit of 309 negative Play Store reviews confirms 55% fail at the access gate before reaching any feature.</p>
     </section>
 
-    <!-- VISUAL 1: 5-COLUMN KPI RIBBON -->
+    <!-- VISUAL 1: 5-COLUMN KPI RIBBON (PERSISTENT ABOVE STAGE) -->
     <section id="sec-kpis" class="kpi-ribbon" aria-label="Headline dormancy KPIs">
       <div class="kpi-cell">
         <div class="kpi-val is-navy">30.7M</div>
@@ -967,25 +1733,46 @@
       </div>
     </section>
 
-    <!-- ROW 1: VISUAL 4 (FUNNEL) + VISUAL 2 (THREE LAYERS DONUT) -->
-    <div class="exhibit-grid cols-funnel-layers">
-      <!-- EXHIBIT 01: FUNNEL -->
-      <article id="exhibit-funnel" class="exhibit">
-        <div class="exhibit-head">
-          <div>
-            <div class="exhibit-kicker">Exhibit 01 &middot; Activation Funnel</div>
-            <h2 class="exhibit-title">Two in five registered Livin&rsquo; users are inactive</h2>
-            <p class="exhibit-sub">Registered base vs. MAU, with the 12.2M dormant gap, AR 2024 audited floor, and Pillar A recovery target.</p>
-          </div>
-        </div>
-        <div class="legend">
-          <span class="legend-item"><i class="swatch" style="background:#0F3D6E;"></i>Registered (Q1 25)</span>
-          <span class="legend-item"><i class="swatch" style="background:#2A629A;"></i>Active MAU (2024)</span>
-          <span class="legend-item"><i class="swatch" style="background:#F9EAEA; border:1px solid #B33A2B;"></i>Dormant gap (12.2M)</span>
-          <span class="legend-item"><i class="swatch" style="background:#0B5C59;"></i>Target recovery (+4.3M)</span>
-        </div>
-        <div class="chart-wrap">
-          <svg class="chart-svg" viewBox="0 0 600 286" role="img" aria-label="Livin activation funnel showing 30.7M registered users, 18.5M MAU, and 12.2M dormant gap">
+    <!-- DECK CONTROLS BAR (VISIBLE IN DECK MODE ONLY) -->
+    <div class="deck-controls deck-only">
+      <div class="deck-tabs" role="tablist" aria-label="Dashboard exhibits">
+        <button class="deck-tab is-active" type="button" role="tab" data-slide="0" aria-selected="true" aria-controls="exhibit-funnel" tabindex="0">01 Funnel</button><button class="deck-tab" type="button" role="tab" data-slide="1" aria-selected="false" aria-controls="exhibit-layers" tabindex="-1">02 Layers</button><button class="deck-tab" type="button" role="tab" data-slide="2" aria-selected="false" aria-controls="exhibit-severity" tabindex="-1">03 Causes</button><button class="deck-tab" type="button" role="tab" data-slide="3" aria-selected="false" aria-controls="exhibit-cost" tabindex="-1">04 Rp1.86T Loss</button><button class="deck-tab" type="button" role="tab" data-slide="4" aria-selected="false" aria-controls="exhibit-roadmap" tabindex="-1">05 Roadmap</button>
+      </div>
+      <div class="deck-nav-compact">
+        <span id="deck-counter" class="deck-counter num" aria-live="polite">1 / 5</span>
+        <button id="btn-prev-top" class="deck-step-btn" type="button" aria-label="Previous chart: 05 Roadmap" title="Previous chart: 05 Roadmap">&larr;</button>
+        <button id="btn-next-top" class="deck-step-btn" type="button" aria-label="Next chart: 02 Layers" title="Next chart: 02 Layers">&rarr;</button>
+      </div>
+    </div>
+
+    <!-- DECK WORKSPACE: INTERACTIVE STAGE + CLICKABLE INFO & SOURCES PANEL -->
+    <div class="deck-workspace">
+      <div class="deck-stage-shell">
+        <button id="btn-prev-stage" class="stage-arrow stage-arrow-prev deck-only" type="button" aria-label="Previous chart: 05 Roadmap" title="Previous chart: 05 Roadmap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span class="arrow-mob-lbl">Previous</span>
+        </button>
+
+        <div class="deck-slides-track">
+          <!-- ROW 1: VISUAL 4 (FUNNEL) + VISUAL 2 (THREE LAYERS DONUT) -->
+          <div class="exhibit-grid cols-funnel-layers">
+            <!-- EXHIBIT 01: FUNNEL -->
+            <article id="exhibit-funnel" class="exhibit is-active-slide" data-slide-index="0">
+              <div class="exhibit-head">
+                <div>
+                  <div class="exhibit-kicker">Exhibit 01 &middot; Activation Funnel</div>
+                  <h2 class="exhibit-title">Two in five registered Livin&rsquo; users are inactive</h2>
+                  <p class="exhibit-sub">Registered base vs. MAU, with the 12.2M dormant gap, AR 2024 audited floor, and Pillar A recovery target.</p>
+                </div>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><i class="swatch" style="background:#0F3D6E;"></i>Registered (Q1 25)</span>
+                <span class="legend-item"><i class="swatch" style="background:#2A629A;"></i>Active MAU (2024)</span>
+                <span class="legend-item"><i class="swatch" style="background:#F9EAEA; border:1px solid #B33A2B;"></i>Dormant gap (12.2M)</span>
+                <span class="legend-item"><i class="swatch" style="background:#0B5C59;"></i>Target recovery (+4.3M)</span>
+              </div>
+              <div class="chart-wrap">
+                <svg class="chart-svg" viewBox="0 0 600 286" role="img" aria-label="Livin activation funnel showing 30.7M registered users, 18.5M MAU, and 12.2M dormant gap">
   <defs>
     <pattern id="hatch-dormant" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <rect width="7" height="7" fill="#F9EAEA"/>
@@ -1000,11 +1787,11 @@
   <line x1="527.2" y1="16" x2="527.2" y2="254" stroke="#E8E5DD" stroke-width="1"/>
 
   <!-- Row 1: Registered Users -->
-  <g class="hover-row" data-tip-title="Registered Base (Q1 2025)" data-tip-rows="Users|30.7M (100%)|Source|The Digital Banker Q1 2025|Origin|External research">
+  <g class="hover-row" data-item-id="funnel-reg" tabindex="0" role="button" aria-pressed="false" data-tip-title="Registered Base (Q1 2025)" data-tip-rows="Users|30.7M (100%)|Source|The Digital Banker Q1 2025|Origin|External research">
     <rect class="row-bg" x="0" y="18" width="600" height="44" rx="2"/>
     <text class="svg-ax-strong" x="142.0" y="37" text-anchor="end">Registered base</text>
     <text class="svg-val-muted" x="142.0" y="51" text-anchor="end">Q1 2025 · External</text>
-    <rect x="152.0" y="25" width="384.0" height="28" fill="#0F3D6E" rx="1"/>
+    <rect class="anim-bar" style="--bar-i: 0" x="152.0" y="25" width="384.0" height="28" fill="#0F3D6E" rx="1"/>
     <text class="svg-val" x="544.0" y="43" fill="#0F3D6E">30.7M</text>
   </g>
 
@@ -1013,26 +1800,29 @@
   <path d="M 536.0 53 L 536.0 85" stroke="#B33A2B" stroke-width="1" stroke-dasharray="3 2"/>
 
   <!-- Row 2: Active MAU + Highlighted 12.2M Dormant Gap -->
-  <g class="hover-row" data-tip-title="Active MAU vs. Dormant Gap" data-tip-rows="Active MAU (2024)|~18.5M (60.3%)|Dormant Gap|12.2M (39.7%)|Note|Derived subtraction across Q1 25 &amp; 2024">
+  <g class="hover-row" data-item-id="funnel-mau" tabindex="0" role="button" aria-pressed="false" data-tip-title="Active MAU vs. Dormant Gap" data-tip-rows="Active MAU (2024)|~18.5M (60.3%)|Dormant Gap|12.2M (39.7%)|Note|Derived subtraction across Q1 25 &amp; 2024">
     <rect class="row-bg" x="0" y="78" width="600" height="54" rx="2"/>
     <text class="svg-ax-strong" x="142.0" y="99" text-anchor="end">Active MAU vs. gap</text>
     <text class="svg-val-muted" x="142.0" y="113" text-anchor="end">2024 MAU · Derived gap</text>
-    <rect x="152.0" y="86" width="231.4" height="32" fill="#2A629A" rx="1"/>
+    <g class="anim-bar" style="--bar-i: 1">
+      <rect x="152.0" y="86" width="231.4" height="32" fill="#2A629A" rx="1"/>
+      <rect x="383.4" y="86" width="152.6" height="32" fill="url(#hatch-dormant)" stroke="#B33A2B" stroke-width="1.6"/>
+    </g>
     <text x="267.7" y="106" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="600">~18.5M MAU (60.3%)</text>
-    <!-- Highlighted Dormant Gap -->
-    <rect x="383.4" y="86" width="152.6" height="32" fill="url(#hatch-dormant)" stroke="#B33A2B" stroke-width="1.6"/>
     <text x="459.7" y="101" text-anchor="middle" fill="#9E2A1E" font-size="11" font-weight="700">12.2M DORMANT</text>
     <text x="459.7" y="114" text-anchor="middle" fill="#9E2A1E" font-size="9.5" font-weight="600">(39.7% gap)</text>
   </g>
 
   <!-- Row 3: Audited Floor Reference (AR 2024 p. 308) -->
-  <g class="hover-row" data-tip-title="Audited Floor Check (AR 2024 p.308)" data-tip-rows="Active Users (Dec 24)|14.874M (Official)|Implied Gap|15.8M (51.6%)|Meaning|Confirms 12.2M gap is conservative">
+  <g class="hover-row" data-item-id="funnel-ar24" tabindex="0" role="button" aria-pressed="false" data-tip-title="Audited Floor Check (AR 2024 p.308)" data-tip-rows="Active Users (Dec 24)|14.874M (Official)|Implied Gap|15.8M (51.6%)|Meaning|Confirms 12.2M gap is conservative">
     <rect class="row-bg" x="0" y="146" width="600" height="44" rx="2"/>
     <text class="svg-ax-strong" x="142.0" y="165" text-anchor="end">AR 2024 audited floor</text>
     <text class="svg-val-muted" x="142.0" y="179" text-anchor="end">Dec 2024 · Official p.308</text>
-    <rect x="152.0" y="154" width="186.0" height="24" fill="#6F8AA6" rx="1"/>
+    <g class="anim-bar" style="--bar-i: 2">
+      <rect x="152.0" y="154" width="186.0" height="24" fill="#6F8AA6" rx="1"/>
+      <rect x="338.0" y="154" width="198.0" height="24" fill="#F2F0EA" stroke="#B8B2A6" stroke-width="1" stroke-dasharray="3 2"/>
+    </g>
     <text x="245.0" y="170" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="600">14.87M active</text>
-    <rect x="338.0" y="154" width="198.0" height="24" fill="#F2F0EA" stroke="#B8B2A6" stroke-width="1" stroke-dasharray="3 2"/>
     <text class="svg-val-muted" x="437.0" y="170" text-anchor="middle">~15.8M ceiling gap</text>
   </g>
 
@@ -1040,12 +1830,14 @@
   <line x1="12" y1="199" x2="588" y2="199" stroke="#DFDCD4" stroke-width="1" stroke-dasharray="2 3"/>
 
   <!-- Row 4: Pillar A Target After Phase-0 Access Fix -->
-  <g class="hover-row" data-tip-title="Pillar A Target (35% Recovery)" data-tip-rows="Baseline MAU|18.5M|Reactivated (+35%)|+4.27M (+4.3M)|Target MAU|22.8M (74.2% active)|Origin|Team estimate (v4 model)">
+  <g class="hover-row" data-item-id="funnel-target" tabindex="0" role="button" aria-pressed="false" data-tip-title="Pillar A Target (35% Recovery)" data-tip-rows="Baseline MAU|18.5M|Reactivated (+35%)|+4.27M (+4.3M)|Target MAU|22.8M (74.2% active)|Origin|Team estimate (v4 model)">
     <rect class="row-bg" x="0" y="205" width="600" height="44" rx="2"/>
     <text class="svg-ax-strong" x="142.0" y="224" text-anchor="end">Post-fix target MAU</text>
     <text class="svg-val-muted" x="142.0" y="238" text-anchor="end">35% recovery · Team est.</text>
-    <rect x="152.0" y="213" width="231.4" height="26" fill="#2A629A" rx="1"/>
-    <rect x="383.4" y="213" width="53.4" height="26" fill="#0B5C59" rx="1"/>
+    <g class="anim-bar" style="--bar-i: 3">
+      <rect x="152.0" y="213" width="231.4" height="26" fill="#2A629A" rx="1"/>
+      <rect x="383.4" y="213" width="53.4" height="26" fill="#0B5C59" rx="1"/>
+    </g>
     <text x="410.1" y="230" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="600">+4.3M</text>
     <text class="svg-val" x="444.8" y="230" fill="#0B5C59">22.8M</text>
   </g>
@@ -1056,45 +1848,49 @@
   <text class="svg-ax" x="402.2" y="272" text-anchor="middle">20M</text>
   <text class="svg-ax" x="527.2" y="272" text-anchor="middle">30M users</text>
 </svg>
-        </div>
-        <div class="exhibit-foot">
-          <strong>Sources &amp; basis:</strong> 30.7M registered from The Digital Banker (Q1 2025, <em>external</em>); ~18.5M MAU from GrowthShareMatrix (2024, <em>external</em>); 14.874M active users from Bank Mandiri AR 2024 p. 308 (<em>official</em>). The 12.2M dormant gap is a <em>derived subtraction</em> across two different periods (Q1 2025 vs. 2024), not an official Mandiri figure; comparing against audited Dec-2024 actives implies ~15.8M inactive.
-        </div>
-      </article>
+              </div>
+              <div class="deck-card-cue deck-only">
+                <span>Click any funnel row to pin provenance &amp; formulas in the side panel.</span>
+                <button type="button" class="inline-sources-link" data-open-sources="true">Sources &amp; caveats &rarr;</button>
+              </div>
+              <div class="exhibit-foot">
+                <strong>Sources &amp; basis:</strong> 30.7M registered from The Digital Banker (Q1 2025, <em>external</em>); ~18.5M MAU from GrowthShareMatrix (2024, <em>external</em>); 14.874M active users from Bank Mandiri AR 2024 p. 308 (<em>official</em>). The 12.2M dormant gap is a <em>derived subtraction</em> across two different periods (Q1 2025 vs. 2024), not an official Mandiri figure; comparing against audited Dec-2024 actives implies ~15.8M inactive.
+              </div>
+            </article>
 
-      <!-- EXHIBIT 02: THREE DORMANCY LAYERS -->
-      <article id="exhibit-layers" class="exhibit">
-        <div class="exhibit-head">
-          <div>
-            <div class="exhibit-kicker">Exhibit 02 &middot; Dormancy Layer Share</div>
-            <h2 class="exhibit-title">55% of negative reviews fail before reaching any feature</h2>
-            <p class="exhibit-sub">Mutually exclusive primary-cause coding of all 309 negative (1&ndash;2&#9733;) Google Play reviews out of 623 total.</p>
-          </div>
-        </div>
-        <div class="layers-layout">
-          <svg class="chart-svg donut-svg" viewBox="0 0 232 236" role="img" aria-label="Donut chart of three dormancy layers: Gate 55.0%, Wall 28.2%, Void 16.8%">
+            <!-- EXHIBIT 02: THREE DORMANCY LAYERS -->
+            <article id="exhibit-layers" class="exhibit" data-slide-index="1">
+              <div class="exhibit-head">
+                <div>
+                  <div class="exhibit-kicker">Exhibit 02 &middot; Dormancy Layer Share</div>
+                  <h2 class="exhibit-title">55% of negative reviews fail before reaching any feature</h2>
+                  <p class="exhibit-sub">Mutually exclusive primary-cause coding of all 309 negative (1&ndash;2&#9733;) Google Play reviews out of 623 total.</p>
+                </div>
+              </div>
+              <div class="layers-layout">
+                <svg class="chart-svg donut-svg" viewBox="0 0 232 236" role="img" aria-label="Donut chart of three dormancy layers: Gate 55.0%, Wall 28.2%, Void 16.8%">
   <circle cx="116.0" cy="118.0" r="78.0" fill="none" stroke="#F2F0EA" stroke-width="30.0"/>
-  <circle cx="116.0" cy="118.0" r="78.0" fill="none" stroke="#B33A2B" stroke-width="30.0" stroke-dasharray="267.63 490.09" stroke-dashoffset="-0.00" transform="rotate(-90 116.0 118.0)" class="donut-seg" data-tip-title="Layer 1: The Gate" data-tip-rows="Primary Share|55.0% (170 of 309)|Meaning|Can&#x27;t get in (Access &amp; reliability)|Prior MD Ref|55% (multi-label pass)"/><circle cx="116.0" cy="118.0" r="78.0" fill="none" stroke="#B57614" stroke-width="30.0" stroke-dasharray="135.99 490.09" stroke-dashoffset="-269.63" transform="rotate(-90 116.0 118.0)" class="donut-seg" data-tip-title="Layer 2: The Wall" data-tip-rows="Primary Share|28.2% (87 of 309)|Meaning|Gets in, hits a barrier (Usability &amp; recovery)|Prior MD Ref|26% (multi-label pass)"/><circle cx="116.0" cy="118.0" r="78.0" fill="none" stroke="#0B5C59" stroke-width="30.0" stroke-dasharray="80.47 490.09" stroke-dashoffset="-407.61" transform="rotate(-90 116.0 118.0)" class="donut-seg" data-tip-title="Layer 3: The Void" data-tip-rows="Primary Share|16.8% (52 of 309)|Meaning|Can use it, doesn&#x27;t want to (Value &amp; footprint)|Prior MD Ref|19% (multi-label pass)"/>
-  <text x="116.0" y="110.0" text-anchor="middle" fill="#B33A2B" font-size="26" font-weight="700">55.0%</text>
-  <text x="116.0" y="129.0" text-anchor="middle" fill="#14171A" font-size="11" font-weight="600">Layer 1: Gate</text>
-  <text x="116.0" y="144.0" text-anchor="middle" fill="#5C646C" font-size="10">n = 309 neg. reviews</text>
+  <path d="M 116.00 40.00 A 78.0 78.0 0 1 1 94.11 192.87" fill="none" stroke="#B33A2B" stroke-width="30.0" stroke-dasharray="267.23" stroke-dashoffset="0" class="donut-seg" data-layer-arc="L1" data-arc-len="267.23" data-arc-delay="0" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 1: The Gate: 55.0%" data-tip-title="Layer 1: The Gate" data-tip-rows="Primary Share|55.0% (170 of 309)|Meaning|Can&#x27;t get in (Access &amp; reliability)|Prior MD Ref|55% (multi-label pass)"/><path d="M 91.82 192.16 A 78.0 78.0 0 0 1 46.91 81.80" fill="none" stroke="#B57614" stroke-width="30.0" stroke-dasharray="135.59" stroke-dashoffset="0" class="donut-seg" data-layer-arc="L2" data-arc-len="135.59" data-arc-delay="90" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 2: The Wall: 28.2%" data-tip-title="Layer 2: The Wall" data-tip-rows="Primary Share|28.2% (87 of 309)|Meaning|Gets in, hits a barrier (Usability &amp; recovery)|Prior MD Ref|26% (multi-label pass)"/><path d="M 48.06 79.69 A 78.0 78.0 0 0 1 113.60 40.04" fill="none" stroke="#0B5C59" stroke-width="30.0" stroke-dasharray="80.07" stroke-dashoffset="0" class="donut-seg" data-layer-arc="L3" data-arc-len="80.07" data-arc-delay="180" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 3: The Void: 16.8%" data-tip-title="Layer 3: The Void" data-tip-rows="Primary Share|16.8% (52 of 309)|Meaning|Can use it, doesn&#x27;t want to (Value &amp; footprint)|Prior MD Ref|19% (multi-label pass)"/>
+  <text x="116.0" y="110.0" text-anchor="middle" fill="#B33A2B" font-size="26" font-weight="700" pointer-events="none">55.0%</text>
+  <text x="116.0" y="129.0" text-anchor="middle" fill="#14171A" font-size="11" font-weight="600" pointer-events="none">Layer 1: Gate</text>
+  <text x="116.0" y="144.0" text-anchor="middle" fill="#5C646C" font-size="10" pointer-events="none">n = 309 neg. reviews</text>
 </svg>
-          <div class="layer-stack">
-            <div class="layer-item" style="border-left-color: #B33A2B;">
+                <div class="layer-stack">
+                  <div class="layer-item" data-item-id="L1" tabindex="0" role="button" aria-pressed="false" style="border-left-color: #B33A2B;">
   <div class="layer-item-top">
     <span class="layer-name">Layer 1: The Gate</span>
     <span class="layer-pct num" style="color: #B33A2B;">55.0% <small>(170 / 309)</small></span>
   </div>
   <div class="layer-tagline">Can't get in (Access &amp; reliability)</div>
   <div class="layer-desc">Login/OTP deadlocks, reinstall-to-login loops, post-update regressions, force-closes, and network sensitivity.</div>
-</div><div class="layer-item" style="border-left-color: #B57614;">
+</div><div class="layer-item" data-item-id="L2" tabindex="0" role="button" aria-pressed="false" style="border-left-color: #B57614;">
   <div class="layer-item-top">
     <span class="layer-name">Layer 2: The Wall</span>
     <span class="layer-pct num" style="color: #B57614;">28.2% <small>(87 / 309)</small></span>
   </div>
   <div class="layer-tagline">Gets in, hits a barrier (Usability &amp; recovery)</div>
   <div class="layer-desc">Failed transactions at moment of need, onboarding/KYC &amp; card delivery friction, powerless support, and RPT-02 blocks.</div>
-</div><div class="layer-item" style="border-left-color: #0B5C59;">
+</div><div class="layer-item" data-item-id="L3" tabindex="0" role="button" aria-pressed="false" style="border-left-color: #0B5C59;">
   <div class="layer-item-top">
     <span class="layer-name">Layer 3: The Void</span>
     <span class="layer-pct num" style="color: #0B5C59;">16.8% <small>(52 / 309)</small></span>
@@ -1102,186 +1898,194 @@
   <div class="layer-tagline">Can use it, doesn't want to (Value &amp; footprint)</div>
   <div class="layer-desc">Super-app clutter, heavy RAM/storage footprint on low-end phones, and admin/top-up fee irritation.</div>
 </div>
+                </div>
+              </div>
+              <div class="irr-strip">
+                <strong>Inter-rater check (n = 50 stratified blind sample):</strong> Layer agreement <strong>94.0%</strong> (&kappa; = 0.899); 12-code exact agreement <strong>88.0%</strong> (&kappa; = 0.842) via blinded dual-pass audit. Human 2-person sign-off sheet staged in <code>data/irr_human_review_sheet.csv</code>.
+              </div>
+              <div class="deck-card-cue deck-only">
+                <span>Click any donut slice or layer card to pin its root causes &amp; user quote.</span>
+                <button type="button" class="inline-sources-link" data-open-sources="true">Sources &amp; caveats &rarr;</button>
+              </div>
+              <div class="exhibit-foot">
+                <strong>Sources &amp; basis:</strong> Primary single-label coding of <code>data/coding.csv</code> (n = 309 negative reviews; 58 neutral 3&#9733;, 256 positive 4&ndash;5&#9733;; scraped 5 Aug 2026, <em>derived from primary Play Store dataset</em>). Earlier multi-label case notes reported 55% Gate / 26% Wall / 19% Void; single-label primary coding yields <strong>55.0% / 28.2% / 16.8%</strong> (sum = 100.0%). Play Store skews negative and measures complaint share, not population incidence.
+              </div>
+            </article>
           </div>
-        </div>
-        <div class="irr-strip">
-          <strong>Inter-rater check (n = 50 stratified blind sample):</strong> Layer agreement <strong>94.0%</strong> (&kappa; = 0.899); 12-code exact agreement <strong>88.0%</strong> (&kappa; = 0.842) via blinded dual-pass audit. Human 2-person sign-off sheet staged in <code>data/irr_human_review_sheet.csv</code>.
-        </div>
-        <div class="exhibit-foot">
-          <strong>Sources &amp; basis:</strong> Primary single-label coding of <code>data/coding.csv</code> (n = 309 negative reviews; 58 neutral 3&#9733;, 256 positive 4&ndash;5&#9733;; scraped 5 Aug 2026, <em>derived from primary Play Store dataset</em>). Earlier multi-label case notes reported 55% Gate / 26% Wall / 19% Void; single-label primary coding yields <strong>55.0% / 28.2% / 16.8%</strong> (sum = 100.0%). Play Store skews negative and measures complaint share, not population incidence.
-        </div>
-      </article>
-    </div>
 
-    <!-- ROW 2: VISUAL 3 (12 CAUSE CODES RANKED BY SEVERITY) -->
-    <article id="exhibit-severity" class="exhibit">
-      <div class="exhibit-head">
-        <div>
-          <div class="exhibit-kicker">Exhibit 03 &middot; Root-Cause Ranking</div>
-          <h2 class="exhibit-title">Login/OTP failures (9.8/10) and transaction blocks (8.2/10) outrank UX clutter</h2>
-          <p class="exhibit-sub">All 12 failure modes ranked by case severity score (frequency &times; impact &times; contagion), paired with primary-coded review volume and fix phase.<span class="screen-only"> Hover any row for user voice.</span></p>
-        </div>
-        <div class="legend" style="margin-bottom:0;">
-          <span class="legend-item"><i class="swatch" style="background:#B33A2B;"></i>Layer 1: Gate</span>
-          <span class="legend-item"><i class="swatch" style="background:#B57614;"></i>Layer 2: Wall</span>
-          <span class="legend-item"><i class="swatch" style="background:#0B5C59;"></i>Layer 3: Void</span>
-        </div>
-      </div>
-      <div class="chart-wrap">
-        <svg class="chart-svg" viewBox="0 0 980 412" role="img" aria-label="Horizontal bar chart ranking all 12 cause codes by dormancy severity score from C1 at 9.8 down to C11 at 2.1">
+          <!-- ROW 2: VISUAL 3 (12 CAUSE CODES RANKED BY SEVERITY) -->
+          <article id="exhibit-severity" class="exhibit" data-slide-index="2">
+            <div class="exhibit-head">
+              <div>
+                <div class="exhibit-kicker">Exhibit 03 &middot; Root-Cause Ranking</div>
+                <h2 class="exhibit-title">Login/OTP failures (9.8/10) and transaction blocks (8.2/10) outrank UX clutter</h2>
+                <p class="exhibit-sub">All 12 failure modes ranked by case severity score (frequency &times; impact &times; contagion), paired with primary-coded review volume and fix phase.<span class="screen-only"> Click any bar to pin details and user voice.</span></p>
+              </div>
+              <div class="legend" style="margin-bottom:0;">
+                <span class="legend-item"><i class="swatch" style="background:#B33A2B;"></i>Layer 1: Gate</span>
+                <span class="legend-item"><i class="swatch" style="background:#B57614;"></i>Layer 2: Wall</span>
+                <span class="legend-item"><i class="swatch" style="background:#0B5C59;"></i>Layer 3: Void</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <svg class="chart-svg" viewBox="0 0 890 412" role="img" aria-label="Horizontal bar chart ranking all 12 cause codes by dormancy severity score from C1 at 9.8 down to C11 at 2.1">
   <!-- Column headers -->
   <text class="svg-zone-lbl" x="6" y="13">CODE &amp; FAILURE MODE</text>
   <text class="svg-zone-lbl" x="256.0" y="13">SEVERITY SCORE (0–10 SCALE)</text>
-  <text class="svg-zone-lbl" x="722.0" y="13">SCORE</text>
-  <text class="svg-zone-lbl" x="776.0" y="13">PRIMARY CODING (n=309)</text>
-  <text class="svg-zone-lbl" x="931.0" y="13" text-anchor="middle">FIX</text>
-  <line x1="256.0" y1="18.0" x2="256.0" y2="386.0" stroke="#14171A" stroke-width="1"/><text class="svg-ax" x="256.0" y="402.0" text-anchor="middle">0</text><line x1="346.8" y1="18.0" x2="346.8" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="346.8" y="402.0" text-anchor="middle">2</text><line x1="437.6" y1="18.0" x2="437.6" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="437.6" y="402.0" text-anchor="middle">4</text><line x1="528.4" y1="18.0" x2="528.4" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="528.4" y="402.0" text-anchor="middle">6</text><line x1="619.2" y1="18.0" x2="619.2" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="619.2" y="402.0" text-anchor="middle">8</text><line x1="710.0" y1="18.0" x2="710.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="710.0" y="402.0" text-anchor="middle">10</text>
-    <g class="hover-row" data-tip-title="C1 · Login / OTP &amp; auth failure" data-tip-rows="Severity Score|9.8 / 10 (CRITICAL)|Dormancy Layer|Layer 1: The Gate|Primary Coding|115 reviews (37.2%)|Prior Multi-label|113 hits (37%)|Fix Priority|Phase 0" data-tip-note="&quot;Every time I want to log in, I have to delete the app and reinstall it just to get past the logo.&quot; (REV-590)">
-    <rect class="row-bg" x="0" y="24.0" width="980.0" height="30.0" rx="2"/>
+  <text class="svg-zone-lbl" x="656.0" y="13">SCORE</text>
+  <text class="svg-zone-lbl" x="698.0" y="13">PRIMARY CODING (n=309)</text>
+  <text class="svg-zone-lbl" x="849.0" y="13" text-anchor="middle">FIX</text>
+  <line x1="256.0" y1="18.0" x2="256.0" y2="386.0" stroke="#14171A" stroke-width="1"/><text class="svg-ax" x="256.0" y="402.0" text-anchor="middle">0</text><line x1="334.0" y1="18.0" x2="334.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="334.0" y="402.0" text-anchor="middle">2</text><line x1="412.0" y1="18.0" x2="412.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="412.0" y="402.0" text-anchor="middle">4</text><line x1="490.0" y1="18.0" x2="490.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="490.0" y="402.0" text-anchor="middle">6</text><line x1="568.0" y1="18.0" x2="568.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="568.0" y="402.0" text-anchor="middle">8</text><line x1="646.0" y1="18.0" x2="646.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="646.0" y="402.0" text-anchor="middle">10</text>
+    <g class="hover-row" data-item-id="C1" tabindex="0" role="button" aria-pressed="false" data-tip-title="C1 · Login / OTP &amp; auth failure" data-tip-rows="Severity Score|9.8 / 10 (CRITICAL)|Dormancy Layer|Layer 1: The Gate|Primary Coding|115 reviews (37.2%)|Prior Multi-label|113 hits (37%)|Fix Priority|Phase 0" data-tip-note="&quot;Every time I want to log in, I have to delete the app and reinstall it just to get past the logo.&quot; (REV-590)">
+    <rect class="row-bg" x="0" y="24.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="31.0" width="32" height="16" rx="2" fill="#B33A2B" fill-opacity="0.12"/>
     <text x="22" y="42.5" text-anchor="middle" fill="#B33A2B" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C1</text>
     <text class="svg-ax-strong" x="46" y="42.5" text-anchor="start">Login / OTP &amp; auth failure</text>
-    <rect x="256.0" y="30.5" width="444.9" height="17" fill="#B33A2B" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="42.5" fill="#B33A2B">9.8</text>
-    <text class="svg-val-muted" x="776.0" y="42.5">115 primary (37.2%)</text>
-    <rect x="912.0" y="30.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="42.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-tip-title="C4 · Transaction failure at moment of need" data-tip-rows="Severity Score|8.2 / 10 (HIGH)|Dormancy Layer|Layer 2: The Wall|Primary Coding|29 reviews (9.4%)|Prior Multi-label|55 hits (18%)|Fix Priority|Phase 0" data-tip-note="&quot;When I need to transact urgently, the app refuses to work.&quot; (REV-567)">
-    <rect class="row-bg" x="0" y="54.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 0" x="256.0" y="30.5" width="382.2" height="17" fill="#B33A2B" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="42.5" fill="#B33A2B">9.8</text>
+    <text class="svg-val-muted" x="698.0" y="42.5">115 primary (37.2%)</text>
+    <rect x="830.0" y="30.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="42.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
+  </g>  <g class="hover-row" data-item-id="C4" tabindex="0" role="button" aria-pressed="false" data-tip-title="C4 · Transaction failure at moment of need" data-tip-rows="Severity Score|8.2 / 10 (HIGH)|Dormancy Layer|Layer 2: The Wall|Primary Coding|29 reviews (9.4%)|Prior Multi-label|55 hits (18%)|Fix Priority|Phase 0" data-tip-note="&quot;When I need to transact urgently, the app refuses to work.&quot; (REV-567)">
+    <rect class="row-bg" x="0" y="54.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="61.0" width="32" height="16" rx="2" fill="#B57614" fill-opacity="0.12"/>
     <text x="22" y="72.5" text-anchor="middle" fill="#B57614" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C4</text>
     <text class="svg-ax-strong" x="46" y="72.5" text-anchor="start">Transaction failure at moment of need</text>
-    <rect x="256.0" y="60.5" width="372.3" height="17" fill="#B57614" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="72.5" fill="#B57614">8.2</text>
-    <text class="svg-val-muted" x="776.0" y="72.5"> 29 primary ( 9.4%)</text>
-    <rect x="912.0" y="60.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="72.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-tip-title="C6 · Feature overload &amp; UX clutter" data-tip-rows="Severity Score|7.1 / 10 (HIGH)|Dormancy Layer|Layer 3: The Void|Primary Coding|16 reviews (5.2%)|Prior Multi-label|56 hits (18%)|Fix Priority|Phase 1" data-tip-note="&quot;Just make a simple mobile banking app — stop adding features nobody uses.&quot; (REV-574)">
-    <rect class="row-bg" x="0" y="84.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 1" x="256.0" y="60.5" width="319.8" height="17" fill="#B57614" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="72.5" fill="#B57614">8.2</text>
+    <text class="svg-val-muted" x="698.0" y="72.5"> 29 primary ( 9.4%)</text>
+    <rect x="830.0" y="60.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="72.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
+  </g>  <g class="hover-row" data-item-id="C6" tabindex="0" role="button" aria-pressed="false" data-tip-title="C6 · Feature overload &amp; UX clutter" data-tip-rows="Severity Score|7.1 / 10 (HIGH)|Dormancy Layer|Layer 3: The Void|Primary Coding|16 reviews (5.2%)|Prior Multi-label|56 hits (18%)|Fix Priority|Phase 1" data-tip-note="&quot;Just make a simple mobile banking app — stop adding features nobody uses.&quot; (REV-574)">
+    <rect class="row-bg" x="0" y="84.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="91.0" width="32" height="16" rx="2" fill="#0B5C59" fill-opacity="0.12"/>
     <text x="22" y="102.5" text-anchor="middle" fill="#0B5C59" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C6</text>
     <text class="svg-ax-strong" x="46" y="102.5" text-anchor="start">Feature overload &amp; UX clutter</text>
-    <rect x="256.0" y="90.5" width="322.3" height="17" fill="#0B5C59" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="102.5" fill="#0B5C59">7.1</text>
-    <text class="svg-val-muted" x="776.0" y="102.5"> 16 primary ( 5.2%)</text>
-    <rect x="912.0" y="90.5" width="38" height="17" rx="2" fill="#FAF3E6" stroke="#8F5A08" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="102.5" text-anchor="middle" fill="#8F5A08" font-size="10" font-weight="700">P1</text>
-  </g>  <g class="hover-row" data-tip-title="C7 · Update regressions" data-tip-rows="Severity Score|6.9 / 10 (HIGH)|Dormancy Layer|Layer 1: The Gate|Primary Coding|31 reviews (10.0%)|Prior Multi-label|39 hits (13%)|Fix Priority|Phase 0" data-tip-note="&quot;Since the 24 June update, instead of improving, the app broke completely.&quot; (REV-448)">
-    <rect class="row-bg" x="0" y="114.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 2" x="256.0" y="90.5" width="276.9" height="17" fill="#0B5C59" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="102.5" fill="#0B5C59">7.1</text>
+    <text class="svg-val-muted" x="698.0" y="102.5"> 16 primary ( 5.2%)</text>
+    <rect x="830.0" y="90.5" width="38" height="17" rx="2" fill="#FAF3E6" stroke="#8F5A08" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="102.5" text-anchor="middle" fill="#8F5A08" font-size="10" font-weight="700">P1</text>
+  </g>  <g class="hover-row" data-item-id="C7" tabindex="0" role="button" aria-pressed="false" data-tip-title="C7 · Update regressions" data-tip-rows="Severity Score|6.9 / 10 (HIGH)|Dormancy Layer|Layer 1: The Gate|Primary Coding|31 reviews (10.0%)|Prior Multi-label|39 hits (13%)|Fix Priority|Phase 0" data-tip-note="&quot;Since the 24 June update, instead of improving, the app broke completely.&quot; (REV-448)">
+    <rect class="row-bg" x="0" y="114.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="121.0" width="32" height="16" rx="2" fill="#B33A2B" fill-opacity="0.12"/>
     <text x="22" y="132.5" text-anchor="middle" fill="#B33A2B" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C7</text>
     <text class="svg-ax-strong" x="46" y="132.5" text-anchor="start">Update regressions</text>
-    <rect x="256.0" y="120.5" width="313.3" height="17" fill="#B33A2B" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="132.5" fill="#B33A2B">6.9</text>
-    <text class="svg-val-muted" x="776.0" y="132.5"> 31 primary (10.0%)</text>
-    <rect x="912.0" y="120.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="132.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-tip-title="C9 · Customer support invisibility" data-tip-rows="Severity Score|6.5 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|12 reviews (3.9%)|Prior Multi-label|36 hits (12%)|Fix Priority|Phase 0" data-tip-note="&quot;Even after going to the nearest branch, they still could not resolve it.&quot; (REV-381)">
-    <rect class="row-bg" x="0" y="144.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 3" x="256.0" y="120.5" width="269.1" height="17" fill="#B33A2B" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="132.5" fill="#B33A2B">6.9</text>
+    <text class="svg-val-muted" x="698.0" y="132.5"> 31 primary (10.0%)</text>
+    <rect x="830.0" y="120.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="132.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
+  </g>  <g class="hover-row" data-item-id="C9" tabindex="0" role="button" aria-pressed="false" data-tip-title="C9 · Customer support invisibility" data-tip-rows="Severity Score|6.5 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|12 reviews (3.9%)|Prior Multi-label|36 hits (12%)|Fix Priority|Phase 0" data-tip-note="&quot;Even after going to the nearest branch, they still could not resolve it.&quot; (REV-381)">
+    <rect class="row-bg" x="0" y="144.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="151.0" width="32" height="16" rx="2" fill="#B57614" fill-opacity="0.12"/>
     <text x="22" y="162.5" text-anchor="middle" fill="#B57614" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C9</text>
     <text class="svg-ax-strong" x="46" y="162.5" text-anchor="start">Customer support invisibility</text>
-    <rect x="256.0" y="150.5" width="295.1" height="17" fill="#B57614" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="162.5" fill="#B57614">6.5</text>
-    <text class="svg-val-muted" x="776.0" y="162.5"> 12 primary ( 3.9%)</text>
-    <rect x="912.0" y="150.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="162.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-tip-title="C10 · Onboarding, KYC &amp; card delivery" data-tip-rows="Severity Score|5.4 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|27 reviews (8.7%)|Prior Multi-label|31 hits (10%)|Fix Priority|Phase 1" data-tip-note="&quot;Face verification fails repeatedly for hours; card delivery marked received by stranger.&quot; (REV-524)">
-    <rect class="row-bg" x="0" y="174.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 4" x="256.0" y="150.5" width="253.5" height="17" fill="#B57614" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="162.5" fill="#B57614">6.5</text>
+    <text class="svg-val-muted" x="698.0" y="162.5"> 12 primary ( 3.9%)</text>
+    <rect x="830.0" y="150.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="162.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
+  </g>  <g class="hover-row" data-item-id="C10" tabindex="0" role="button" aria-pressed="false" data-tip-title="C10 · Onboarding, KYC &amp; card delivery" data-tip-rows="Severity Score|5.4 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|27 reviews (8.7%)|Prior Multi-label|31 hits (10%)|Fix Priority|Phase 1" data-tip-note="&quot;Face verification fails repeatedly for hours; card delivery marked received by stranger.&quot; (REV-524)">
+    <rect class="row-bg" x="0" y="174.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="181.0" width="32" height="16" rx="2" fill="#B57614" fill-opacity="0.12"/>
     <text x="22" y="192.5" text-anchor="middle" fill="#B57614" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C10</text>
     <text class="svg-ax-strong" x="46" y="192.5" text-anchor="start">Onboarding, KYC &amp; card delivery</text>
-    <rect x="256.0" y="180.5" width="245.2" height="17" fill="#B57614" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="192.5" fill="#B57614">5.4</text>
-    <text class="svg-val-muted" x="776.0" y="192.5"> 27 primary ( 8.7%)</text>
-    <rect x="912.0" y="180.5" width="38" height="17" rx="2" fill="#FAF3E6" stroke="#8F5A08" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="192.5" text-anchor="middle" fill="#8F5A08" font-size="10" font-weight="700">P1</text>
-  </g>  <g class="hover-row" data-tip-title="C12 · Blocked account / funds stuck (RPT-02)" data-tip-rows="Severity Score|4.8 / 10 (CRITICAL (trust))|Dormancy Layer|Layer 2: The Wall|Primary Coding|12 reviews (3.9%)|Prior Multi-label|5 hits (2%)|Fix Priority|Phase 0" data-tip-note="&quot;After funding my new account, it was blocked with code RPT-02 and CS never resolved it.&quot; (REV-438)">
-    <rect class="row-bg" x="0" y="204.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 5" x="256.0" y="180.5" width="210.6" height="17" fill="#B57614" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="192.5" fill="#B57614">5.4</text>
+    <text class="svg-val-muted" x="698.0" y="192.5"> 27 primary ( 8.7%)</text>
+    <rect x="830.0" y="180.5" width="38" height="17" rx="2" fill="#FAF3E6" stroke="#8F5A08" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="192.5" text-anchor="middle" fill="#8F5A08" font-size="10" font-weight="700">P1</text>
+  </g>  <g class="hover-row" data-item-id="C12" tabindex="0" role="button" aria-pressed="false" data-tip-title="C12 · Blocked account / funds stuck (RPT-02)" data-tip-rows="Severity Score|4.8 / 10 (CRITICAL (trust))|Dormancy Layer|Layer 2: The Wall|Primary Coding|12 reviews (3.9%)|Prior Multi-label|5 hits (2%)|Fix Priority|Phase 0" data-tip-note="&quot;After funding my new account, it was blocked with code RPT-02 and CS never resolved it.&quot; (REV-438)">
+    <rect class="row-bg" x="0" y="204.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="211.0" width="32" height="16" rx="2" fill="#B57614" fill-opacity="0.12"/>
     <text x="22" y="222.5" text-anchor="middle" fill="#B57614" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C12</text>
     <text class="svg-ax-strong" x="46" y="222.5" text-anchor="start">Blocked account / funds stuck (RPT-02)</text>
-    <rect x="256.0" y="210.5" width="217.9" height="17" fill="#B57614" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="222.5" fill="#B57614">4.8</text>
-    <text class="svg-val-muted" x="776.0" y="222.5"> 12 primary ( 3.9%)</text>
-    <rect x="912.0" y="210.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="222.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-tip-title="C3 · Slow / heavy app on low-end phones" data-tip-rows="Severity Score|4.2 / 10 (MEDIUM (rural))|Dormancy Layer|Layer 3: The Void|Primary Coding|6 reviews (1.9%)|Prior Multi-label|19 hits (6%)|Fix Priority|Phase 2" data-tip-note="&quot;Too heavy for my phone with limited storage — I had to uninstall it.&quot; (REV-366)">
-    <rect class="row-bg" x="0" y="234.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 6" x="256.0" y="210.5" width="187.2" height="17" fill="#B57614" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="222.5" fill="#B57614">4.8</text>
+    <text class="svg-val-muted" x="698.0" y="222.5"> 12 primary ( 3.9%)</text>
+    <rect x="830.0" y="210.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="222.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
+  </g>  <g class="hover-row" data-item-id="C3" tabindex="0" role="button" aria-pressed="false" data-tip-title="C3 · Slow / heavy app on low-end phones" data-tip-rows="Severity Score|4.2 / 10 (MEDIUM (rural))|Dormancy Layer|Layer 3: The Void|Primary Coding|6 reviews (1.9%)|Prior Multi-label|19 hits (6%)|Fix Priority|Phase 2" data-tip-note="&quot;Too heavy for my phone with limited storage — I had to uninstall it.&quot; (REV-366)">
+    <rect class="row-bg" x="0" y="234.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="241.0" width="32" height="16" rx="2" fill="#0B5C59" fill-opacity="0.12"/>
     <text x="22" y="252.5" text-anchor="middle" fill="#0B5C59" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C3</text>
     <text class="svg-ax-strong" x="46" y="252.5" text-anchor="start">Slow / heavy app on low-end phones</text>
-    <rect x="256.0" y="240.5" width="190.7" height="17" fill="#0B5C59" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="252.5" fill="#0B5C59">4.2</text>
-    <text class="svg-val-muted" x="776.0" y="252.5">  6 primary ( 1.9%)</text>
-    <rect x="912.0" y="240.5" width="38" height="17" rx="2" fill="#E8F3F2" stroke="#0B5C59" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="252.5" text-anchor="middle" fill="#0B5C59" font-size="10" font-weight="700">P2</text>
-  </g>  <g class="hover-row" data-tip-title="C8 · Fees &amp; monthly admin charges" data-tip-rows="Severity Score|3.6 / 10 (MEDIUM)|Dormancy Layer|Layer 3: The Void|Primary Coding|30 reviews (9.7%)|Prior Multi-label|24 hits (8%)|Fix Priority|Phase 2" data-tip-note="&quot;E-wallet top-ups charge an admin fee unlike the blue competitor next door.&quot; (REV-513)">
-    <rect class="row-bg" x="0" y="264.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 7" x="256.0" y="240.5" width="163.8" height="17" fill="#0B5C59" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="252.5" fill="#0B5C59">4.2</text>
+    <text class="svg-val-muted" x="698.0" y="252.5">  6 primary ( 1.9%)</text>
+    <rect x="830.0" y="240.5" width="38" height="17" rx="2" fill="#E8F3F2" stroke="#0B5C59" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="252.5" text-anchor="middle" fill="#0B5C59" font-size="10" font-weight="700">P2</text>
+  </g>  <g class="hover-row" data-item-id="C8" tabindex="0" role="button" aria-pressed="false" data-tip-title="C8 · Fees &amp; monthly admin charges" data-tip-rows="Severity Score|3.6 / 10 (MEDIUM)|Dormancy Layer|Layer 3: The Void|Primary Coding|30 reviews (9.7%)|Prior Multi-label|24 hits (8%)|Fix Priority|Phase 2" data-tip-note="&quot;E-wallet top-ups charge an admin fee unlike the blue competitor next door.&quot; (REV-513)">
+    <rect class="row-bg" x="0" y="264.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="271.0" width="32" height="16" rx="2" fill="#0B5C59" fill-opacity="0.12"/>
     <text x="22" y="282.5" text-anchor="middle" fill="#0B5C59" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C8</text>
     <text class="svg-ax-strong" x="46" y="282.5" text-anchor="start">Fees &amp; monthly admin charges</text>
-    <rect x="256.0" y="270.5" width="163.4" height="17" fill="#0B5C59" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="282.5" fill="#0B5C59">3.6</text>
-    <text class="svg-val-muted" x="776.0" y="282.5"> 30 primary ( 9.7%)</text>
-    <rect x="912.0" y="270.5" width="38" height="17" rx="2" fill="#E8F3F2" stroke="#0B5C59" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="282.5" text-anchor="middle" fill="#0B5C59" font-size="10" font-weight="700">P2</text>
-  </g>  <g class="hover-row" data-tip-title="C5 · Top-up &amp; e-wallet linking errors" data-tip-rows="Severity Score|3.1 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|7 reviews (2.3%)|Prior Multi-label|17 hits (6%)|Fix Priority|Phase 1" data-tip-note="&quot;Trying to top up Dana throws &#x27;number not found&#x27; even though the account is linked (+44 upvotes).&quot; (REV-184)">
-    <rect class="row-bg" x="0" y="294.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 8" x="256.0" y="270.5" width="140.4" height="17" fill="#0B5C59" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="282.5" fill="#0B5C59">3.6</text>
+    <text class="svg-val-muted" x="698.0" y="282.5"> 30 primary ( 9.7%)</text>
+    <rect x="830.0" y="270.5" width="38" height="17" rx="2" fill="#E8F3F2" stroke="#0B5C59" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="282.5" text-anchor="middle" fill="#0B5C59" font-size="10" font-weight="700">P2</text>
+  </g>  <g class="hover-row" data-item-id="C5" tabindex="0" role="button" aria-pressed="false" data-tip-title="C5 · Top-up &amp; e-wallet linking errors" data-tip-rows="Severity Score|3.1 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|7 reviews (2.3%)|Prior Multi-label|17 hits (6%)|Fix Priority|Phase 1" data-tip-note="&quot;Trying to top up Dana throws &#x27;number not found&#x27; even though the account is linked (+44 upvotes).&quot; (REV-184)">
+    <rect class="row-bg" x="0" y="294.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="301.0" width="32" height="16" rx="2" fill="#B57614" fill-opacity="0.12"/>
     <text x="22" y="312.5" text-anchor="middle" fill="#B57614" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C5</text>
     <text class="svg-ax-strong" x="46" y="312.5" text-anchor="start">Top-up &amp; e-wallet linking errors</text>
-    <rect x="256.0" y="300.5" width="140.7" height="17" fill="#B57614" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="312.5" fill="#B57614">3.1</text>
-    <text class="svg-val-muted" x="776.0" y="312.5">  7 primary ( 2.3%)</text>
-    <rect x="912.0" y="300.5" width="38" height="17" rx="2" fill="#FAF3E6" stroke="#8F5A08" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="312.5" text-anchor="middle" fill="#8F5A08" font-size="10" font-weight="700">P1</text>
-  </g>  <g class="hover-row" data-tip-title="C2 · Crashes &amp; force-close" data-tip-rows="Severity Score|2.8 / 10 (MEDIUM)|Dormancy Layer|Layer 1: The Gate|Primary Coding|16 reviews (5.2%)|Prior Multi-label|14 hits (5%)|Fix Priority|Phase 0" data-tip-note="&quot;App exits by itself before reaching the login screen or at the QRIS cashier.&quot; (REV-576)">
-    <rect class="row-bg" x="0" y="324.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 9" x="256.0" y="300.5" width="120.9" height="17" fill="#B57614" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="312.5" fill="#B57614">3.1</text>
+    <text class="svg-val-muted" x="698.0" y="312.5">  7 primary ( 2.3%)</text>
+    <rect x="830.0" y="300.5" width="38" height="17" rx="2" fill="#FAF3E6" stroke="#8F5A08" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="312.5" text-anchor="middle" fill="#8F5A08" font-size="10" font-weight="700">P1</text>
+  </g>  <g class="hover-row" data-item-id="C2" tabindex="0" role="button" aria-pressed="false" data-tip-title="C2 · Crashes &amp; force-close" data-tip-rows="Severity Score|2.8 / 10 (MEDIUM)|Dormancy Layer|Layer 1: The Gate|Primary Coding|16 reviews (5.2%)|Prior Multi-label|14 hits (5%)|Fix Priority|Phase 0" data-tip-note="&quot;App exits by itself before reaching the login screen or at the QRIS cashier.&quot; (REV-576)">
+    <rect class="row-bg" x="0" y="324.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="331.0" width="32" height="16" rx="2" fill="#B33A2B" fill-opacity="0.12"/>
     <text x="22" y="342.5" text-anchor="middle" fill="#B33A2B" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C2</text>
     <text class="svg-ax-strong" x="46" y="342.5" text-anchor="start">Crashes &amp; force-close</text>
-    <rect x="256.0" y="330.5" width="127.1" height="17" fill="#B33A2B" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="342.5" fill="#B33A2B">2.8</text>
-    <text class="svg-val-muted" x="776.0" y="342.5"> 16 primary ( 5.2%)</text>
-    <rect x="912.0" y="330.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="342.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-tip-title="C11 · Network sensitivity (cellular/rural)" data-tip-rows="Severity Score|2.1 / 10 (HIGH (rural))|Dormancy Layer|Layer 1: The Gate|Primary Coding|8 reviews (2.6%)|Prior Multi-label|13 hits (4%)|Fix Priority|Phase 2" data-tip-note="&quot;Cannot open on mobile data even when YouTube works; requires Wi-Fi or reinstall.&quot; (REV-230)">
-    <rect class="row-bg" x="0" y="354.0" width="980.0" height="30.0" rx="2"/>
+    <rect class="anim-bar" style="--bar-i: 10" x="256.0" y="330.5" width="109.2" height="17" fill="#B33A2B" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="342.5" fill="#B33A2B">2.8</text>
+    <text class="svg-val-muted" x="698.0" y="342.5"> 16 primary ( 5.2%)</text>
+    <rect x="830.0" y="330.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="342.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
+  </g>  <g class="hover-row" data-item-id="C11" tabindex="0" role="button" aria-pressed="false" data-tip-title="C11 · Network sensitivity (cellular/rural)" data-tip-rows="Severity Score|2.1 / 10 (HIGH (rural))|Dormancy Layer|Layer 1: The Gate|Primary Coding|8 reviews (2.6%)|Prior Multi-label|13 hits (4%)|Fix Priority|Phase 2" data-tip-note="&quot;Cannot open on mobile data even when YouTube works; requires Wi-Fi or reinstall.&quot; (REV-230)">
+    <rect class="row-bg" x="0" y="354.0" width="890.0" height="30.0" rx="2"/>
     <rect x="6" y="361.0" width="32" height="16" rx="2" fill="#B33A2B" fill-opacity="0.12"/>
     <text x="22" y="372.5" text-anchor="middle" fill="#B33A2B" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C11</text>
     <text class="svg-ax-strong" x="46" y="372.5" text-anchor="start">Network sensitivity (cellular/rural)</text>
-    <rect x="256.0" y="360.5" width="95.3" height="17" fill="#B33A2B" rx="1.5"/>
-    <text class="svg-val" x="722.0" y="372.5" fill="#B33A2B">2.1</text>
-    <text class="svg-val-muted" x="776.0" y="372.5">  8 primary ( 2.6%)</text>
-    <rect x="912.0" y="360.5" width="38" height="17" rx="2" fill="#E8F3F2" stroke="#0B5C59" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="931.0" y="372.5" text-anchor="middle" fill="#0B5C59" font-size="10" font-weight="700">P2</text>
+    <rect class="anim-bar" style="--bar-i: 11" x="256.0" y="360.5" width="81.9" height="17" fill="#B33A2B" rx="1.5"/>
+    <text class="svg-val" x="656.0" y="372.5" fill="#B33A2B">2.1</text>
+    <text class="svg-val-muted" x="698.0" y="372.5">  8 primary ( 2.6%)</text>
+    <rect x="830.0" y="360.5" width="38" height="17" rx="2" fill="#E8F3F2" stroke="#0B5C59" stroke-opacity="0.3" stroke-width="0.8"/>
+    <text x="849.0" y="372.5" text-anchor="middle" fill="#0B5C59" font-size="10" font-weight="700">P2</text>
   </g>
 </svg>
-      </div>
-      <div class="exhibit-foot">
-        <strong>Sources &amp; basis:</strong> Severity scores (0&ndash;10) from <em>Livin_User_Inactivity_Diagnosis.md</em> &sect;4 (<em>team-derived</em> composite of frequency, impact, and word-of-mouth contagion); primary counts from <code>data/coding.csv</code> (n = 309 1&ndash;2&#9733; reviews; 8 unelaborated 1&ndash;2&#9733; reviews assigned to C6). C9 (Customer support invisibility) amplifies all layers and is grouped in Layer 2 for mutually exclusive primary coding.
-      </div>
-    </article>
+            </div>
+            <div class="deck-card-cue deck-only">
+              <span>Click any C1&ndash;C12 row to pin review counts, fix phase, and translated user quote.</span>
+              <button type="button" class="inline-sources-link" data-open-sources="true">Sources &amp; caveats &rarr;</button>
+            </div>
+            <div class="exhibit-foot">
+              <strong>Sources &amp; basis:</strong> Severity scores (0&ndash;10) from <em>Livin_User_Inactivity_Diagnosis.md</em> &sect;4 (<em>team-derived</em> composite of frequency, impact, and word-of-mouth contagion); primary counts from <code>data/coding.csv</code> (n = 309 1&ndash;2&#9733; reviews; 8 unelaborated 1&ndash;2&#9733; reviews assigned to C6). C9 (Customer support invisibility) amplifies all layers and is grouped in Layer 2 for mutually exclusive primary coding.
+            </div>
+          </article>
 
-    <!-- ROW 3: VISUAL 5 (Rp1.86T COST MODEL WITH VISIBLE CALCULATION) -->
-    <article id="exhibit-cost" class="exhibit">
-      <div class="exhibit-head">
-        <div>
-          <div class="exhibit-kicker">Exhibit 04 &middot; Quantified Dormancy Loss</div>
-          <h2 class="exhibit-title">Idle CASA float drives 73% of the estimated Rp1.86T annual loss</h2>
-          <p class="exhibit-sub">Visible first-principles calculation combining audited Bank Mandiri AR 2024 rates with explicit team recovery assumptions.</p>
-        </div>
-        <div class="seg-toggle" role="group" aria-label="Cost model sensitivity scenario">
-          <button class="seg-btn" type="button" data-sc="bear" aria-pressed="false">Bear (25% / Rp4.0M)</button>
-          <button class="seg-btn" type="button" data-sc="base" aria-pressed="true">Base (35% / Rp6.5M)</button>
-          <button class="seg-btn" type="button" data-sc="bull" aria-pressed="false">Bull (50% / Rp8.0M)</button>
-        </div>
-      </div>
+          <!-- ROW 3: VISUAL 5 (Rp1.86T COST MODEL WITH VISIBLE CALCULATION) -->
+          <article id="exhibit-cost" class="exhibit" data-slide-index="3">
+            <div class="exhibit-head">
+              <div>
+                <div class="exhibit-kicker">Exhibit 04 &middot; Quantified Dormancy Loss</div>
+                <h2 class="exhibit-title">Idle CASA float drives 73% of the estimated Rp1.86T annual loss</h2>
+                <p class="exhibit-sub">Visible first-principles calculation combining audited Bank Mandiri AR 2024 rates with explicit team recovery assumptions.</p>
+              </div>
+              <div class="seg-toggle" role="group" aria-label="Cost model sensitivity scenario">
+                <button class="seg-btn" type="button" data-sc="bear" aria-pressed="false">Bear (25% / Rp4.0M)</button>
+                <button class="seg-btn" type="button" data-sc="base" aria-pressed="true">Base (35% / Rp6.5M)</button>
+                <button class="seg-btn" type="button" data-sc="bull" aria-pressed="false">Bull (50% / Rp8.0M)</button>
+              </div>
+            </div>
 
-      <div class="cost-inner">
-        <div class="chart-wrap">
-          <svg id="cost-svg" class="chart-svg" viewBox="0 0 612 238" role="img" aria-label="Annual dormancy revenue loss breakdown totaling Rp1.86T: CASA float Rp1.37T, fee income Rp0.45T, SMS and call-center overhead Rp0.04T">
+            <div class="cost-inner">
+              <div class="chart-wrap">
+                <svg id="cost-svg" class="chart-svg" viewBox="0 0 612 238" role="img" aria-label="Annual dormancy revenue loss breakdown totaling Rp1.86T: CASA float Rp1.37T, fee income Rp0.45T, SMS and call-center overhead Rp0.04T">
   <!-- Gridlines -->
   <line x1="152.0" y1="18" x2="152.0" y2="206" stroke="#14171A" stroke-width="1"/>
   <line x1="217.4" y1="18" x2="217.4" y2="206" stroke="#ECE9E2" stroke-width="1"/>
@@ -1291,29 +2095,29 @@
   <line x1="478.9" y1="18" x2="478.9" y2="206" stroke="#ECE9E2" stroke-width="1"/>
 
   <!-- Bar 1: CASA Float -->
-  <g class="hover-row" data-tip-title="Channel 1 · Lost CASA Float (NIM Spread)" data-tip-rows="Annual Loss|Rp1.37T (73.4% of total)|Formula|12.2M × 35% × Rp6.5M × 4.93% NIM|Origin|AR24 NIM (official) + CASA delta (team est.)">
+  <g class="hover-row" data-item-id="cost-casa" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 1 · Lost CASA Float (NIM Spread)" data-tip-rows="Annual Loss|Rp1.37T (73.4% of total)|Formula|12.2M × 35% × Rp6.5M × 4.93% NIM|Origin|AR24 NIM (official) + CASA delta (team est.)">
     <rect class="row-bg" x="0" y="20" width="612" height="44" rx="2"/>
     <text class="svg-ax-strong" x="142.0" y="39" text-anchor="end">CASA float (NIM)</text>
     <text class="svg-val-muted" x="142.0" y="53" text-anchor="end">Idle deposit spread</text>
-    <rect id="bar-casa" x="152.0" y="27" width="178.9" height="28" fill="#0F3D6E" rx="1.5"/>
+    <rect id="bar-casa" class="cost-bar" x="152.0" y="27" width="178.9" height="28" style="width:178.9px" fill="#0F3D6E" rx="1.5"/>
     <text id="lbl-casa" class="svg-val" x="338.9" y="45" fill="#0F3D6E">Rp1.37T (73.4%)</text>
   </g>
 
   <!-- Bar 2: Fee Income -->
-  <g class="hover-row" data-tip-title="Channel 2 · Lost Interchange &amp; Fee Income" data-tip-rows="Annual Loss|Rp0.45T (24.2% of total)|Formula|12.2M × 35% × 60% × Rp176,415/yr|Origin|AR24 p.308 fee/user (official) + ramp (team est.)">
+  <g class="hover-row" data-item-id="cost-fee" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 2 · Lost Interchange &amp; Fee Income" data-tip-rows="Annual Loss|Rp0.45T (24.2% of total)|Formula|12.2M × 35% × 60% × Rp176,415/yr|Origin|AR24 p.308 fee/user (official) + ramp (team est.)">
     <rect class="row-bg" x="0" y="72" width="612" height="44" rx="2"/>
     <text class="svg-ax-strong" x="142.0" y="91" text-anchor="end">Interchange &amp; fees</text>
     <text class="svg-val-muted" x="142.0" y="105" text-anchor="end">60% ramp haircut</text>
-    <rect id="bar-fee" x="152.0" y="79" width="59.1" height="28" fill="#B57614" rx="1.5"/>
+    <rect id="bar-fee" class="cost-bar" x="152.0" y="79" width="59.1" height="28" style="width:59.1px" fill="#B57614" rx="1.5"/>
     <text id="lbl-fee" class="svg-val" x="219.1" y="97" fill="#8F5A08">Rp0.45T (24.2%)</text>
   </g>
 
   <!-- Bar 3: SMS / Call-Center Overhead -->
-  <g class="hover-row" data-tip-title="Channel 3 · SMS OTP &amp; Call-Center Overhead" data-tip-rows="Annual Cost|Rp0.04T / Rp44.2B (2.4%)|Breakdown|OTP Rp2.75B + Sec SMS Rp14.64B + Calls Rp19.52B + PW Rp7.32B|Origin|Benchmarks + team estimate">
+  <g class="hover-row" data-item-id="cost-ops" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 3 · SMS OTP &amp; Call-Center Overhead" data-tip-rows="Annual Cost|Rp0.04T / Rp44.2B (2.4%)|Breakdown|OTP Rp2.75B + Sec SMS Rp14.64B + Calls Rp19.52B + PW Rp7.32B|Origin|Benchmarks + team estimate">
     <rect class="row-bg" x="0" y="124" width="612" height="44" rx="2"/>
     <text class="svg-ax-strong" x="142.0" y="143" text-anchor="end">SMS &amp; call overhead</text>
     <text class="svg-val-muted" x="142.0" y="157" text-anchor="end">Zero-revenue ops cost</text>
-    <rect id="bar-ops" x="152.0" y="131" width="6.0" height="28" fill="#B33A2B" rx="1.5"/>
+    <rect id="bar-ops" class="cost-bar" x="152.0" y="131" width="6.0" height="28" style="width:6.0px" fill="#B33A2B" rx="1.5"/>
     <text id="lbl-ops" class="svg-val" x="166.0" y="149" fill="#9E2A1E">Rp0.04T (Rp44.2B · 2.4%)</text>
   </g>
 
@@ -1321,9 +2125,9 @@
   <line x1="10" y1="173" x2="600" y2="173" stroke="#DFDCD4" stroke-width="1"/>
   <g>
     <text class="svg-ax-strong" x="142.0" y="195" text-anchor="end" font-weight="700">Total annual loss</text>
-    <rect id="bar-tot-casa" x="152.0" y="180" width="178.9" height="20" fill="#0F3D6E"/>
-    <rect id="bar-tot-fee" x="330.9" y="180" width="59.1" height="20" fill="#B57614"/>
-    <rect id="bar-tot-ops" x="390.0" y="180" width="5.8" height="20" fill="#B33A2B"/>
+    <rect id="bar-tot-casa" class="cost-bar" x="152.0" y="180" width="178.9" height="20" style="x:152.0px;width:178.9px" fill="#0F3D6E"/>
+    <rect id="bar-tot-fee" class="cost-bar" x="330.9" y="180" width="59.1" height="20" style="x:330.9px;width:59.1px" fill="#B57614"/>
+    <rect id="bar-tot-ops" class="cost-bar" x="390.0" y="180" width="5.8" height="20" style="x:390.0px;width:5.8px" fill="#B33A2B"/>
     <text id="lbl-tot" class="svg-val" x="403.8" y="194" fill="#14171A">Rp1.86T (3.4% profit)</text>
   </g>
 
@@ -1335,157 +2139,199 @@
   <text class="svg-ax" x="413.5" y="224" text-anchor="middle">2.0T</text>
   <text class="svg-ax" x="478.9" y="224" text-anchor="middle">2.5T IDR/yr</text>
 </svg>
-        </div>
+              </div>
 
-        <div>
-          <table class="formula-table" aria-label="Visible calculation of annual dormancy loss">
-            <thead>
-              <tr>
-                <th>Loss Channel &amp; Visible Formula</th>
-                <th class="r">Annual (IDR)</th>
-                <th class="r">Share</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <strong>1. Lost CASA Float (NIM Spread)</strong>
-                  <span id="eq-casa" class="eq-line">12.2M &times; 35% &times; (Rp8.0M &minus; Rp1.5M) &times; 4.93% NIM</span>
-                  <span class="eq-src"><span class="origin-pill origin-official">Official</span>AR24 p.79 NIM 4.93% &middot; <span class="origin-pill origin-estimate">Team Est.</span>Rp6.5M CASA delta</span>
-                </td>
-                <td id="td-casa-val" class="r"><strong>Rp1.37T</strong></td>
-                <td id="td-casa-sh" class="r">73.4%</td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>2. Lost Interchange &amp; Fee Income</strong>
-                  <span id="eq-fee" class="eq-line">12.2M &times; 35% &times; 60% ramp &times; Rp176,415/yr</span>
-                  <span class="eq-src"><span class="origin-pill origin-official">Official</span>AR24 p.308 (Rp2.624T &divide; 14.874M) &middot; <span class="origin-pill origin-estimate">Team Est.</span>60% ramp</span>
-                </td>
-                <td id="td-fee-val" class="r"><strong>Rp0.45T</strong></td>
-                <td id="td-fee-sh" class="r">24.2%</td>
-              </tr>
-              <tr>
-                <td>
-                  <strong>3. SMS OTP &amp; Call-Center Overhead</strong>
-                  <span id="eq-ops" class="eq-line">OTP Rp2.75B + Qtr SMS Rp14.64B + Calls Rp19.52B + PW Rp7.32B</span>
-                  <span class="eq-src"><span class="origin-pill origin-external">Benchmark</span>Rp300/SMS, Rp20K/call &middot; <span class="origin-pill origin-estimate">Team Est.</span>25% fail, 8% call, 12% reset</span>
-                </td>
-                <td id="td-ops-val" class="r"><strong>Rp0.04T</strong><br><span class="eq-src">(Rp44.2B)</span></td>
-                <td id="td-ops-sh" class="r">2.4%</td>
-              </tr>
-              <tr class="total-row">
-                <td>
-                  Total Quantified Annual Loss
-                  <span id="eq-tot" class="eq-line">Exact: Rp1.8645T &divide; Rp55.1T FY24 Net Profit (AR24 p.28)</span>
-                </td>
-                <td id="td-tot-val" class="r">Rp1.86T</td>
-                <td id="td-tot-sh" class="r">3.4%<br><span class="eq-src">of profit</span></td>
-              </tr>
-            </tbody>
-          </table>
+              <div>
+                <table class="formula-table" aria-label="Visible calculation of annual dormancy loss">
+                  <thead>
+                    <tr>
+                      <th>Loss Channel &amp; Visible Formula</th>
+                      <th class="r">Annual (IDR)</th>
+                      <th class="r">Share</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="cost-table-row" data-cost-row="cost-casa" tabindex="0">
+                      <td>
+                        <strong>1. Lost CASA Float (NIM Spread)</strong>
+                        <span id="eq-casa" class="eq-line">12.2M &times; 35% &times; (Rp8.0M &minus; Rp1.5M) &times; 4.93% NIM</span>
+                        <span class="eq-src"><span class="origin-pill origin-official">Official</span>AR24 p.79 NIM 4.93% &middot; <span class="origin-pill origin-estimate">Team Est.</span>Rp6.5M CASA delta</span>
+                      </td>
+                      <td id="td-casa-val" class="r"><strong>Rp1.37T</strong></td>
+                      <td id="td-casa-sh" class="r">73.4%</td>
+                    </tr>
+                    <tr class="cost-table-row" data-cost-row="cost-fee" tabindex="0">
+                      <td>
+                        <strong>2. Lost Interchange &amp; Fee Income</strong>
+                        <span id="eq-fee" class="eq-line">12.2M &times; 35% &times; 60% ramp &times; Rp176,415/yr</span>
+                        <span class="eq-src"><span class="origin-pill origin-official">Official</span>AR24 p.308 (Rp2.624T &divide; 14.874M) &middot; <span class="origin-pill origin-estimate">Team Est.</span>60% ramp</span>
+                      </td>
+                      <td id="td-fee-val" class="r"><strong>Rp0.45T</strong></td>
+                      <td id="td-fee-sh" class="r">24.2%</td>
+                    </tr>
+                    <tr class="cost-table-row" data-cost-row="cost-ops" tabindex="0">
+                      <td>
+                        <strong>3. SMS OTP &amp; Call-Center Overhead</strong>
+                        <span id="eq-ops" class="eq-line">OTP Rp2.75B + Qtr SMS Rp14.64B + Calls Rp19.52B + PW Rp7.32B</span>
+                        <span class="eq-src"><span class="origin-pill origin-external">Benchmark</span>Rp300/SMS, Rp20K/call &middot; <span class="origin-pill origin-estimate">Team Est.</span>25% fail, 8% call, 12% reset</span>
+                      </td>
+                      <td id="td-ops-val" class="r"><strong>Rp0.04T</strong><br><span class="eq-src">(Rp44.2B)</span></td>
+                      <td id="td-ops-sh" class="r">2.4%</td>
+                    </tr>
+                    <tr class="total-row">
+                      <td>
+                        Total Quantified Annual Loss
+                        <span id="eq-tot" class="eq-line">Exact: Rp1.8645T &divide; Rp55.1T FY24 Net Profit (AR24 p.28)</span>
+                      </td>
+                      <td id="td-tot-val" class="r">Rp1.86T</td>
+                      <td id="td-tot-sh" class="r">3.4%<br><span class="eq-src">of profit</span></td>
+                    </tr>
+                  </tbody>
+                </table>
 
-          <div class="risk-strip">
-            <strong>Key estimation risks:</strong> (1) CASA balance delta (Rp6.5M) is an industry/team estimate — Bank Mandiri does not disclose CASA by activity status; (2) incremental deposits may earn below headline 4.93% NIM if held in liquid assets; (3) total scales linearly with recovery rate (Bear 25% &rarr; Rp0.90T; Bull 50% &rarr; Rp3.24T).
-          </div>
-        </div>
-      </div>
+                <div class="risk-strip">
+                  <strong>Key estimation risks:</strong> (1) CASA balance delta (Rp6.5M) is an industry/team estimate — Bank Mandiri does not disclose CASA by activity status; (2) incremental deposits may earn below headline 4.93% NIM if held in liquid assets; (3) total scales linearly with recovery rate (Bear 25% &rarr; Rp0.90T; Bull 50% &rarr; Rp3.24T).
+                </div>
+              </div>
+            </div>
 
-      <div class="exhibit-foot">
-        <strong>Sources &amp; basis:</strong> Audited inputs from Bank Mandiri Annual Report 2024 (p. 28 Net Profit Rp55.1T; p. 59 CASA ratio 74.83%; p. 76 Total CASA Rp1,271.2T; p. 79 NIM 4.93%; p. 308 Livin&rsquo; fees Rp2.624T &amp; 14.874M actives — <em>official</em>). Recovery rate (35%), fee ramp (60%), CASA delta (Rp6.5M), and support rates are <em>derived team estimates</em> from <code>data/assumptions.json</code> and <em>Livin_CoPilot_Financial_Model_v4.xlsx</em>.
-      </div>
-    </article>
+            <div class="deck-card-cue deck-only">
+              <span>Click any channel bar or formula row to inspect its scenario bounds &amp; risks.</span>
+              <button type="button" class="inline-sources-link" data-open-sources="true">Sources &amp; caveats &rarr;</button>
+            </div>
+            <div class="exhibit-foot">
+              <strong>Sources &amp; basis:</strong> Audited inputs from Bank Mandiri Annual Report 2024 (p. 28 Net Profit Rp55.1T; p. 59 CASA ratio 74.83%; p. 76 Total CASA Rp1,271.2T; p. 79 NIM 4.93%; p. 308 Livin&rsquo; fees Rp2.624T &amp; 14.874M actives — <em>official</em>). Recovery rate (35%), fee ramp (60%), CASA delta (Rp6.5M), and support rates are <em>derived team estimates</em> from <code>data/assumptions.json</code> and <em>Livin_CoPilot_Financial_Model_v4.xlsx</em>.
+            </div>
+          </article>
 
-    <!-- ROW 4: VISUAL 6 (PHASE 0 / 1 / 2 RECOMMENDATIONS TABLE) -->
-    <article id="exhibit-roadmap" class="exhibit">
-      <div class="exhibit-head">
-        <div>
-          <div class="exhibit-kicker">Exhibit 05 &middot; Phased Execution Roadmap</div>
-          <h2 class="exhibit-title">Fix the access gate in Phase 0 before spending on feature personalization</h2>
-          <p class="exhibit-sub">Sequenced intervention plan mapping every cause code (C1&ndash;C12) to concrete release gates and measurable KPIs.</p>
-        </div>
-      </div>
+          <!-- ROW 4: VISUAL 6 (PHASE 0 / 1 / 2 RECOMMENDATIONS TABLE) -->
+          <article id="exhibit-roadmap" class="exhibit" data-slide-index="4">
+            <div class="exhibit-head">
+              <div>
+                <div class="exhibit-kicker">Exhibit 05 &middot; Phased Execution Roadmap</div>
+                <h2 class="exhibit-title">Fix the access gate in Phase 0 before spending on feature personalization</h2>
+                <p class="exhibit-sub">Sequenced intervention plan mapping every cause code (C1&ndash;C12) to concrete release gates and measurable KPIs.</p>
+              </div>
+            </div>
 
-      <div class="table-scroll">
-        <table class="booktabs" aria-label="Phase 0, Phase 1, and Phase 2 recommendations with target cause codes and KPIs">
-          <thead>
-            <tr>
-              <th>Phase &amp; Gate</th>
-              <th>Recommended Action</th>
-              <th>Targets</th>
-              <th>Success KPI</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
+            <div class="table-scroll">
+              <table class="booktabs" aria-label="Phase 0, Phase 1, and Phase 2 recommendations with target cause codes and KPIs">
+                <thead>
+                  <tr>
+                    <th>Phase &amp; Gate</th>
+                    <th>Recommended Action</th>
+                    <th>Targets</th>
+                    <th>Success KPI</th>
+                  </tr>
+                </thead>
+                <tbody class="roadmap-phase-group" data-item-id="P0" tabindex="0" role="button" aria-pressed="false" aria-label="Phase 0: Fix the Gate">
+<tr>
   <td rowspan="5" class="phase-cell phase-p0"><span class="phase-tag" style="color:#B33A2B;">Phase 0</span><strong class="phase-title">Fix the Gate</strong><span class="phase-horizon">M0–M6 (Prerequisite)</span><span class="phase-budget">Part of ~Rp85B Pillar A</span></td>
   <td class="act-col">Eliminate reinstall-to-login via persistent session tokens &amp; cardless recovery</td>
   <td class="target-col"><code>C1</code></td>
   <td class="kpi-col">Login success rate &gt; 99.0%</td>
-</tr><tr>
+</tr>
+<tr>
   
   <td class="act-col">Enforce OTP delivery SLA across domestic &amp; diaspora carriers</td>
   <td class="target-col"><code>C1, C10</code></td>
   <td class="kpi-col">99.5% delivery in &lt; 10 sec</td>
-</tr><tr>
+</tr>
+<tr>
   
   <td class="act-col">Automated pre-release regression gate (login, transfer, QRIS, clock sync)</td>
   <td class="target-col"><code>C2, C4, C7</code></td>
   <td class="kpi-col">Zero P0 regressions / release</td>
-</tr><tr>
+</tr>
+<tr>
   
   <td class="act-col">Blocked-account resolution SLA (RPT-02) with branch teller override</td>
   <td class="target-col"><code>C12</code></td>
   <td class="kpi-col">&lt; 4-hour unblock SLA</td>
-</tr><tr>
+</tr>
+<tr>
   
   <td class="act-col">Surface in-app live support chat + visible ticket tracking</td>
   <td class="target-col"><code>C9</code></td>
   <td class="kpi-col">First-contact resolution &amp; CSAT</td>
-</tr><tr>
+</tr>
+</tbody><tbody class="roadmap-phase-group" data-item-id="P1" tabindex="0" role="button" aria-pressed="false" aria-label="Phase 1: Build the Bridge">
+<tr>
   <td rowspan="4" class="phase-cell phase-p1"><span class="phase-tag" style="color:#B57614;">Phase 1</span><strong class="phase-title">Build the Bridge</strong><span class="phase-horizon">M6–M12 (Confidence Ladder)</span><span class="phase-budget">~Rp120B (Pillar B)</span></td>
   <td class="act-col">Progressive feature discovery — surface ONE next feature per behavior step</td>
   <td class="target-col"><code>C6</code></td>
   <td class="kpi-col">Feature adoption &gt; 15% (2.3 → 5+ features)</td>
-</tr><tr>
+</tr>
+<tr>
   
   <td class="act-col">Branch-assisted first session with teller fix-authority (Co-Pilot tablets)</td>
   <td class="target-col"><code>C1, C9, C10</code></td>
   <td class="kpi-col">First-session completion &gt; 90%</td>
-</tr><tr>
+</tr>
+<tr>
   
   <td class="act-col">Transaction integrity guarantee — auto-reversal on failed QRIS/e-wallet</td>
   <td class="target-col"><code>C4, C5</code></td>
   <td class="kpi-col">Failed-debit reversal &lt; 24h</td>
-</tr><tr>
+</tr>
+<tr>
   
   <td class="act-col">Optional 'Essentials Mode' toggle (Balance, Transfer, QRIS, Top-up)</td>
   <td class="target-col"><code>C6</code></td>
   <td class="kpi-col">Essentials Mode 90-day retention</td>
-</tr><tr>
+</tr>
+</tbody><tbody class="roadmap-phase-group" data-item-id="P2" tabindex="0" role="button" aria-pressed="false" aria-label="Phase 2: Deepen the Habit">
+<tr>
   <td rowspan="3" class="phase-cell phase-p2"><span class="phase-tag" style="color:#0B5C59;">Phase 2</span><strong class="phase-title">Deepen the Habit</strong><span class="phase-horizon">M12–M24 (Personalization)</span><span class="phase-budget">~Rp250B (Pillar C)</span></td>
   <td class="act-col">Behavior-triggered nudges (replace generic blast campaigns)</td>
   <td class="target-col"><code>C6</code></td>
   <td class="kpi-col">Txn frequency 15 → 30/mo</td>
-</tr><tr>
+</tr>
+<tr>
   
   <td class="act-col">Lite mode with offline-tolerant queue for rural &amp; low-RAM phones (Siti)</td>
   <td class="target-col"><code>C3, C11</code></td>
   <td class="kpi-col">Rural MAU penetration 6% → 16%</td>
-</tr><tr>
+</tr>
+<tr>
   
   <td class="act-col">Transparent fee framing &amp; ecosystem value (avoid unprofitable fee war)</td>
   <td class="target-col"><code>C8</code></td>
   <td class="kpi-col">Fee complaint share &lt; 4%</td>
 </tr>
-          </tbody>
-        </table>
+</tbody>
+              </table>
+            </div>
+
+            <div class="deck-card-cue deck-only">
+              <span>Click Phase 0, Phase 1, or Phase 2 to pin budget, cause coverage, and KPIs.</span>
+              <button type="button" class="inline-sources-link" data-open-sources="true">Sources &amp; caveats &rarr;</button>
+            </div>
+            <div class="exhibit-foot">
+              <strong>Sources &amp; basis:</strong> Recommendations and KPI targets from <em>Livin_User_Inactivity_Diagnosis.md</em> &sect;6 and <em>Livin_CoPilot_Financial_Model_v4.xlsx</em> (<em>case-team strategy recommendations</em>). Estimated 24-month Co-Pilot + transformation investment totals ~Rp455B (~Rp85B M0&ndash;M6, ~Rp120B M6&ndash;M12, ~Rp250B M12&ndash;M24 — <em>team estimate</em>).
+            </div>
+          </article>
+        </div>
+
+        <button id="btn-next-stage" class="stage-arrow stage-arrow-next deck-only" type="button" aria-label="Next chart: 02 Layers" title="Next chart: 02 Layers">
+          <span class="arrow-mob-lbl">Next</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          <span class="arrow-desk-lbl">Next</span>
+        </button>
       </div>
 
-      <div class="exhibit-foot">
-        <strong>Sources &amp; basis:</strong> Recommendations and KPI targets from <em>Livin_User_Inactivity_Diagnosis.md</em> &sect;6 and <em>Livin_CoPilot_Financial_Model_v4.xlsx</em> (<em>case-team strategy recommendations</em>). Estimated 24-month Co-Pilot + transformation investment totals ~Rp455B (~Rp85B M0&ndash;M6, ~Rp120B M6&ndash;M12, ~Rp250B M12&ndash;M24 — <em>team estimate</em>).
-      </div>
-    </article>
+      <!-- CLICKABLE INFO & SOURCES SIDE PANEL (VISIBLE IN DECK MODE ONLY) -->
+      <aside id="deck-side-panel" class="side-panel deck-only" aria-label="Exhibit insight and sources">
+        <div class="side-panel-tabs" role="tablist" aria-label="Side panel view">
+          <button id="tab-panel-info" class="side-tab is-active" type="button" role="tab" aria-selected="true" data-panel-tab="info">Insight &amp; Detail</button>
+          <button id="tab-panel-sources" class="side-tab" type="button" role="tab" aria-selected="false" data-panel-tab="sources">
+            Sources &amp; Basis
+            <span id="panel-sources-count" class="tab-badge num">5</span>
+          </button>
+        </div>
+        <div id="side-panel-body" class="side-panel-body" aria-live="polite"></div>
+      </aside>
+    </div>
 
     <!-- METHODOLOGY & TRANSPARENCY FOOTER CALLOUT -->
     <section class="footnote-box" aria-label="Methodology and data limitations">
@@ -1509,21 +2355,495 @@
 
   <script>
     (function () {
-      // 1. Lightweight SVG hover tooltips (zero dependencies)
+      var EXHIBIT_REGISTRY = [{"id": "exhibit-funnel", "code": "01", "tabLabel": "01 Funnel", "title": "Two in five registered Livin' users are inactive", "subtitle": "Registered base vs. MAU, with the 12.2M dormant gap, AR 2024 audited floor, and Pillar A recovery target.", "defaultInfo": {"badge": "Exhibit 01 · Activation Funnel", "heading": "12.2M registered accounts sit dormant (~40% gap)", "summary": "Subtracting ~18.5M MAU (2024) from 30.7M registered accounts (Q1 2025) exposes a 12.2M dormancy gap. Bank Mandiri's audited Dec-2024 active count (14.874M, AR 2024 p. 308) confirms this gap is conservative.", "bullets": ["Registered base: 30.7M accounts (Q1 2025, The Digital Banker)", "Active MAU: ~18.5M (60.3%) vs. 12.2M dormant (39.7%)", "AR 2024 audited floor: 14.874M active implies ~15.8M (51.6%) ceiling gap", "Pillar A target: 35% recovery (+4.27M) lifts MAU to 22.8M (74.2% active)"], "hint": "Click any funnel bar on the left to inspect its provenance, formula, and caveats."}, "items": {"funnel-reg": {"badge": "Funnel Stage 1 · External Research", "heading": "Registered Livin' Base (Q1 2025)", "metric": "30.7M (100%)", "summary": "All registered Livin' accounts (active + inactive). Different reporting period from 2024 MAU.", "bullets": ["Reported figure: 30.7M registered accounts (Q1 2025)", "Source: The Digital Banker — Banking on Experience (Q1 2025)", "Includes both active transacting users and dormant/locked-out accounts."]}, "funnel-mau": {"badge": "Funnel Stage 2 · External & Derived", "heading": "Active MAU vs. 12.2M Dormant Gap", "metric": "~18.5M MAU · 12.2M Dormant (39.7%)", "summary": "Not an official Bank Mandiri figure; combines two reporting periods (Q1 2025 vs. 2024).", "bullets": ["Active MAU: ~18.5M (60.3% of base) — GrowthShareMatrix — Porter's Five Forces of Bank Mandiri (2024)", "Derived dormant gap: 30.7M − 18.5M = 12.2M (39.7%)", "Period mismatch disclosure: combines Q1 2025 registered total with 2024 MAU."]}, "funnel-ar24": {"badge": "Funnel Stage 3 · Official Audited Filing", "heading": "Bank Mandiri AR 2024 Audited Floor", "metric": "14.874M Active · ~15.8M Ceiling Gap (51.6%)", "summary": "Audited active user count. Against 30.7M registered, implies an even wider conservative ceiling of ~15.8M inactive (51.6%).", "bullets": ["Audited Dec-2024 active users: 14.874M (Bank Mandiri Annual Report 2024, p. 308 (Audited))", "Implied inactive ceiling vs. 30.7M registered: 15.83M (51.6%)", "Validates that sizing the revenue model on 12.2M dormant users is conservative."]}, "funnel-target": {"badge": "Funnel Stage 4 · Team Estimate (v4 Model)", "heading": "Post-Fix Pillar A Target MAU", "metric": "22.8M Target MAU (+4.27M / +35% Recovery)", "summary": "Team estimate: 35% of 12.2M dormant reactivated after Phase-0 access fix (Livin_CoPilot_Financial_Model_v4.xlsx)", "bullets": ["Baseline MAU (~18.5M) + 35% of 12.2M dormant (+4.27M) = 22.77M target MAU", "Lifts active ratio from 60.3% to 74.2% of the registered base", "Unlocks ~Rp27.8T incremental CASA and Rp1.86T/yr value recovery (Base)"]}}, "sources": {"summary": "Combines external user-base benchmarks with Bank Mandiri's audited AR 2024 active count and Pillar A recovery targets.", "citations": [{"label": "Registered Livin' users", "value": "30.7M", "source": "The Digital Banker — Banking on Experience (Q1 2025)", "origin": "external"}, {"label": "Monthly active users (MAU)", "value": "~18.5M", "source": "GrowthShareMatrix — Porter's Five Forces of Bank Mandiri (2024)", "origin": "external"}, {"label": "Audited active users (Dec 2024)", "value": "14.874M", "source": "Bank Mandiri Annual Report 2024, p. 308 (Audited)", "origin": "official"}, {"label": "Dormant user gap & share", "value": "12.2M (39.7%)", "source": "Derived subtraction: 30.7M registered (Q1 2025) − 18.5M MAU (2024)", "origin": "derived"}, {"label": "Pillar A recovery target", "value": "+4.27M -> 22.8M MAU", "source": "Team estimate: 35% of 12.2M dormant reactivated after Phase-0 access fix (Livin_CoPilot_Financial_Model_v4.xlsx)", "origin": "estimate"}], "caveats": ["12.2M dormant is a derived subtraction across two different periods (Q1 2025 registered vs. 2024 MAU), not an official Mandiri disclosure.", "Comparing against audited Dec-2024 active users (14.874M, AR 2024 p. 308) implies an even wider ~15.8M (51.6%) gap, confirming 12.2M is conservative.", "35% reactivation (+4.27M users) is a team assumption contingent on resolving Phase 0 access failures first."]}}, {"id": "exhibit-layers", "code": "02", "tabLabel": "02 Layers", "title": "55% of negative reviews fail before reaching any feature", "subtitle": "Mutually exclusive primary-cause coding of all 309 negative (1–2★) Google Play reviews out of 623 total.", "defaultInfo": {"badge": "Exhibit 02 · Dormancy Layer Share", "heading": "Layer 1 (The Gate) accounts for 55.0% of failures", "summary": "More than half of negative Livin' reviews occur before users can log in or open the app — proving dormancy is primarily an access and reliability failure rather than a feature gap.", "bullets": ["Layer 1 (Gate): 55.0% (170 / 309) — prior multi-label: 55%", "Layer 2 (Wall): 28.2% (87 / 309) — prior multi-label: 26%", "Layer 3 (Void): 16.8% (52 / 309) — prior multi-label: 19%", "Blinded IRR (n=50): Layer 94.0% (κ = 0.899); 12-code 88.0% (κ = 0.842)"], "hint": "Click any donut arc or layer card on the left to inspect its cause codes and top user quote."}, "items": {"L1": {"badge": "Layer 1 · The Gate", "heading": "Layer 1: The Gate", "metric": "55.0% (170 of 309 neg. reviews)", "summary": "Can't get in (Access & reliability) — Login/OTP deadlocks, reinstall-to-login loops, post-update regressions, force-closes, and network sensitivity.", "bullets": ["Primary single-label share: 55.0% (170 / 309 negative reviews)", "Prior multi-label reference: 55% (earlier case-notes pass)", "C1 (Login / OTP & auth failure): 115 primary (37.2%), severity 9.8/10 [Phase 0]", "C7 (Update regressions): 31 primary (10.0%), severity 6.9/10 [Phase 0]", "C2 (Crashes & force-close): 16 primary (5.2%), severity 2.8/10 [Phase 0]", "C11 (Network sensitivity (cellular/rural)): 8 primary (2.6%), severity 2.1/10 [Phase 2]"], "quote": {"text": "Every time I want to log in, I have to delete the app and reinstall it just to get past the logo.", "reviewId": "REV-590"}}, "L2": {"badge": "Layer 2 · The Wall", "heading": "Layer 2: The Wall", "metric": "28.2% (87 of 309 neg. reviews)", "summary": "Gets in, hits a barrier (Usability & recovery) — Failed transactions at moment of need, onboarding/KYC & card delivery friction, powerless support, and RPT-02 blocks.", "bullets": ["Primary single-label share: 28.2% (87 / 309 negative reviews)", "Prior multi-label reference: 26% (earlier case-notes pass)", "C4 (Transaction failure at moment of need): 29 primary (9.4%), severity 8.2/10 [Phase 0]", "C9 (Customer support invisibility): 12 primary (3.9%), severity 6.5/10 [Phase 0]", "C10 (Onboarding, KYC & card delivery): 27 primary (8.7%), severity 5.4/10 [Phase 1]", "C12 (Blocked account / funds stuck (RPT-02)): 12 primary (3.9%), severity 4.8/10 [Phase 0]", "C5 (Top-up & e-wallet linking errors): 7 primary (2.3%), severity 3.1/10 [Phase 1]"], "quote": {"text": "When I need to transact urgently, the app refuses to work.", "reviewId": "REV-567"}}, "L3": {"badge": "Layer 3 · The Void", "heading": "Layer 3: The Void", "metric": "16.8% (52 of 309 neg. reviews)", "summary": "Can use it, doesn't want to (Value & footprint) — Super-app clutter, heavy RAM/storage footprint on low-end phones, and admin/top-up fee irritation.", "bullets": ["Primary single-label share: 16.8% (52 / 309 negative reviews)", "Prior multi-label reference: 19% (earlier case-notes pass)", "C6 (Feature overload & UX clutter): 16 primary (5.2%), severity 7.1/10 [Phase 1]", "C3 (Slow / heavy app on low-end phones): 6 primary (1.9%), severity 4.2/10 [Phase 2]", "C8 (Fees & monthly admin charges): 30 primary (9.7%), severity 3.6/10 [Phase 2]"], "quote": {"text": "Just make a simple mobile banking app — stop adding features nobody uses.", "reviewId": "REV-574"}}}, "sources": {"summary": "Mutually exclusive single-label coding of 309 negative Google Play reviews, cross-checked via blinded dual-pass IRR and external literature.", "citations": [{"label": "Primary Play Store review corpus", "value": "n = 309 neg. (623 total)", "source": "data/coding.csv (58 neutral 3★, 256 positive 4–5★; 23 Mar–5 Aug 2026)", "origin": "derived"}, {"label": "Blinded dual-pass IRR check", "value": "Layer 94.0% (κ=0.899)", "source": "data/irr_summary.json (n = 50; 12-code 88.0%, κ=0.842)", "origin": "derived"}, {"label": "External sentiment benchmark", "value": "37.6% negative", "source": "Mulyanto et al. (2025), Jurnal EKOMBITAL 4(1) — 5,000 Livin' reviews", "origin": "external"}, {"label": "Prior multi-label case benchmark", "value": "55% / 26% / 19%", "source": "Livin_User_Inactivity_Diagnosis.md (multi-label thematic pass)", "origin": "estimate"}, {"label": "National financial literacy context", "value": "66.46% vs. 80.51%", "source": "OJK-BPS SNLIK 2024 & 2025 (RESEARCH/research_data.json)", "origin": "official"}], "caveats": ["Google Play reviews skew negative and measure relative complaint share, not population churn incidence.", "Earlier multi-label case notes reported 55% / 26% / 19%; single-label primary coding yields 55.0% / 28.2% / 16.8% (exact 100.0% sum).", "Human 2-person IRR sign-off sheet is staged in data/irr_human_review_sheet.csv."]}}, {"id": "exhibit-severity", "code": "03", "tabLabel": "03 Causes", "title": "Login/OTP failures (9.8/10) and transaction blocks (8.2/10) outrank UX clutter", "subtitle": "All 12 failure modes ranked by case severity score (frequency × impact × contagion), paired with primary-coded review volume and fix phase.", "defaultInfo": {"badge": "Exhibit 03 · Root-Cause Ranking", "heading": "C1 (Login/OTP, 9.8/10) leads severity and volume", "summary": "C1 alone drives 115 of 309 negative reviews (37.2%). Five of the top seven failure modes demand Phase 0 reliability fixes before UX or personalization investment.", "bullets": ["#1 C1 Login / OTP: 9.8/10 (CRITICAL) — 115 primary (37.2%), Phase 0", "#2 C4 Transaction failure: 8.2/10 (HIGH) — 29 primary (9.4%), Phase 0", "#3 C6 Feature overload: 7.1/10 (HIGH) — 16 primary (5.2%), Phase 1", "#4 C7 Update regressions: 6.9/10 (HIGH) — 31 primary (10.0%), Phase 0"], "hint": "Click any horizontal cause bar (C1–C12) to pin exact review volume, multi-label hits, fix phase, and user voice."}, "items": {"C1": {"badge": "C1 · Layer 1: The Gate · Phase 0", "heading": "C1 — Login / OTP & auth failure", "metric": "9.8 / 10 (CRITICAL)", "summary": "Primary root cause in 115 of 309 negative reviews (37.2%). Assigned to Phase 0 (M0–M6 (Prerequisite)).", "bullets": ["Primary coding (n=309): 115 reviews (37.2%)", "Prior multi-label pass: 113 hits (37%)", "Dormancy layer: Layer 1 (The Gate) — Can't get in (Access & reliability)", "Target fix phase: Phase 0 (M0–M6 (Prerequisite))", "Provenance: Livin_User_Inactivity_Diagnosis.md (weighted frequency × impact × contagion)"], "quote": {"text": "Every time I want to log in, I have to delete the app and reinstall it just to get past the logo.", "reviewId": "REV-590"}}, "C4": {"badge": "C4 · Layer 2: The Wall · Phase 0", "heading": "C4 — Transaction failure at moment of need", "metric": "8.2 / 10 (HIGH)", "summary": "Primary root cause in 29 of 309 negative reviews (9.4%). Assigned to Phase 0 (M0–M6 (Prerequisite)).", "bullets": ["Primary coding (n=309): 29 reviews (9.4%)", "Prior multi-label pass: 55 hits (18%)", "Dormancy layer: Layer 2 (The Wall) — Gets in, hits a barrier (Usability & recovery)", "Target fix phase: Phase 0 (M0–M6 (Prerequisite))", "Provenance: Livin_User_Inactivity_Diagnosis.md"], "quote": {"text": "When I need to transact urgently, the app refuses to work.", "reviewId": "REV-567"}}, "C6": {"badge": "C6 · Layer 3: The Void · Phase 1", "heading": "C6 — Feature overload & UX clutter", "metric": "7.1 / 10 (HIGH)", "summary": "Primary root cause in 16 of 309 negative reviews (5.2%). Assigned to Phase 1 (M6–M12 (Confidence Ladder)).", "bullets": ["Primary coding (n=309): 16 reviews (5.2%)", "Prior multi-label pass: 56 hits (18%)", "Dormancy layer: Layer 3 (The Void) — Can use it, doesn't want to (Value & footprint)", "Target fix phase: Phase 1 (M6–M12 (Confidence Ladder))", "Provenance: Livin_User_Inactivity_Diagnosis.md"], "quote": {"text": "Just make a simple mobile banking app — stop adding features nobody uses.", "reviewId": "REV-574"}}, "C7": {"badge": "C7 · Layer 1: The Gate · Phase 0", "heading": "C7 — Update regressions", "metric": "6.9 / 10 (HIGH)", "summary": "Primary root cause in 31 of 309 negative reviews (10.0%). Assigned to Phase 0 (M0–M6 (Prerequisite)).", "bullets": ["Primary coding (n=309): 31 reviews (10.0%)", "Prior multi-label pass: 39 hits (13%)", "Dormancy layer: Layer 1 (The Gate) — Can't get in (Access & reliability)", "Target fix phase: Phase 0 (M0–M6 (Prerequisite))", "Provenance: Livin_User_Inactivity_Diagnosis.md"], "quote": {"text": "Since the 24 June update, instead of improving, the app broke completely.", "reviewId": "REV-448"}}, "C9": {"badge": "C9 · Layer 2: The Wall · Phase 0", "heading": "C9 — Customer support invisibility", "metric": "6.5 / 10 (MEDIUM)", "summary": "Primary root cause in 12 of 309 negative reviews (3.9%). Assigned to Phase 0 (M0–M6 (Prerequisite)).", "bullets": ["Primary coding (n=309): 12 reviews (3.9%)", "Prior multi-label pass: 36 hits (12%)", "Dormancy layer: Layer 2 (The Wall) — Gets in, hits a barrier (Usability & recovery)", "Target fix phase: Phase 0 (M0–M6 (Prerequisite))", "Provenance: Livin_User_Inactivity_Diagnosis.md (cross-layer amplifier; assigned Layer 2 in single-label coding)"], "quote": {"text": "Even after going to the nearest branch, they still could not resolve it.", "reviewId": "REV-381"}}, "C10": {"badge": "C10 · Layer 2: The Wall · Phase 1", "heading": "C10 — Onboarding, KYC & card delivery", "metric": "5.4 / 10 (MEDIUM)", "summary": "Primary root cause in 27 of 309 negative reviews (8.7%). Assigned to Phase 1 (M6–M12 (Confidence Ladder)).", "bullets": ["Primary coding (n=309): 27 reviews (8.7%)", "Prior multi-label pass: 31 hits (10%)", "Dormancy layer: Layer 2 (The Wall) — Gets in, hits a barrier (Usability & recovery)", "Target fix phase: Phase 1 (M6–M12 (Confidence Ladder))", "Provenance: Livin_User_Inactivity_Diagnosis.md"], "quote": {"text": "Face verification fails repeatedly for hours; card delivery marked received by stranger.", "reviewId": "REV-524"}}, "C12": {"badge": "C12 · Layer 2: The Wall · Phase 0", "heading": "C12 — Blocked account / funds stuck (RPT-02)", "metric": "4.8 / 10 (CRITICAL (trust))", "summary": "Primary root cause in 12 of 309 negative reviews (3.9%). Assigned to Phase 0 (M0–M6 (Prerequisite)).", "bullets": ["Primary coding (n=309): 12 reviews (3.9%)", "Prior multi-label pass: 5 hits (2%)", "Dormancy layer: Layer 2 (The Wall) — Gets in, hits a barrier (Usability & recovery)", "Target fix phase: Phase 0 (M0–M6 (Prerequisite))", "Provenance: Livin_User_Inactivity_Diagnosis.md"], "quote": {"text": "After funding my new account, it was blocked with code RPT-02 and CS never resolved it.", "reviewId": "REV-438"}}, "C3": {"badge": "C3 · Layer 3: The Void · Phase 2", "heading": "C3 — Slow / heavy app on low-end phones", "metric": "4.2 / 10 (MEDIUM (rural))", "summary": "Primary root cause in 6 of 309 negative reviews (1.9%). Assigned to Phase 2 (M12–M24 (Personalization)).", "bullets": ["Primary coding (n=309): 6 reviews (1.9%)", "Prior multi-label pass: 19 hits (6%)", "Dormancy layer: Layer 3 (The Void) — Can use it, doesn't want to (Value & footprint)", "Target fix phase: Phase 2 (M12–M24 (Personalization))", "Provenance: Livin_User_Inactivity_Diagnosis.md"], "quote": {"text": "Too heavy for my phone with limited storage — I had to uninstall it.", "reviewId": "REV-366"}}, "C8": {"badge": "C8 · Layer 3: The Void · Phase 2", "heading": "C8 — Fees & monthly admin charges", "metric": "3.6 / 10 (MEDIUM)", "summary": "Primary root cause in 30 of 309 negative reviews (9.7%). Assigned to Phase 2 (M12–M24 (Personalization)).", "bullets": ["Primary coding (n=309): 30 reviews (9.7%)", "Prior multi-label pass: 24 hits (8%)", "Dormancy layer: Layer 3 (The Void) — Can use it, doesn't want to (Value & footprint)", "Target fix phase: Phase 2 (M12–M24 (Personalization))", "Provenance: Livin_User_Inactivity_Diagnosis.md"], "quote": {"text": "E-wallet top-ups charge an admin fee unlike the blue competitor next door.", "reviewId": "REV-513"}}, "C5": {"badge": "C5 · Layer 2: The Wall · Phase 1", "heading": "C5 — Top-up & e-wallet linking errors", "metric": "3.1 / 10 (MEDIUM)", "summary": "Primary root cause in 7 of 309 negative reviews (2.3%). Assigned to Phase 1 (M6–M12 (Confidence Ladder)).", "bullets": ["Primary coding (n=309): 7 reviews (2.3%)", "Prior multi-label pass: 17 hits (6%)", "Dormancy layer: Layer 2 (The Wall) — Gets in, hits a barrier (Usability & recovery)", "Target fix phase: Phase 1 (M6–M12 (Confidence Ladder))", "Provenance: Livin_User_Inactivity_Diagnosis.md"], "quote": {"text": "Trying to top up Dana throws 'number not found' even though the account is linked (+44 upvotes).", "reviewId": "REV-184"}}, "C2": {"badge": "C2 · Layer 1: The Gate · Phase 0", "heading": "C2 — Crashes & force-close", "metric": "2.8 / 10 (MEDIUM)", "summary": "Primary root cause in 16 of 309 negative reviews (5.2%). Assigned to Phase 0 (M0–M6 (Prerequisite)).", "bullets": ["Primary coding (n=309): 16 reviews (5.2%)", "Prior multi-label pass: 14 hits (5%)", "Dormancy layer: Layer 1 (The Gate) — Can't get in (Access & reliability)", "Target fix phase: Phase 0 (M0–M6 (Prerequisite))", "Provenance: Livin_User_Inactivity_Diagnosis.md"], "quote": {"text": "App exits by itself before reaching the login screen or at the QRIS cashier.", "reviewId": "REV-576"}}, "C11": {"badge": "C11 · Layer 1: The Gate · Phase 2", "heading": "C11 — Network sensitivity (cellular/rural)", "metric": "2.1 / 10 (HIGH (rural))", "summary": "Primary root cause in 8 of 309 negative reviews (2.6%). Assigned to Phase 2 (M12–M24 (Personalization)).", "bullets": ["Primary coding (n=309): 8 reviews (2.6%)", "Prior multi-label pass: 13 hits (4%)", "Dormancy layer: Layer 1 (The Gate) — Can't get in (Access & reliability)", "Target fix phase: Phase 2 (M12–M24 (Personalization))", "Provenance: Livin_User_Inactivity_Diagnosis.md"], "quote": {"text": "Cannot open on mobile data even when YouTube works; requires Wi-Fi or reinstall.", "reviewId": "REV-230"}}}, "sources": {"summary": "Pairs team-derived composite severity scores with primary single-label counts from 309 negative Play Store reviews.", "citations": [{"label": "Composite severity scores (0–10)", "value": "9.8 down to 2.1", "source": "Livin_User_Inactivity_Diagnosis.md §4 (frequency × impact × contagion)", "origin": "estimate"}, {"label": "Primary review counts (C1–C12)", "value": "n = 309 neg. (1–2★)", "source": "data/coding.csv — single-label coding per docs/CODING_RUBRIC.md", "origin": "derived"}, {"label": "12-code blinded IRR reliability", "value": "88.0% (κ = 0.842)", "source": "data/irr_summary.json (n = 50; Layer 94.0%, κ = 0.899)", "origin": "derived"}, {"label": "External review triangulation", "value": "37.6% neg. (n = 5,000)", "source": "Mulyanto et al. (2025), Jurnal EKOMBITAL — confirms login/crash/slowness themes", "origin": "external"}, {"label": "Rural literacy & connectivity context", "value": "59.60% rural vs. 70.89% urban", "source": "OJK-BPS SNLIK 2024 & 2025 (RESEARCH/research_data.json) (national literacy 66.46%)", "origin": "official"}], "caveats": ["8 unelaborated 1–2★ reviews without specific failure text are assigned to C6 under the coding rubric.", "C9 (Customer support invisibility) amplifies all layers and is grouped into Layer 2 for mutually exclusive primary coding.", "Play Store reviews over-represent dissatisfied users and indicate relative failure severity, not population churn rates."]}}, {"id": "exhibit-cost", "code": "04", "tabLabel": "04 Rp1.86T Loss", "title": "Idle CASA float drives 73% of the estimated Rp1.86T annual loss", "subtitle": "Visible first-principles calculation combining audited Bank Mandiri AR 2024 rates with explicit team recovery assumptions.", "defaultInfo": {"badge": "Exhibit 04 · Quantified Dormancy Loss", "heading": "Rp1.86T/yr Base Loss (3.4% of FY24 Profit)", "summary": "Idle CASA float accounts for 73.4% (Rp1.37T) of quantified annual leakage, interchange & fee income adds 24.2% (Rp0.45T), and zero-revenue SMS/call-center overhead drains Rp44.2B (2.4%).", "bullets": ["Base scenario (35% recovery): Rp1.86T/yr (3.4% of Rp55.1T FY24 profit)", "Bear conservative (25% / Rp4.0M CASA): Rp0.90T/yr (1.6% of profit)", "Bull optimistic (50% / Rp8.0M CASA): Rp3.24T/yr (5.9% of profit)", "Audited fee baseline: Rp176,415/active user/yr (AR 2024 p. 308)"], "hint": "Toggle Bear / Base / Bull above the chart, or click any channel bar or formula row to inspect provenance and sensitivity."}, "items": {"cost-casa": {"badge": "Channel 1 · Lost CASA Float (NIM Spread)", "heading": "Idle Deposit Spread (73.4% of Base Loss)", "metric": "Rp1.37T / yr (73.4% Base)", "summary": "Reactivating 35% of 12.2M dormant users (4.27M users) with an estimated Rp6.5M incremental CASA delta unlocks Rp27.75T in low-cost float at 4.93% NIM.", "bullets": ["Base formula: 12.2M × 35% × (Rp8.0M − Rp1.5M) × 4.93% NIM = Rp1.37T", "Scenario range: Bear Rp0.59T | Base Rp1.37T | Bull Rp2.44T", "Provenance: AR 2024 p. 79 NIM 4.93% (Official) + Rp6.5M CASA delta (Team Est.)", "Key vulnerability: Bank Mandiri does not disclose CASA balances by activity status; incremental float may earn below headline 4.93% NIM."]}, "cost-fee": {"badge": "Channel 2 · Lost Interchange & Fee Income", "heading": "Missed Transaction Fees (24.2% of Base Loss)", "metric": "Rp0.45T / yr (24.2% Base)", "summary": "Applies Bank Mandiri's audited Livin' fee revenue per active user (Rp176,415/yr) with a conservative 60% first-year ramp haircut on newly reactivated users.", "bullets": ["Base formula: 12.2M × 35% × 60% ramp × Rp176,415/yr = Rp0.45T", "Scenario range: Bear Rp0.27T | Base Rp0.45T | Bull Rp0.75T", "Provenance: AR 2024 p. 308 Rp2.624T ÷ 14.874M actives (Official) + 60% ramp haircut (Team Est.)", "Key vulnerability: Scales linearly with both reactivation rate and 12–18 month transaction ramp speed."]}, "cost-ops": {"badge": "Channel 3 · Zero-Revenue Ops Overhead", "heading": "SMS OTP & Call-Center Waste (2.4% of Base Loss)", "metric": "Rp0.04T / yr (Rp44.2B)", "summary": "Direct cash burn generated by dormant accounts triggering failed-login OTP retries, quarterly security alerts, support calls, and password resets without generating revenue.", "bullets": ["Base breakdown: Failed OTP Rp2.75B + Qtr SMS Rp14.64B + Calls Rp19.52B + PW Reset Rp7.32B", "Scenario behavior: Fixed Rp44.2B/yr across scenarios (4.9% Bear / 2.4% Base / 1.4% Bull share)", "Provenance: Industry benchmarks (Rp300/SMS, Rp20,000/call) + team attempt/call/reset rates", "Key note: Original PDF folded Rp14.64B quarterly security SMS into the failed-login OTP line (Rp17.4B combined); broken out explicitly here."]}}, "sources": {"summary": "Combines audited Bank Mandiri FY2024 financial baselines with transparent recovery, ramp, and balance assumptions.", "citations": [{"label": "Audited FY2024 Mandiri financials", "value": "Profit Rp55.1T · NIM 4.93% · Fees Rp2.624T", "source": "Bank Mandiri Annual Report 2024 pp. 28, 59 (74.83% CASA), 76 (Rp1,271.2T), 79, 308", "origin": "official"}, {"label": "Unit ops cost benchmarks", "value": "Rp300/SMS · Rp20,000/call", "source": "Indonesia bulk SMS OTP & bank contact-center industry benchmarks", "origin": "external"}, {"label": "Derived fee/active & dormant base", "value": "Rp176,415/yr · 12.2M dormant", "source": "Rp2.624T ÷ 14.874M AR24 actives; 30.7M − 18.5M user base", "origin": "derived"}, {"label": "Recovery, ramp & CASA delta", "value": "35% act. · 60% ramp · Rp6.5M CASA", "source": "data/assumptions.json & Livin_CoPilot_Financial_Model_v4.xlsx", "origin": "estimate"}], "caveats": ["CASA balance delta (Rp8.0M active vs. Rp1.5M dormant = Rp6.5M) is estimated, not published by Bank Mandiri.", "Incremental CASA may earn below headline 4.93% NIM if deployed into liquid securities rather than loans.", "All fee and CASA figures scale linearly with the assumed 35% reactivation rate (Bear 25% → Rp0.90T; Bull 50% → Rp3.24T).", "In the original PDF cost table, quarterly security SMS (Rp14.64B) was folded into the Failed-login OTP row (Rp2.75B + Rp14.64B = Rp17.39B ≈ Rp17.4B); both lines are broken out explicitly here."]}}, {"id": "exhibit-roadmap", "code": "05", "tabLabel": "05 Roadmap", "title": "Fix the access gate in Phase 0 before spending on feature personalization", "subtitle": "Sequenced intervention plan mapping every cause code (C1–C12) to concrete release gates and measurable KPIs.", "defaultInfo": {"badge": "Exhibit 05 · Phased Execution Roadmap", "heading": "Fix the Gate first (~Rp85B), then scale (~Rp455B total)", "summary": "Phase 0 resolves login, OTP, update regression, and RPT-02 blocks as a hard prerequisite so Phase 1 onboarding and Phase 2 personalization investments convert instead of leaking.", "bullets": ["Phase 0 (Fix the Gate, M0–M6 (Prerequisite)): Part of ~Rp85B Pillar A — 5 actions targeting C1, C10, C2, C4, C7, C12, C9", "Phase 1 (Build the Bridge, M6–M12 (Confidence Ladder)): ~Rp120B (Pillar B) — 4 actions targeting C6, C1, C9, C10, C4, C5", "Phase 2 (Deepen the Habit, M12–M24 (Personalization)): ~Rp250B (Pillar C) — 3 actions targeting C6, C3, C11, C8", "Total 24-month investment (~Rp455B) equals ~24% of one year's Base dormancy loss (Rp1.86T/yr)."], "hint": "Click Phase 0, Phase 1, or Phase 2 in the table to pin its target cause codes, budget, and release KPIs."}, "items": {"P0": {"badge": "Phase 0 · M0–M6 (Prerequisite)", "heading": "Phase 0: Fix the Gate", "metric": "Part of ~Rp85B Pillar A", "summary": "5 sequenced release actions targeting C1, C10, C2, C4, C7, C12, C9 — covering 242 of 309 primary negative reviews (78.3%).", "bullets": ["Eliminate reinstall-to-login via persistent session tokens & cardless recovery [C1] — KPI: Login success rate > 99.0%", "Enforce OTP delivery SLA across domestic & diaspora carriers [C1, C10] — KPI: 99.5% delivery in < 10 sec", "Automated pre-release regression gate (login, transfer, QRIS, clock sync) [C2, C4, C7] — KPI: Zero P0 regressions / release", "Blocked-account resolution SLA (RPT-02) with branch teller override [C12] — KPI: < 4-hour unblock SLA", "Surface in-app live support chat + visible ticket tracking [C9] — KPI: First-contact resolution & CSAT"]}, "P1": {"badge": "Phase 1 · M6–M12 (Confidence Ladder)", "heading": "Phase 1: Build the Bridge", "metric": "~Rp120B (Pillar B)", "summary": "4 sequenced release actions targeting C6, C1, C9, C10, C4, C5 — covering 206 of 309 primary negative reviews (66.7%).", "bullets": ["Progressive feature discovery — surface ONE next feature per behavior step [C6] — KPI: Feature adoption > 15% (2.3 → 5+ features)", "Branch-assisted first session with teller fix-authority (Co-Pilot tablets) [C1, C9, C10] — KPI: First-session completion > 90%", "Transaction integrity guarantee — auto-reversal on failed QRIS/e-wallet [C4, C5] — KPI: Failed-debit reversal < 24h", "Optional 'Essentials Mode' toggle (Balance, Transfer, QRIS, Top-up) [C6] — KPI: Essentials Mode 90-day retention"]}, "P2": {"badge": "Phase 2 · M12–M24 (Personalization)", "heading": "Phase 2: Deepen the Habit", "metric": "~Rp250B (Pillar C)", "summary": "3 sequenced release actions targeting C6, C3, C11, C8 — covering 60 of 309 primary negative reviews (19.4%).", "bullets": ["Behavior-triggered nudges (replace generic blast campaigns) [C6] — KPI: Txn frequency 15 → 30/mo", "Lite mode with offline-tolerant queue for rural & low-RAM phones (Siti) [C3, C11] — KPI: Rural MAU penetration 6% → 16%", "Transparent fee framing & ecosystem value (avoid unprofitable fee war) [C8] — KPI: Fee complaint share < 4%"]}}, "sources": {"summary": "Sequenced execution plan linking empirical C1–C12 complaint clusters, national rural literacy data, and the v4 investment model.", "citations": [{"label": "Rural Lite-mode justification", "value": "59.60% rural vs. 70.89% urban", "source": "OJK-BPS SNLIK 2024 & 2025 (RESEARCH/research_data.json) (national literacy 66.46% vs. 80.51% inclusion)", "origin": "official"}, {"label": "Active user recovery baseline", "value": "30.7M reg. · ~18.5M MAU", "source": "The Digital Banker (Q1 2025) & GrowthShareMatrix (2024)", "origin": "external"}, {"label": "Cause-to-phase mapping (C1–C12)", "value": "n = 309 primary reviews", "source": "data/coding.csv mapped via docs/CODING_RUBRIC.md", "origin": "derived"}, {"label": "24-month investment & KPIs", "value": "~Rp455B (~Rp85B / ~Rp120B / ~Rp250B)", "source": "Livin_User_Inactivity_Diagnosis.md §6 & Livin_CoPilot_Financial_Model_v4.xlsx", "origin": "estimate"}], "caveats": ["Budget envelopes (~Rp455B over 24 months) and operational KPIs are case-team recommendations pending Mandiri internal engineering scoping.", "SNLIK publishes national and province-level estimates only; city/regency-level literacy rankings are not officially released."]}}];
+      var SCENARIOS = {"bear": {"label": "Bear (Conservative)", "actPct": 25, "reactM": 3.05, "feeRampPct": 50, "casaDeltaM": 4.0, "nimPct": 4.8, "casaTn": 0.586, "casaShare": 65.1, "feeTn": 0.269, "feeShare": 29.9, "opsTn": 0.0442, "opsBn": 44.2, "opsShare": 4.9, "totTn": 0.9, "profitPct": 1.6}, "base": {"label": "Base (Central)", "actPct": 35, "reactM": 4.27, "feeRampPct": 60, "casaDeltaM": 6.5, "nimPct": 4.93, "casaTn": 1.368, "casaShare": 73.4, "feeTn": 0.452, "feeShare": 24.2, "opsTn": 0.0442, "opsBn": 44.2, "opsShare": 2.4, "totTn": 1.86, "profitPct": 3.4}, "bull": {"label": "Bull (Optimistic)", "actPct": 50, "reactM": 6.1, "feeRampPct": 70, "casaDeltaM": 8.0, "nimPct": 5.0, "casaTn": 2.44, "casaShare": 75.4, "feeTn": 0.753, "feeShare": 23.3, "opsTn": 0.0442, "opsBn": 44.2, "opsShare": 1.4, "totTn": 3.24, "profitPct": 5.9}};
+      var FEE_PER_ACTIVE_FMT = "176,415";
+
+      var ORIGIN_META = {
+        official: { cls: "origin-official", label: "Official" },
+        external: { cls: "origin-external", label: "External" },
+        derived:  { cls: "origin-derived",  label: "Derived" },
+        estimate: { cls: "origin-estimate", label: "Team Est." }
+      };
+
+      var DeckState = {
+        viewMode: "deck",
+        activeSlide: 0,
+        panelTab: "info",
+        selectedItemId: null,
+        costScenario: "base"
+      };
+
+      var mainEl = document.querySelector("main");
+      var deckCounterEl = document.getElementById("deck-counter");
+      var btnViewDeck = document.getElementById("btn-view-deck");
+      var btnViewFull = document.getElementById("btn-view-full");
+      var btnPrevStage = document.getElementById("btn-prev-stage");
+      var btnNextStage = document.getElementById("btn-next-stage");
+      var btnPrevTop = document.getElementById("btn-prev-top");
+      var btnNextTop = document.getElementById("btn-next-top");
+      var tabPanelInfo = document.getElementById("tab-panel-info");
+      var tabPanelSources = document.getElementById("tab-panel-sources");
+      var sourcesCountEl = document.getElementById("panel-sources-count");
+      var panelBodyEl = document.getElementById("side-panel-body");
+      var deckTabs = document.querySelectorAll(".deck-tab[data-slide]");
+      var scBtns = document.querySelectorAll(".seg-btn[data-sc]");
+      var stageShell = document.querySelector(".deck-stage-shell");
+
+      var prefersReducedMotion = false;
+      try {
+        prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      } catch (e) {
+        prefersReducedMotion = false;
+      }
+
+      function escHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function wrapSlide(idx) {
+        var n = EXHIBIT_REGISTRY.length;
+        return ((idx % n) + n) % n;
+      }
+
+      // Cost model chart + formula table updater (smooth CSS width/x morph on SVG bars)
+      var X0 = 152.0;
+      var MAX_TN = 2.60;
+      var MAX_W = 340.0;
+      function bw(tn) { return Math.min(MAX_W, (tn / MAX_TN) * MAX_W); }
+
+      function setBarGeom(id, xVal, wVal) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (xVal !== null) {
+          el.setAttribute("x", xVal.toFixed(1));
+          el.style.x = xVal.toFixed(1) + "px";
+        }
+        el.setAttribute("width", wVal.toFixed(1));
+        el.style.width = wVal.toFixed(1) + "px";
+      }
+
+      function applyScenario(key) {
+        var s = SCENARIOS[key];
+        if (!s) return;
+        for (var j = 0; j < scBtns.length; j++) {
+          scBtns[j].setAttribute("aria-pressed", scBtns[j].getAttribute("data-sc") === key ? "true" : "false");
+        }
+        var wCasa = bw(s.casaTn);
+        var wFee = bw(s.feeTn);
+        var wOps = Math.max(6.0, bw(s.opsTn));
+
+        setBarGeom("bar-casa", null, wCasa);
+        var lblCasa = document.getElementById("lbl-casa");
+        lblCasa.setAttribute("x", (X0 + wCasa + 8).toFixed(1));
+        lblCasa.textContent = "Rp" + s.casaTn.toFixed(2) + "T (" + s.casaShare.toFixed(1) + "%)";
+
+        setBarGeom("bar-fee", null, wFee);
+        var lblFee = document.getElementById("lbl-fee");
+        lblFee.setAttribute("x", (X0 + wFee + 8).toFixed(1));
+        lblFee.textContent = "Rp" + s.feeTn.toFixed(2) + "T (" + s.feeShare.toFixed(1) + "%)";
+
+        setBarGeom("bar-ops", null, wOps);
+        var lblOps = document.getElementById("lbl-ops");
+        lblOps.setAttribute("x", (X0 + wOps + 8).toFixed(1));
+        lblOps.textContent = "Rp" + s.opsTn.toFixed(2) + "T (Rp" + s.opsBn.toFixed(1) + "B \u00b7 " + s.opsShare.toFixed(1) + "%)";
+
+        var totMax = Math.max(MAX_TN, s.totTn * 1.15);
+        var scaleTot = function (tn) { return (tn / totMax) * MAX_W; };
+        var wtC = scaleTot(s.casaTn);
+        var wtF = scaleTot(s.feeTn);
+        var wtO = Math.max(4.0, scaleTot(s.opsTn));
+        setBarGeom("bar-tot-casa", X0, wtC);
+        setBarGeom("bar-tot-fee", X0 + wtC, wtF);
+        setBarGeom("bar-tot-ops", X0 + wtC + wtF, wtO);
+        var lblTot = document.getElementById("lbl-tot");
+        lblTot.setAttribute("x", (X0 + wtC + wtF + wtO + 8).toFixed(1));
+        lblTot.textContent = "Rp" + s.totTn.toFixed(2) + "T (" + s.profitPct.toFixed(1) + "% FY24 profit)";
+
+        document.getElementById("eq-casa").textContent =
+          "12.2M \u00d7 " + s.actPct + "% \u00d7 Rp" + s.casaDeltaM.toFixed(1) + "M delta \u00d7 " + s.nimPct.toFixed(2) + "% NIM";
+        document.getElementById("td-casa-val").innerHTML = "<strong>Rp" + s.casaTn.toFixed(2) + "T</strong>";
+        document.getElementById("td-casa-sh").textContent = s.casaShare.toFixed(1) + "%";
+
+        document.getElementById("eq-fee").textContent =
+          "12.2M \u00d7 " + s.actPct + "% \u00d7 " + s.feeRampPct + "% ramp \u00d7 Rp" + FEE_PER_ACTIVE_FMT + "/yr";
+        document.getElementById("td-fee-val").innerHTML = "<strong>Rp" + s.feeTn.toFixed(2) + "T</strong>";
+        document.getElementById("td-fee-sh").textContent = s.feeShare.toFixed(1) + "%";
+
+        document.getElementById("td-ops-sh").textContent = s.opsShare.toFixed(1) + "%";
+        document.getElementById("td-tot-val").textContent = "Rp" + s.totTn.toFixed(2) + "T";
+        document.getElementById("td-tot-sh").innerHTML = s.profitPct.toFixed(1) + '%<br><span class="eq-src">of profit</span>';
+        document.getElementById("eq-tot").textContent =
+          s.label + ": " + s.reactM.toFixed(2) + "M reactivated \u00b7 Rp" + s.totTn.toFixed(2) + "T \u00f7 Rp55.1T FY24 profit";
+      }
+
+      function animateDonutSweep() {
+        var segs = document.querySelectorAll("#exhibit-layers .donut-seg");
+        if (!segs.length) return;
+        if (prefersReducedMotion) {
+          for (var r = 0; r < segs.length; r++) {
+            segs[r].style.transition = "none";
+            segs[r].style.strokeDashoffset = "0";
+          }
+          return;
+        }
+        for (var i = 0; i < segs.length; i++) {
+          var len = segs[i].getAttribute("data-arc-len") || "0";
+          segs[i].style.transition = "none";
+          segs[i].style.strokeDashoffset = len;
+        }
+        // Single layout flush before sweeping smoothly via stroke-dashoffset
+        if (segs[0]) { void segs[0].getBoundingClientRect(); }
+        for (var j = 0; j < segs.length; j++) {
+          var delay = segs[j].getAttribute("data-arc-delay") || "0";
+          segs[j].style.transition =
+            "stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1) " + delay + "ms, opacity 150ms ease, stroke-width 150ms ease";
+          segs[j].style.strokeDashoffset = "0";
+        }
+      }
+
+      function renderSidePanel(exhibit) {
+        tabPanelInfo.classList.toggle("is-active", DeckState.panelTab === "info");
+        tabPanelInfo.setAttribute("aria-selected", DeckState.panelTab === "info" ? "true" : "false");
+        tabPanelSources.classList.toggle("is-active", DeckState.panelTab === "sources");
+        tabPanelSources.setAttribute("aria-selected", DeckState.panelTab === "sources" ? "true" : "false");
+        sourcesCountEl.textContent = String(exhibit.sources.citations.length);
+
+        var html = "";
+        if (DeckState.panelTab === "info") {
+          var pinned = DeckState.selectedItemId && exhibit.items ? exhibit.items[DeckState.selectedItemId] : null;
+          if (pinned) {
+            html += '<div class="panel-top-row">';
+            html += '<span class="panel-badge">' + escHtml(pinned.badge) + '</span>';
+            html += '<button id="btn-reset-item" class="btn-reset-item" type="button">&larr; Back to exhibit summary</button>';
+            html += '</div>';
+            html += '<div class="panel-metric num">' + escHtml(pinned.metric) + '</div>';
+            html += '<h3 class="panel-heading">' + escHtml(pinned.heading) + '</h3>';
+            html += '<p class="panel-summary">' + escHtml(pinned.summary) + '</p>';
+            if (pinned.bullets && pinned.bullets.length) {
+              html += '<ul class="panel-bullets">';
+              for (var b = 0; b < pinned.bullets.length; b++) {
+                html += '<li>' + escHtml(pinned.bullets[b]) + '</li>';
+              }
+              html += '</ul>';
+            }
+            if (pinned.quote && pinned.quote.text) {
+              html += '<blockquote class="panel-quote">';
+              html += '<p>&ldquo;' + escHtml(pinned.quote.text) + '&rdquo;</p>';
+              html += '<cite>Google Play User Voice &middot; <code>' + escHtml(pinned.quote.reviewId) + '</code></cite>';
+              html += '</blockquote>';
+            }
+          } else {
+            var def = exhibit.defaultInfo;
+            html += '<div class="panel-top-row">';
+            html += '<span class="panel-badge">' + escHtml(def.badge) + '</span>';
+            if (exhibit.id === "exhibit-cost" && SCENARIOS[DeckState.costScenario]) {
+              var activeSc = SCENARIOS[DeckState.costScenario];
+              html += '<span class="panel-scenario-pill num">' + escHtml(activeSc.label.split(" ")[0]) + ': Rp' + activeSc.totTn.toFixed(2) + 'T</span>';
+            }
+            html += '</div>';
+            html += '<h3 class="panel-heading">' + escHtml(def.heading) + '</h3>';
+            html += '<p class="panel-summary">' + escHtml(def.summary) + '</p>';
+            if (def.bullets && def.bullets.length) {
+              html += '<ul class="panel-bullets">';
+              for (var d = 0; d < def.bullets.length; d++) {
+                html += '<li>' + escHtml(def.bullets[d]) + '</li>';
+              }
+              html += '</ul>';
+            }
+            if (def.hint) {
+              html += '<div class="panel-hint">' + escHtml(def.hint) + '</div>';
+            }
+          }
+        } else {
+          var src = exhibit.sources;
+          html += '<div class="panel-top-row"><span class="panel-badge">Exhibit ' + escHtml(exhibit.code) + ' &middot; Provenance &amp; Basis</span></div>';
+          html += '<p class="panel-summary">' + escHtml(src.summary) + '</p>';
+          html += '<div class="source-list">';
+          for (var c = 0; c < src.citations.length; c++) {
+            var item = src.citations[c];
+            var om = ORIGIN_META[item.origin] || ORIGIN_META.derived;
+            html += '<div class="source-item">';
+            html += '<div class="source-item-head">';
+            html += '<span class="origin-pill ' + om.cls + '">' + escHtml(om.label) + '</span>';
+            html += '<span class="source-val num">' + escHtml(item.value) + '</span>';
+            html += '</div>';
+            html += '<div class="source-label">' + escHtml(item.label) + '</div>';
+            html += '<div class="source-doc">' + escHtml(item.source) + '</div>';
+            html += '</div>';
+          }
+          html += '</div>';
+          if (src.caveats && src.caveats.length) {
+            html += '<div class="panel-caveats">';
+            html += '<div class="panel-caveats-title">Caveats &amp; Boundaries</div>';
+            html += '<ul>';
+            for (var v = 0; v < src.caveats.length; v++) {
+              html += '<li>' + escHtml(src.caveats[v]) + '</li>';
+            }
+            html += '</ul>';
+            html += '</div>';
+          }
+        }
+        panelBodyEl.innerHTML = html;
+      }
+
+      function renderDeck(prevState, navDirection) {
+        var isDeck = DeckState.viewMode === "deck";
+        mainEl.setAttribute("data-view", DeckState.viewMode);
+        document.body.setAttribute("data-view", DeckState.viewMode);
+
+        btnViewDeck.setAttribute("aria-pressed", isDeck ? "true" : "false");
+        btnViewFull.setAttribute("aria-pressed", isDeck ? "false" : "true");
+
+        var activeEx = EXHIBIT_REGISTRY[DeckState.activeSlide];
+        var slideChanged = !prevState || prevState.activeSlide !== DeckState.activeSlide || prevState.viewMode !== DeckState.viewMode;
+
+        for (var i = 0; i < EXHIBIT_REGISTRY.length; i++) {
+          var ex = EXHIBIT_REGISTRY[i];
+          var el = document.getElementById(ex.id);
+          if (!el) continue;
+          var active = i === DeckState.activeSlide;
+          el.classList.toggle("is-active-slide", active);
+          el.setAttribute("aria-hidden", isDeck && !active ? "true" : "false");
+          if (slideChanged) {
+            el.classList.remove("anim-enter-next", "anim-enter-prev", "is-animating");
+          }
+        }
+
+        if (isDeck && slideChanged) {
+          if (typeof hideTip === "function") { hideTip(); }
+          var activeEl = document.getElementById(activeEx.id);
+          if (activeEl && !prefersReducedMotion) {
+            void activeEl.offsetWidth;
+            activeEl.classList.add(navDirection === "prev" ? "anim-enter-prev" : "anim-enter-next", "is-animating");
+          }
+          if (activeEx.id === "exhibit-layers") {
+            animateDonutSweep();
+          }
+        }
+
+        for (var t = 0; t < deckTabs.length; t++) {
+          var idx = parseInt(deckTabs[t].getAttribute("data-slide"), 10);
+          var isCur = idx === DeckState.activeSlide;
+          deckTabs[t].classList.toggle("is-active", isCur);
+          deckTabs[t].setAttribute("aria-selected", isCur ? "true" : "false");
+          deckTabs[t].setAttribute("tabindex", isCur ? "0" : "-1");
+        }
+
+        deckCounterEl.textContent = (DeckState.activeSlide + 1) + " / " + EXHIBIT_REGISTRY.length;
+
+        var prevEx = EXHIBIT_REGISTRY[wrapSlide(DeckState.activeSlide - 1)];
+        var nextEx = EXHIBIT_REGISTRY[wrapSlide(DeckState.activeSlide + 1)];
+        var prevLabel = "Previous chart: " + prevEx.tabLabel;
+        var nextLabel = "Next chart: " + nextEx.tabLabel;
+
+        btnPrevStage.setAttribute("aria-label", prevLabel);
+        btnPrevStage.setAttribute("title", prevLabel);
+        btnNextStage.setAttribute("aria-label", nextLabel);
+        btnNextStage.setAttribute("title", nextLabel);
+        btnPrevTop.setAttribute("aria-label", prevLabel);
+        btnPrevTop.setAttribute("title", prevLabel);
+        btnNextTop.setAttribute("aria-label", nextLabel);
+        btnNextTop.setAttribute("title", nextLabel);
+
+        var selectable = document.querySelectorAll("[data-item-id], [data-layer-arc], [data-cost-row]");
+        for (var s = 0; s < selectable.length; s++) {
+          var itemKey =
+            selectable[s].getAttribute("data-item-id") ||
+            selectable[s].getAttribute("data-layer-arc") ||
+            selectable[s].getAttribute("data-cost-row");
+          var isSel = Boolean(DeckState.selectedItemId && itemKey === DeckState.selectedItemId);
+          selectable[s].classList.toggle("is-selected", isSel);
+          if (selectable[s].hasAttribute("aria-pressed")) {
+            selectable[s].setAttribute("aria-pressed", isSel ? "true" : "false");
+          }
+        }
+
+        var donutSvg = document.querySelector("#exhibit-layers .donut-svg");
+        if (donutSvg) {
+          var hasLayerSel = DeckState.selectedItemId === "L1" || DeckState.selectedItemId === "L2" || DeckState.selectedItemId === "L3";
+          donutSvg.classList.toggle("has-selection", hasLayerSel);
+        }
+
+        if (!prevState || prevState.costScenario !== DeckState.costScenario) {
+          applyScenario(DeckState.costScenario);
+        }
+
+        renderSidePanel(activeEx);
+      }
+
+      function setState(patch, navDirection) {
+        var prevState = {
+          viewMode: DeckState.viewMode,
+          activeSlide: DeckState.activeSlide,
+          panelTab: DeckState.panelTab,
+          selectedItemId: DeckState.selectedItemId,
+          costScenario: DeckState.costScenario
+        };
+
+        if (patch.viewMode === "deck" || patch.viewMode === "full") {
+          DeckState.viewMode = patch.viewMode;
+        }
+        if (typeof patch.activeSlide === "number") {
+          var nextIdx = wrapSlide(patch.activeSlide);
+          if (nextIdx !== prevState.activeSlide) {
+            DeckState.activeSlide = nextIdx;
+            DeckState.selectedItemId = null;
+          }
+        }
+        if (patch.panelTab === "info" || patch.panelTab === "sources") {
+          DeckState.panelTab = patch.panelTab;
+        }
+        if (Object.prototype.hasOwnProperty.call(patch, "selectedItemId")) {
+          DeckState.selectedItemId = patch.selectedItemId;
+          if (patch.selectedItemId !== null && patch.panelTab !== "sources") {
+            DeckState.panelTab = "info";
+          }
+        }
+        if (patch.costScenario && SCENARIOS[patch.costScenario]) {
+          DeckState.costScenario = patch.costScenario;
+        }
+
+        renderDeck(prevState, navDirection);
+      }
+
+      // View mode toggle
+      btnViewDeck.addEventListener("click", function () { setState({ viewMode: "deck" }); });
+      btnViewFull.addEventListener("click", function () { setState({ viewMode: "full" }); });
+
+      // Stage & topbar arrows
+      function goNext() { setState({ activeSlide: DeckState.activeSlide + 1 }, "next"); }
+      function goPrev() { setState({ activeSlide: DeckState.activeSlide - 1 }, "prev"); }
+      btnNextStage.addEventListener("click", goNext);
+      btnPrevStage.addEventListener("click", goPrev);
+      btnNextTop.addEventListener("click", goNext);
+      btnPrevTop.addEventListener("click", goPrev);
+
+      // Exhibit tabs
+      for (var ti = 0; ti < deckTabs.length; ti++) {
+        deckTabs[ti].addEventListener("click", function () {
+          var targetIdx = parseInt(this.getAttribute("data-slide"), 10);
+          var dir = targetIdx < DeckState.activeSlide ? "prev" : "next";
+          setState({ activeSlide: targetIdx }, dir);
+        });
+      }
+
+      // Side panel tabs & reset button (delegated)
+      tabPanelInfo.addEventListener("click", function () { setState({ panelTab: "info" }); });
+      tabPanelSources.addEventListener("click", function () { setState({ panelTab: "sources" }); });
+      panelBodyEl.addEventListener("click", function (e) {
+        if (e.target && e.target.closest && e.target.closest("#btn-reset-item")) {
+          setState({ selectedItemId: null, panelTab: "info" });
+        }
+      });
+
+      // Inline "Sources & methodology ->" cue buttons inside deck exhibit cards
+      var srcLinks = document.querySelectorAll("[data-open-sources]");
+      for (var sl = 0; sl < srcLinks.length; sl++) {
+        srcLinks[sl].addEventListener("click", function () {
+          setState({ panelTab: "sources" });
+        });
+      }
+
+      // Interactive item pinning across all 5 exhibits (click + keyboard Enter/Space)
+      function handleItemActivate(itemKey) {
+        if (!itemKey || DeckState.viewMode !== "deck") return;
+        hideTip();
+        var nextKey = DeckState.selectedItemId === itemKey ? null : itemKey;
+        setState({ selectedItemId: nextKey, panelTab: "info" });
+      }
+
+      var interactiveItems = document.querySelectorAll("[data-item-id], [data-layer-arc], [data-cost-row]");
+      for (var ii = 0; ii < interactiveItems.length; ii++) {
+        (function (el) {
+          var key =
+            el.getAttribute("data-item-id") ||
+            el.getAttribute("data-layer-arc") ||
+            el.getAttribute("data-cost-row");
+          el.addEventListener("click", function () { handleItemActivate(key); });
+          el.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleItemActivate(key);
+            }
+          });
+        })(interactiveItems[ii]);
+      }
+
+      // Bear / Base / Bull scenario toggle
+      for (var k = 0; k < scBtns.length; k++) {
+        scBtns[k].addEventListener("click", function () {
+          setState({ costScenario: this.getAttribute("data-sc") });
+        });
+      }
+
+      // Keyboard navigation in Deck Mode
+      document.addEventListener("keydown", function (e) {
+        if (DeckState.viewMode !== "deck") return;
+        var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) {
+          return;
+        }
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          goNext();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          goPrev();
+        } else if (e.key === "Escape" && DeckState.selectedItemId !== null) {
+          e.preventDefault();
+          setState({ selectedItemId: null, panelTab: "info" });
+        }
+      });
+
+      // Touch horizontal swipe on mobile in Deck Mode
+      if (stageShell) {
+        var touchStartX = 0;
+        var touchStartY = 0;
+        var touchBlocked = false;
+        stageShell.addEventListener("touchstart", function (e) {
+          if (DeckState.viewMode !== "deck" || !e.touches || e.touches.length !== 1) return;
+          touchBlocked = Boolean(e.target && e.target.closest && e.target.closest(".table-scroll"));
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+        stageShell.addEventListener("touchend", function (e) {
+          if (DeckState.viewMode !== "deck" || touchBlocked || !e.changedTouches || !e.changedTouches.length) return;
+          var dx = e.changedTouches[0].clientX - touchStartX;
+          var dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+            if (dx < 0) { goNext(); } else { goPrev(); }
+          }
+        }, { passive: true });
+      }
+
+      // Lightweight SVG hover tooltips (zero dependencies)
       var tip = document.getElementById("tooltip");
       var targets = document.querySelectorAll("[data-tip-title]");
 
       function showTip(el, e) {
+        var elKey =
+          el.getAttribute("data-item-id") ||
+          el.getAttribute("data-layer-arc") ||
+          el.getAttribute("data-cost-row");
+        if (DeckState.viewMode === "deck" && DeckState.selectedItemId && elKey === DeckState.selectedItemId) {
+          hideTip();
+          return;
+        }
         var title = el.getAttribute("data-tip-title") || "";
         var rowsRaw = el.getAttribute("data-tip-rows") || "";
         var note = el.getAttribute("data-tip-note") || "";
         var parts = rowsRaw ? rowsRaw.split("|") : [];
-        var html = '<div class="tt-head">' + title + '</div>';
+        var html = '<div class="tt-head">' + escHtml(title) + '</div>';
         for (var i = 0; i + 1 < parts.length; i += 2) {
-          html += '<div class="tt-row"><span>' + parts[i] + '</span><b>' + parts[i + 1] + '</b></div>';
+          html += '<div class="tt-row"><span>' + escHtml(parts[i]) + '</span><b>' + escHtml(parts[i + 1]) + '</b></div>';
         }
         if (note) {
-          html += '<div class="tt-note">' + note + '</div>';
+          html += '<div class="tt-note">' + escHtml(note) + '</div>';
         }
         tip.innerHTML = html;
         tip.classList.add("is-visible");
@@ -1548,88 +2868,16 @@
         tip.setAttribute("aria-hidden", "true");
       }
 
-      for (var i = 0; i < targets.length; i++) {
+      for (var tIdx = 0; tIdx < targets.length; tIdx++) {
         (function (el) {
           el.addEventListener("mouseenter", function (e) { showTip(el, e); });
           el.addEventListener("mousemove", moveTip);
           el.addEventListener("mouseleave", hideTip);
-        })(targets[i]);
+        })(targets[tIdx]);
       }
 
-      // 2. Interactive Bear / Base / Bull sensitivity switcher on Exhibit 04
-      var SCENARIOS = {"bear": {"label": "Bear (Conservative)", "actPct": 25, "reactM": 3.05, "feeRampPct": 50, "casaDeltaM": 4.0, "nimPct": 4.8, "casaTn": 0.586, "casaShare": 65.1, "feeTn": 0.269, "feeShare": 29.9, "opsTn": 0.0442, "opsBn": 44.2, "opsShare": 4.9, "totTn": 0.9, "profitPct": 1.6}, "base": {"label": "Base (Central)", "actPct": 35, "reactM": 4.27, "feeRampPct": 60, "casaDeltaM": 6.5, "nimPct": 4.93, "casaTn": 1.368, "casaShare": 73.4, "feeTn": 0.452, "feeShare": 24.2, "opsTn": 0.0442, "opsBn": 44.2, "opsShare": 2.4, "totTn": 1.86, "profitPct": 3.4}, "bull": {"label": "Bull (Optimistic)", "actPct": 50, "reactM": 6.1, "feeRampPct": 70, "casaDeltaM": 8.0, "nimPct": 5.0, "casaTn": 2.44, "casaShare": 75.4, "feeTn": 0.753, "feeShare": 23.3, "opsTn": 0.0442, "opsBn": 44.2, "opsShare": 1.4, "totTn": 3.24, "profitPct": 5.9}};
-      var btns = document.querySelectorAll(".seg-btn[data-sc]");
-      var X0 = 152.0;
-      var MAX_TN = 2.60;
-      var MAX_W = 340.0;
-      function bw(tn) { return Math.min(MAX_W, (tn / MAX_TN) * MAX_W); }
-
-      function applyScenario(key) {
-        var s = SCENARIOS[key];
-        if (!s) return;
-        for (var j = 0; j < btns.length; j++) {
-          btns[j].setAttribute("aria-pressed", btns[j].getAttribute("data-sc") === key ? "true" : "false");
-        }
-        var wCasa = bw(s.casaTn);
-        var wFee = bw(s.feeTn);
-        var wOps = Math.max(6.0, bw(s.opsTn));
-
-        document.getElementById("bar-casa").setAttribute("width", wCasa.toFixed(1));
-        var lblCasa = document.getElementById("lbl-casa");
-        lblCasa.setAttribute("x", (X0 + wCasa + 8).toFixed(1));
-        lblCasa.textContent = "Rp" + s.casaTn.toFixed(2) + "T (" + s.casaShare.toFixed(1) + "%)";
-
-        document.getElementById("bar-fee").setAttribute("width", wFee.toFixed(1));
-        var lblFee = document.getElementById("lbl-fee");
-        lblFee.setAttribute("x", (X0 + wFee + 8).toFixed(1));
-        lblFee.textContent = "Rp" + s.feeTn.toFixed(2) + "T (" + s.feeShare.toFixed(1) + "%)";
-
-        document.getElementById("bar-ops").setAttribute("width", wOps.toFixed(1));
-        var lblOps = document.getElementById("lbl-ops");
-        lblOps.setAttribute("x", (X0 + wOps + 8).toFixed(1));
-        lblOps.textContent = "Rp" + s.opsTn.toFixed(2) + "T (Rp" + s.opsBn.toFixed(1) + "B \u00b7 " + s.opsShare.toFixed(1) + "%)";
-
-        // Total stacked bar (clipped safely inside viewBox for Bull 3.24T)
-        var totMax = Math.max(MAX_TN, s.totTn * 1.15);
-        var scaleTot = function (tn) { return (tn / totMax) * MAX_W; };
-        var wtC = scaleTot(s.casaTn);
-        var wtF = scaleTot(s.feeTn);
-        var wtO = Math.max(4.0, scaleTot(s.opsTn));
-        var btC = document.getElementById("bar-tot-casa");
-        var btF = document.getElementById("bar-tot-fee");
-        var btO = document.getElementById("bar-tot-ops");
-        btC.setAttribute("width", wtC.toFixed(1));
-        btF.setAttribute("x", (X0 + wtC).toFixed(1));
-        btF.setAttribute("width", wtF.toFixed(1));
-        btO.setAttribute("x", (X0 + wtC + wtF).toFixed(1));
-        btO.setAttribute("width", wtO.toFixed(1));
-        var lblTot = document.getElementById("lbl-tot");
-        lblTot.setAttribute("x", (X0 + wtC + wtF + wtO + 8).toFixed(1));
-        lblTot.textContent = "Rp" + s.totTn.toFixed(2) + "T (" + s.profitPct.toFixed(1) + "% FY24 profit)";
-
-        // Formula table updates
-        document.getElementById("eq-casa").textContent =
-          "12.2M \u00d7 " + s.actPct + "% \u00d7 Rp" + s.casaDeltaM.toFixed(1) + "M delta \u00d7 " + s.nimPct.toFixed(2) + "% NIM";
-        document.getElementById("td-casa-val").innerHTML = "<strong>Rp" + s.casaTn.toFixed(2) + "T</strong>";
-        document.getElementById("td-casa-sh").textContent = s.casaShare.toFixed(1) + "%";
-
-        document.getElementById("eq-fee").textContent =
-          "12.2M \u00d7 " + s.actPct + "% \u00d7 " + s.feeRampPct + "% ramp \u00d7 Rp176,415/yr";
-        document.getElementById("td-fee-val").innerHTML = "<strong>Rp" + s.feeTn.toFixed(2) + "T</strong>";
-        document.getElementById("td-fee-sh").textContent = s.feeShare.toFixed(1) + "%";
-
-        document.getElementById("td-ops-sh").textContent = s.opsShare.toFixed(1) + "%";
-        document.getElementById("td-tot-val").textContent = "Rp" + s.totTn.toFixed(2) + "T";
-        document.getElementById("td-tot-sh").innerHTML = s.profitPct.toFixed(1) + '%<br><span class="eq-src">of profit</span>';
-        document.getElementById("eq-tot").textContent =
-          s.label + ": " + s.reactM.toFixed(2) + "M reactivated \u00b7 Rp" + s.totTn.toFixed(2) + "T \u00f7 Rp55.1T FY24 profit";
-      }
-
-      for (var k = 0; k < btns.length; k++) {
-        btns[k].addEventListener("click", function () {
-          applyScenario(this.getAttribute("data-sc"));
-        });
-      }
+      // Initial render in Deck Mode (Exhibit 01 Funnel)
+      renderDeck(null, "next");
     })();
   </script>
 </body>
