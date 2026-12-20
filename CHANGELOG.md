@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.0] - 2026-12-21
+
+### Changed
+
+- **Full-viewport two-pane editorial layout (`build.py`, `dashboard/livin_dormancy_dashboard.html`):**
+  - Replaced the boxed slide-deck layout (top sticky header, masthead, 5-card KPI ribbon, boxed tab bar, and framed chart card) with a `100dvh × 100vw` two-pane editorial split in interactive mode.
+  - **Left chart plane (~68%, pure white `#FFFFFF`):** Unboxed chart canvas with a single-line micro-bar (`Livin' by Mandiri · Dormancy Diagnosis`, `Full report`, `Print PDF`), Georgia serif exhibit headline, full-bleed inline SVG chart, minimal circular edge arrows (`#btn-next-stage`, `#btn-prev-stage`), and a bottom hairline exhibit index (`01 Funnel` through `05 Roadmap` with `1 / 5` counter).
+  - **Right information & sources rail (~32%, warm stone `#F5F3EE`):** Separated by a single `1px` vertical rule with plain underlined `Information` and `Sources` tabs, hairline key-value data ledger (surfacing all five headline KPI anchors on Exhibit 01), unboxed provenance labels, a crimson left-ruled quote block on pinned items, and quiet `Prev` / `Next` footer links.
+  - Tightened Exhibit 04 (`#exhibit-cost`) vertical fit and removed boxed provenance pills inside its formula table on screen so every exhibit fits cleanly within a `1440×900` desktop viewport with zero clipping.
+  - Preserved full **Full report** vertical view and exact 4-page 16:10 widescreen `@media print` / PDF parity.
+- **Browser tests & previews (`tests/test_interactive_deck.py`, `dashboard/preview/`):**
+  - Added desktop `100vh` fit checks (`scrollHeight <= innerHeight + 2`), desktop stage vertical-fit assertions across all five slides (`stageScrollH <= stageClientH + 2`), and verification that headline KPI anchors render inside the right rail on initial load.
+  - Refreshed `dashboard-hero.png`, `deck-causes-pinned.png`, `deck-sources.png`, `dashboard-desktop.png`, `dashboard-mobile.png`, and `dashboard/livin_dormancy_dashboard.pdf`.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added

@@ -24,6 +24,7 @@
 | **10** | **Interactive Deck Mode state machine & registry** | Updated `build.py` (`build_exhibit_registry`, `DeckState`, `_render_deck_script`, exact SVG `<path>` donut arcs, clickable `[data-item-id]` targets, restrained CSS animations, clickable Info & Sources side panel, Deck / Full View toggle) and regenerated `dashboard/livin_dormancy_dashboard.html` | Zero external CDNs; all metrics serialized once from verified JSON/CSV sources. Unified stacked funnel bar animation groups and hid duplicate floating tooltip on pinned items. |
 | **11** | **Playwright behavioral E2E test suite** | Updated `tests/test_build.py` (+1 registry test, LF checks) and added `tests/test_interactive_deck.py` (8 real-browser tests) | Verified 19/19 tests passing locally (arrows, tabs, C1 quote pinning/reset, Sources tab, keyboard arrows, Bear/Base/Bull, Full View + `@media print`, zero console errors, zero overflow at 1440px and 390px). Skips cleanly in CI if Playwright is absent. |
 | **12** | **Refreshed Deck Mode previews, PDF & v1.1.0 docs** | Updated `scripts/export_pdf_preview.py`, regenerated `dashboard/livin_dormancy_dashboard.pdf` and `dashboard/preview/*.png` (including `deck-causes-pinned.png` and `deck-sources.png`), updated `README.md`, `CHANGELOG.md`, and `BUILD_LOG.md` | Confirmed 4-page 16:10 PDF parity and visually verified desktop, pinned C1, Sources panel, and 390px mobile renders. |
+| **13** | **v1.2.0 full-viewport two-pane editorial redesign** | Updated `build.py` (replaced boxed slide-deck chrome with `100dvh` two-pane split: pure white unboxed chart canvas on left ~68%, warm-stone `#F5F3EE` hairline info & sources rail on right ~32%, minimal circular edge arrows, Exhibit 04 desktop fit + de-badged provenance text), updated `tests/test_interactive_deck.py` (100vh fit + zero vertical clipping across all 5 slides), regenerated HTML, 4-page PDF, and previews, updated `README.md`, `CHANGELOG.md`, `BUILD_LOG.md` | Verified `build.py --check-only`, 0-byte LF drift check, 19/19 pytest + Playwright tests passing, and visually inspected Slide 01, Slide 03 C1 pinned, Slide 04 Sources, Mobile 390px, and PDF Page 1 & 3 renders. |
 
 ---
 
@@ -103,6 +104,22 @@ Local git commits have already been organized in clean, logical layers (or you c
 - `BUILD_LOG.md`
 
 *Suggested message:* `docs: refresh deck previews, PDF export, README, changelog, and build log for v1.1.0`
+
+### Commit 9 — Full-Viewport Two-Pane Editorial Layout Redesign (v1.2.0)
+- `build.py`
+- `dashboard/livin_dormancy_dashboard.html`
+- `tests/test_interactive_deck.py`
+
+*Suggested message:* `feat: redesign interactive mode into full-viewport chart and editorial right rail`
+
+### Commit 10 — Refreshed v1.2.0 Previews, PDF & Documentation
+- `dashboard/livin_dormancy_dashboard.pdf`
+- `dashboard/preview/*`
+- `README.md`
+- `CHANGELOG.md`
+- `BUILD_LOG.md`
+
+*Suggested message:* `docs: refresh v1.2.0 previews, PDF, README, changelog, and build log`
 
 ---
 
