@@ -1,0 +1,341 @@
+{
+  "gates_passed": true,
+  "dataset": {
+    "total_rows": 623,
+    "negative_reviews": 309,
+    "neutral_reviews": 58,
+    "positive_reviews": 256,
+    "score_distribution": {
+      "1": 250,
+      "2": 59,
+      "3": 58,
+      "4": 33,
+      "5": 223
+    },
+    "date_min": "2026-03-23",
+    "date_max": "2026-08-05"
+  },
+  "layer_shares": {
+    "1": {
+      "name": "Layer 1: The Gate",
+      "count": 170,
+      "share_pct": 55.02,
+      "prior_md_share_pct": 55
+    },
+    "2": {
+      "name": "Layer 2: The Wall",
+      "count": 87,
+      "share_pct": 28.16,
+      "prior_md_share_pct": 26
+    },
+    "3": {
+      "name": "Layer 3: The Void",
+      "count": 52,
+      "share_pct": 16.83,
+      "prior_md_share_pct": 19
+    }
+  },
+  "cause_counts": {
+    "C1": {
+      "count": 115,
+      "share_pct": 37.22
+    },
+    "C2": {
+      "count": 16,
+      "share_pct": 5.18
+    },
+    "C3": {
+      "count": 6,
+      "share_pct": 1.94
+    },
+    "C4": {
+      "count": 29,
+      "share_pct": 9.39
+    },
+    "C5": {
+      "count": 7,
+      "share_pct": 2.27
+    },
+    "C6": {
+      "count": 16,
+      "share_pct": 5.18
+    },
+    "C7": {
+      "count": 31,
+      "share_pct": 10.03
+    },
+    "C8": {
+      "count": 30,
+      "share_pct": 9.71
+    },
+    "C9": {
+      "count": 12,
+      "share_pct": 3.88
+    },
+    "C10": {
+      "count": 27,
+      "share_pct": 8.74
+    },
+    "C11": {
+      "count": 8,
+      "share_pct": 2.59
+    },
+    "C12": {
+      "count": 12,
+      "share_pct": 3.88
+    }
+  },
+  "cost_model": {
+    "user_funnel": {
+      "registered": 30700000.0,
+      "mau": 18500000.0,
+      "dormant": 12200000.0,
+      "dormancy_pct": 39.73941368078176,
+      "ar24_active": 14874000.0,
+      "ar24_gap": 15826000.0,
+      "ar24_gap_pct": 51.55048859934853
+    },
+    "derived_inputs": {
+      "fee_per_active_idr": 176415.2211913406,
+      "casa_delta_idr": 6500000,
+      "net_profit_fy24_tn": 55.1
+    },
+    "base": {
+      "label": "Base (Central)",
+      "activation_rate": 0.35,
+      "fee_ramp_haircut": 0.6,
+      "casa_delta_idr": 6500000,
+      "nim": 0.0493,
+      "reactivated_users": 4270000.0,
+      "target_mau": 22770000.0,
+      "incremental_casa_tn": 27.755,
+      "total_loss_idr": 1864522296692.2146,
+      "total_loss_tn": 1.8645222966922146,
+      "pct_fy2024_profit": 3.3838880157753444,
+      "channels": {
+        "casa_float": {
+          "idr": 1368321500000.0,
+          "idr_tn": 1.3683215,
+          "idr_bn": 1368.3215,
+          "share_pct": 73.38724253539326
+        },
+        "fee_income": {
+          "idr": 451975796692.2146,
+          "idr_tn": 0.4519757966922146,
+          "idr_bn": 451.9757966922146,
+          "share_pct": 24.240836244975426
+        },
+        "ops_overhead": {
+          "idr": 44225000000.0,
+          "idr_tn": 0.044225,
+          "idr_bn": 44.225,
+          "share_pct": 2.371921219631327,
+          "breakdown_bn": {
+            "failed_login_otp_bn": 2.745,
+            "periodic_security_sms_bn": 14.64,
+            "combined_sms_bn": 17.385,
+            "call_center_bn": 19.52,
+            "password_reset_bn": 7.32
+          }
+        }
+      }
+    },
+    "scenarios": {
+      "bear": {
+        "label": "Bear (Conservative)",
+        "activation_rate": 0.25,
+        "fee_ramp_haircut": 0.5,
+        "casa_delta_idr": 4000000.0,
+        "nim": 0.048,
+        "reactivated_users": 3050000.0,
+        "target_mau": 21550000.0,
+        "incremental_casa_tn": 12.2,
+        "total_loss_idr": 898858212316.7944,
+        "total_loss_tn": 0.8988582123167944,
+        "pct_fy2024_profit": 1.6313216194497178,
+        "channels": {
+          "casa_float": {
+            "idr": 585600000000.0,
+            "idr_tn": 0.5856,
+            "idr_bn": 585.6,
+            "share_pct": 65.14931854386958
+          },
+          "fee_income": {
+            "idr": 269033212316.7944,
+            "idr_tn": 0.2690332123167944,
+            "idr_bn": 269.0332123167944,
+            "share_pct": 29.930550628598596
+          },
+          "ops_overhead": {
+            "idr": 44225000000.0,
+            "idr_tn": 0.044225,
+            "idr_bn": 44.225,
+            "share_pct": 4.920130827531818,
+            "breakdown_bn": {
+              "failed_login_otp_bn": 2.745,
+              "periodic_security_sms_bn": 14.64,
+              "combined_sms_bn": 17.385,
+              "call_center_bn": 19.52,
+              "password_reset_bn": 7.32
+            }
+          }
+        }
+      },
+      "base": {
+        "label": "Base (Central)",
+        "activation_rate": 0.35,
+        "fee_ramp_haircut": 0.6,
+        "casa_delta_idr": 6500000,
+        "nim": 0.0493,
+        "reactivated_users": 4270000.0,
+        "target_mau": 22770000.0,
+        "incremental_casa_tn": 27.755,
+        "total_loss_idr": 1864522296692.2146,
+        "total_loss_tn": 1.8645222966922146,
+        "pct_fy2024_profit": 3.3838880157753444,
+        "channels": {
+          "casa_float": {
+            "idr": 1368321500000.0,
+            "idr_tn": 1.3683215,
+            "idr_bn": 1368.3215,
+            "share_pct": 73.38724253539326
+          },
+          "fee_income": {
+            "idr": 451975796692.2146,
+            "idr_tn": 0.4519757966922146,
+            "idr_bn": 451.9757966922146,
+            "share_pct": 24.240836244975426
+          },
+          "ops_overhead": {
+            "idr": 44225000000.0,
+            "idr_tn": 0.044225,
+            "idr_bn": 44.225,
+            "share_pct": 2.371921219631327,
+            "breakdown_bn": {
+              "failed_login_otp_bn": 2.745,
+              "periodic_security_sms_bn": 14.64,
+              "combined_sms_bn": 17.385,
+              "call_center_bn": 19.52,
+              "password_reset_bn": 7.32
+            }
+          }
+        }
+      },
+      "bull": {
+        "label": "Bull (Optimistic)",
+        "activation_rate": 0.5,
+        "fee_ramp_haircut": 0.7,
+        "casa_delta_idr": 8000000.0,
+        "nim": 0.05,
+        "reactivated_users": 6100000.0,
+        "target_mau": 24600000.0,
+        "incremental_casa_tn": 48.8,
+        "total_loss_idr": 3237517994487.0244,
+        "total_loss_tn": 3.2375179944870243,
+        "pct_fy2024_profit": 5.8757132386334385,
+        "channels": {
+          "casa_float": {
+            "idr": 2440000000000.0,
+            "idr_tn": 2.44,
+            "idr_bn": 2440.0,
+            "share_pct": 75.3663764697194
+          },
+          "fee_income": {
+            "idr": 753292994487.0243,
+            "idr_tn": 0.7532929944870242,
+            "idr_bn": 753.2929944870243,
+            "share_pct": 23.267607956766938
+          },
+          "ops_overhead": {
+            "idr": 44225000000.0,
+            "idr_tn": 0.044225,
+            "idr_bn": 44.225,
+            "share_pct": 1.366015573513664,
+            "breakdown_bn": {
+              "failed_login_otp_bn": 2.745,
+              "periodic_security_sms_bn": 14.64,
+              "combined_sms_bn": 17.385,
+              "call_center_bn": 19.52,
+              "password_reset_bn": 7.32
+            }
+          }
+        }
+      }
+    }
+  },
+  "irr_audit": {
+    "method": "Stratified blind dual-pass audit (seed=2026, n=50 of 309 negative reviews: 28 L1, 14 L2, 8 L3). Rater B was blinded to data/coding.csv and worked solely from docs/CODING_RUBRIC.md.",
+    "human_signoff_status": "Pending 2-person human review (blind rating sheet ready at data/irr_human_review_sheet.csv)",
+    "cause_code_irr": {
+      "n": 50,
+      "matches": 44,
+      "agreement_pct": 88.0,
+      "expected_chance_pct": 24.1,
+      "cohens_kappa": 0.842
+    },
+    "layer_irr": {
+      "n": 50,
+      "matches": 47,
+      "agreement_pct": 94.0,
+      "expected_chance_pct": 40.7,
+      "cohens_kappa": 0.899
+    },
+    "disagreement_count": 6,
+    "disagreements": [
+      {
+        "review_id": "REV-003",
+        "rater_a_code": "C1",
+        "rater_b_code": "C6",
+        "rater_a_layer": 1,
+        "rater_b_layer": 3,
+        "layer_match": false,
+        "review_excerpt": "apk aneh dikit\u00b2 eror"
+      },
+      {
+        "review_id": "REV-329",
+        "rater_a_code": "C1",
+        "rater_b_code": "C2",
+        "rater_a_layer": 1,
+        "rater_b_layer": 1,
+        "layer_match": true,
+        "review_excerpt": "udah hampir 1 bulan lho livin saya gx bs d sentuh ini konsep nya gimana korupsi terang2an"
+      },
+      {
+        "review_id": "REV-331",
+        "rater_a_code": "C1",
+        "rater_b_code": "C6",
+        "rater_a_layer": 1,
+        "rater_b_layer": 3,
+        "layer_match": false,
+        "review_excerpt": "Banyak Gangguan"
+      },
+      {
+        "review_id": "REV-465",
+        "rater_a_code": "C2",
+        "rater_b_code": "C1",
+        "rater_a_layer": 1,
+        "rater_b_layer": 1,
+        "layer_match": true,
+        "review_excerpt": "awal punya gak tau kenapa keluar2 sendiri tiap mau login ulang selalu layanan tidak tersedia. sampe ke blokir trus coba "
+      },
+      {
+        "review_id": "REV-527",
+        "rater_a_code": "C4",
+        "rater_b_code": "C11",
+        "rater_a_layer": 2,
+        "rater_b_layer": 1,
+        "layer_match": false,
+        "review_excerpt": "aduhh ini Livin gangguan Mulu yaa setiap mau transfer psti tulisan ny belum berhasil terhubung padahal sinyal bagusss me"
+      },
+      {
+        "review_id": "REV-586",
+        "rater_a_code": "C2",
+        "rater_b_code": "C7",
+        "rater_a_layer": 1,
+        "rater_b_layer": 1,
+        "layer_match": true,
+        "review_excerpt": "Kenapa sering kali force close saat mau buka aplikasinya? Bayangkan kita depan kasir mau bayar QRIS tp force close terus"
+      }
+    ]
+  }
+}
