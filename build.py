@@ -2179,11 +2179,11 @@ def build_all(
 
     if not check_only:
         output_summary.parent.mkdir(parents=True, exist_ok=True)
-        output_summary.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        output_summary.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n")
 
         html_text = render_dashboard_html(assumptions, df, cost, irr_summary)
         output_html.parent.mkdir(parents=True, exist_ok=True)
-        output_html.write_text(html_text, encoding="utf-8")
+        output_html.write_text(html_text, encoding="utf-8", newline="\n")
 
     return summary
 
