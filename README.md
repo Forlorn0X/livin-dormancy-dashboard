@@ -1,5 +1,10 @@
 # Livin' Dormancy Dashboard (Billions Mini Case 2026)
 
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://forlorn0x.github.io/livin-dormancy-dashboard/)
+[![CI](https://github.com/Forlorn0X/livin-dormancy-dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Forlorn0X/livin-dormancy-dashboard/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](https://www.python.org/)
+[![Zero CDN](https://img.shields.io/badge/external%20requests-0-informational)](#how-it-works)
+
 > **Thesis:** Livin' by Mandiri dormancy is an **access problem**, not a feature problem.
 
 An auditable, zero-CDN, print-ready interactive dashboard diagnosing user inactivity on Livin' by Mandiri (`id.bmri.livin`) for the Billions Mini Case Competition 2026. Styled in a cobalt-and-white architectural blueprint aesthetic with diagonal hatching, crisp linework, and cursor-hover animations across every exhibit. The page opens in a full-viewport two-pane split: the left drafting canvas displays one interactive chart at a time (3D isometric funnel, segmented blueprint donut, severity bar matrix, stepped revenue waterfall, and phased Gantt roadmap) with edge arrows and a bottom exhibit index, while the right ice-blue rail holds key figures, clicked item breakdowns, and sources. A one-click `Full report` toggle expands all five exhibits with the full KPI header for vertical scrolling and four-page landscape PDF export. Every number is computed and verified by `build.py` from `data/coding.csv`, `data/assumptions.json`, and `data/irr_summary.json`. Any broken row, invalid score, layer mismatch, or financial reconciliation drift fails the build loudly.
@@ -9,6 +14,62 @@ An auditable, zero-CDN, print-ready interactive dashboard diagnosing user inacti
 ![Livin' dormancy dashboard cobalt blueprint full-viewport split view showing the 3D isometric Exhibit 01 Funnel on the left, minimal right arrow, and ice-blue information rail on the right](dashboard/preview/dashboard-hero.png)
 
 **Views:** [Interactive HTML dashboard](dashboard/livin_dormancy_dashboard.html) · [4-page executive PDF](dashboard/livin_dormancy_dashboard.pdf) · Previews: [Slide 01 3D Funnel](dashboard/preview/dashboard-hero.png) · [Slide 02 Blueprint Donut](dashboard/preview/deck-layers.png) · [Slide 03 C1 Pinned](dashboard/preview/deck-causes-pinned.png) · [Slide 04 Waterfall & Sources](dashboard/preview/deck-sources.png) · [Slide 05 Gantt Roadmap](dashboard/preview/deck-roadmap.png) · [Full View desktop](dashboard/preview/dashboard-desktop.png) · [Mobile 390px](dashboard/preview/dashboard-mobile.png) · [PDF Page 1](dashboard/preview/pdf-page1.png) · [PDF Page 2](dashboard/preview/pdf-page2.png) · [PDF Page 3](dashboard/preview/pdf-page3.png) · [PDF Page 4](dashboard/preview/pdf-page4.png)
+
+---
+
+## Screenshots
+
+| Exhibit 01: activation funnel | Exhibit 02: the three dormancy layers |
+|---|---|
+| ![Cobalt blueprint funnel showing 30.7M registered users, 18.5M active, and a 12.2M dormant gap](dashboard/preview/dashboard-hero.png) | ![Blueprint donut splitting 309 negative reviews into Gate 55.0%, Wall 28.2%, and Void 16.8%](dashboard/preview/deck-layers.png) |
+| **Exhibit 03: severity matrix, C1 pinned** | **Exhibit 04: revenue waterfall and sources** |
+| ![Severity matrix of twelve root causes with C1 login and OTP pinned at 9.8 out of 10](dashboard/preview/deck-causes-pinned.png) | ![Stepped revenue waterfall showing Bear Rp0.90T, Base Rp1.86T, and Bull Rp3.24T](dashboard/preview/deck-sources.png) |
+| **Exhibit 05: phased Gantt roadmap** | **Full report view (all five exhibits)** |
+| ![Phased Gantt roadmap with P0, P1, and P2 workstreams](dashboard/preview/deck-roadmap.png) | ![Full report view stacking all five exhibits with the KPI header](dashboard/preview/dashboard-desktop.png) |
+| **Mobile layout at 390 px** | **Four-page executive PDF** |
+| ![Mobile layout of the dashboard at 390 pixels wide](dashboard/preview/dashboard-mobile.png) | ![Page one of the four-page landscape PDF](dashboard/preview/pdf-page1.png) |
+
+---
+
+## How It Works
+
+The dashboard is a static page with no server, no database and no external requests. `build.py` reads three data files, runs eight hard checks, then writes the metrics and the HTML. The same page becomes the PDF and the GitHub Pages demo.
+
+```mermaid
+flowchart LR
+  A["Google Play reviews<br/>623 reviews, id.bmri.livin"] --> B["Single-label coding<br/>C1-C12 and Layer 1-3"]
+  B --> C["data/coding.csv"]
+  A --> D["Blinded 50-review audit<br/>Cohen's kappa"]
+  D --> E["data/irr_summary.json"]
+  F["data/assumptions.json<br/>audited AR 2024 inputs<br/>and labelled team estimates"] --> G["build.py<br/>8 hard gates"]
+  C --> G
+  E --> G
+  G --> H["data/summary_metrics.json"]
+  G --> I["dashboard HTML<br/>inline SVG, zero CDN"]
+  I --> J["4-page PDF and preview PNGs"]
+  I --> K["GitHub Pages demo"]
+```
+
+Every negative review gets exactly one primary cause, which maps to one of three dormancy layers. That split is the core finding:
+
+```mermaid
+flowchart TD
+  R["309 negative reviews<br/>1-2 stars, 23 Mar to 5 Aug 2026"] --> L1["Layer 1: The Gate<br/>55.0% - 170 reviews<br/>login and OTP deadlocks, crashes, update regressions, network errors"]
+  R --> L2["Layer 2: The Wall<br/>28.2% - 87 reviews<br/>failed transfers and QRIS, onboarding, card delivery, support, RPT-02 blocks"]
+  R --> L3["Layer 3: The Void<br/>16.8% - 52 reviews<br/>UX clutter, app weight, fees"]
+  L1 --> M["Access first:<br/>fix the gates before<br/>funding personalisation"]
+  L2 --> M
+  L3 --> M
+```
+
+Deployment is equally plain: a push runs the gates and the tests on Ubuntu and Windows, then publishes only the entry page, the dashboard and its PDF.
+
+```mermaid
+flowchart LR
+  P["git push to main"] --> CI["CI matrix<br/>Ubuntu and Windows<br/>gates, drift check, 20 tests"]
+  CI --> PG["Pages deploy<br/>index.html, dashboard HTML, PDF"]
+  PG --> LIVE["forlorn0x.github.io/livin-dormancy-dashboard"]
+```
 
 ---
 
