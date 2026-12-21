@@ -2,13 +2,13 @@
 
 > **Thesis:** Livin' by Mandiri dormancy is an **access problem**, not a feature problem.
 
-An auditable, zero-CDN, print-ready interactive dashboard diagnosing user inactivity on Livin' by Mandiri (`id.bmri.livin`) for the Billions Mini Case Competition 2026. The page opens in a full-viewport two-pane split: the left pane holds the unboxed chart with minimal right and left navigation arrows and a bottom exhibit index, while the right editorial rail holds the key figures, clicked item breakdown, and sources. A one-click `Full report` toggle expands all five exhibits with the full KPI header for vertical scrolling and four-page landscape PDF export. Every number is computed and verified by `build.py` from `data/coding.csv`, `data/assumptions.json`, and `data/irr_summary.json`. Any broken row, invalid score, layer mismatch, or financial reconciliation drift fails the build loudly.
+An auditable, zero-CDN, print-ready interactive dashboard diagnosing user inactivity on Livin' by Mandiri (`id.bmri.livin`) for the Billions Mini Case Competition 2026. Styled in a cobalt-and-white architectural blueprint aesthetic with diagonal hatching, crisp linework, and cursor-hover animations across every exhibit. The page opens in a full-viewport two-pane split: the left drafting canvas displays one interactive chart at a time (3D isometric funnel, segmented blueprint donut, severity bar matrix, stepped revenue waterfall, and phased Gantt roadmap) with edge arrows and a bottom exhibit index, while the right ice-blue rail holds key figures, clicked item breakdowns, and sources. A one-click `Full report` toggle expands all five exhibits with the full KPI header for vertical scrolling and four-page landscape PDF export. Every number is computed and verified by `build.py` from `data/coding.csv`, `data/assumptions.json`, and `data/irr_summary.json`. Any broken row, invalid score, layer mismatch, or financial reconciliation drift fails the build loudly.
 
 > **Live demo:** [forlorn0x.github.io/livin-dormancy-dashboard](https://forlorn0x.github.io/livin-dormancy-dashboard/). Published as a public demonstration on 2026-12-21.
 
-![Livin' dormancy dashboard full-viewport split view showing the unboxed Exhibit 01 Funnel chart on the left, minimal right arrow, and warm-stone editorial information rail on the right](dashboard/preview/dashboard-hero.png)
+![Livin' dormancy dashboard cobalt blueprint full-viewport split view showing the 3D isometric Exhibit 01 Funnel on the left, minimal right arrow, and ice-blue information rail on the right](dashboard/preview/dashboard-hero.png)
 
-**Views:** [Interactive HTML dashboard](dashboard/livin_dormancy_dashboard.html) · [4-page executive PDF](dashboard/livin_dormancy_dashboard.pdf) · Previews: [Deck Mode Slide 01](dashboard/preview/dashboard-hero.png) · [Deck Mode C1 Pinned](dashboard/preview/deck-causes-pinned.png) · [Deck Mode Sources Panel](dashboard/preview/deck-sources.png) · [Full View desktop](dashboard/preview/dashboard-desktop.png) · [Mobile 390px](dashboard/preview/dashboard-mobile.png) · [PDF Page 1](dashboard/preview/pdf-page1.png) · [PDF Page 2](dashboard/preview/pdf-page2.png) · [PDF Page 3](dashboard/preview/pdf-page3.png) · [PDF Page 4](dashboard/preview/pdf-page4.png)
+**Views:** [Interactive HTML dashboard](dashboard/livin_dormancy_dashboard.html) · [4-page executive PDF](dashboard/livin_dormancy_dashboard.pdf) · Previews: [Slide 01 3D Funnel](dashboard/preview/dashboard-hero.png) · [Slide 02 Blueprint Donut](dashboard/preview/deck-layers.png) · [Slide 03 C1 Pinned](dashboard/preview/deck-causes-pinned.png) · [Slide 04 Waterfall & Sources](dashboard/preview/deck-sources.png) · [Slide 05 Gantt Roadmap](dashboard/preview/deck-roadmap.png) · [Full View desktop](dashboard/preview/dashboard-desktop.png) · [Mobile 390px](dashboard/preview/dashboard-mobile.png) · [PDF Page 1](dashboard/preview/pdf-page1.png) · [PDF Page 2](dashboard/preview/pdf-page2.png) · [PDF Page 3](dashboard/preview/pdf-page3.png) · [PDF Page 4](dashboard/preview/pdf-page4.png)
 
 ---
 
@@ -54,7 +54,7 @@ Python 3.12 + pandas + pytest (no database server, no Node toolchain, no externa
 pip install -r requirements.txt
 python build.py --check-only      # Runs all 8 hard data & reconciliation gates
 python build.py                   # Validates data, writes data/summary_metrics.json & dashboard HTML
-python -m pytest tests -v         # Runs 11 data/gate tests + 8 Playwright browser tests (skipped cleanly if Playwright is not installed)
+python -m pytest tests -v         # Runs 11 data/gate tests + 9 Playwright browser tests (skipped cleanly if Playwright is not installed)
 ```
 
 To re-export the PDF and preview PNGs locally (requires local Chrome or Edge + `pymupdf` + `playwright`):
@@ -94,7 +94,7 @@ scripts/
   export_pdf_preview.py                 Headless Chrome/Edge PDF & PNG preview generator
 tests/
   test_build.py                         11-test TDD suite verifying gates pass on real data, pure LF output, and loud failures
-  test_interactive_deck.py              8 Playwright E2E behavioral tests for arrows, tabs, pinning, sources panel, scenarios, Full View, print parity, and mobile overflow
+  test_interactive_deck.py              9 Playwright E2E behavioral tests for arrows, tabs, hover sync, pinning, sources panel, scenarios, Full View, print parity, and mobile overflow
 .github/workflows/ci.yml                CI checks (Windows + Ubuntu) + gated GitHub Pages deploy
 ```
 

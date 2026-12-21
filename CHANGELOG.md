@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-22
+
+### Changed
+
+- **Cobalt-and-white architectural blueprint UI & charts (`build.py`, `dashboard/livin_dormancy_dashboard.html`):**
+  - Replaced warm editorial colors with a cohesive cobalt-and-white blueprint system (`#2246E6` electric cobalt, `#C8D4FA` periwinkle, `#F4F6FC` ice-blueprint rail, `#FFFFFF` 28px blueprint drafting grid canvas, fine 45-degree diagonal cobalt hatching, crisp technical strokes, uppercase monospace exhibit titles, and white cobalt-bordered telemetry tooltips).
+  - **Exhibit 01 (`#exhibit-funnel`):** Redesigned into a 3D isometric blueprint conversion funnel with elliptical frustum tiers, dotted left callout pills, a hatched right-side `12.2M` dormant gap bracket, and an electric cobalt `22.8M` recovery base cylinder.
+  - **Exhibit 02 (`#exhibit-layers`):** Redesigned into an annular-wedge blueprint segmented donut (`Gate 55.0%` solid cobalt, `Wall 28.2%` periwinkle, `Void 16.8%` diagonal hatch) with dotted elbow callout boxes and live center readout updates on hover.
+  - **Exhibit 03 (`#exhibit-severity`):** Restyled into a cobalt/periwinkle/hatched blueprint severity matrix with pulsing bar tip nodes and a live `pointer-events="none"` vertical dashed score drop-guide overlay.
+  - **Exhibit 04 (`#exhibit-cost`):** Redesigned into a vertical stepped blueprint revenue loss waterfall (`CASA Float`, `Fee Income`, `Ops Overhead`, `Total Loss`) with dotted step connectors and smooth vertical Bear/Base/Bull column morphing.
+  - **Exhibit 05 (`#exhibit-roadmap`):** Added a synchronized `M0`-`M24` blueprint phased Gantt schedule (`P0 Fix the Gate`, `P1 Build Bridge`, `P2 Deepen Habit`) with stepped phase-gate connectors above the execution table.
+  - **Cursor-hover animation system across all five exhibits:** Smooth tier elevation and marching dotted leader dashes on Exhibit 01; radial wedge pop-out and center metric preview synced with layer cards on Exhibit 02; bar slide, tip halo pulse, vertical score drop-line, and sibling dimming on Exhibit 03; vertical waterfall lift, connector flow, and formula-row sync on Exhibit 04; Gantt bar glide and roadmap-row sync on Exhibit 05 (all respecting `prefers-reduced-motion`).
+- **Tests & previews (`tests/test_interactive_deck.py`, `scripts/export_pdf_preview.py`, `dashboard/preview/`):**
+  - Added `test_hover_animations_and_cross_chart_sync_across_all_five_exhibits` (20 total passing tests: 11 unit/gate + 9 Playwright real-browser checks).
+  - Added `deck-layers.png` and `deck-roadmap.png` and refreshed all desktop, mobile, and 4-page blueprint PDF previews.
+
 ## [1.2.0] - 2026-12-21
 
 ### Changed

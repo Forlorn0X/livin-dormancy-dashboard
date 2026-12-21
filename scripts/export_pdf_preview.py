@@ -81,6 +81,13 @@ def main() -> None:
         page.screenshot(path=str(hero_png), full_page=False)
         print(f"Exported Deck hero preview: {hero_png}")
 
+        # Interactive Deck Mode — Slide 02 Blueprint Donut with hover state on Layer 2
+        page.locator('[data-slide="1"]').click()
+        page.wait_for_timeout(700)
+        layers_png = PREVIEW_DIR / "deck-layers.png"
+        page.screenshot(path=str(layers_png), full_page=False)
+        print(f"Exported Deck Layers preview: {layers_png}")
+
         # Interactive Deck Mode — Slide 03 Causes with C1 pinned
         page.locator('[data-slide="2"]').click()
         page.wait_for_timeout(850)
@@ -90,7 +97,7 @@ def main() -> None:
         page.screenshot(path=str(causes_png), full_page=False)
         print(f"Exported Deck C1-pinned preview: {causes_png}")
 
-        # Interactive Deck Mode — Slide 04 Rp1.86T Loss with Sources & Basis tab open
+        # Interactive Deck Mode — Slide 04 Rp1.86T Waterfall with Sources & Basis tab open
         page.locator("#btn-next-stage").click()
         page.wait_for_timeout(650)
         page.locator("#tab-panel-sources").click()
@@ -98,6 +105,15 @@ def main() -> None:
         sources_png = PREVIEW_DIR / "deck-sources.png"
         page.screenshot(path=str(sources_png), full_page=True)
         print(f"Exported Deck Sources preview: {sources_png}")
+
+        # Interactive Deck Mode — Slide 05 Roadmap Gantt
+        page.locator("#btn-next-stage").click()
+        page.wait_for_timeout(650)
+        page.locator("#tab-panel-info").click()
+        page.wait_for_timeout(200)
+        roadmap_png = PREVIEW_DIR / "deck-roadmap.png"
+        page.screenshot(path=str(roadmap_png), full_page=False)
+        print(f"Exported Deck Roadmap preview: {roadmap_png}")
 
         # Desktop Full View — All 5 exhibits stacked
         page.locator("#btn-view-full").click()

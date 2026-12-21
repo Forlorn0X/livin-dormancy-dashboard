@@ -26,6 +26,7 @@
 | **12** | **Refreshed Deck Mode previews, PDF & v1.1.0 docs** | Updated `scripts/export_pdf_preview.py`, regenerated `dashboard/livin_dormancy_dashboard.pdf` and `dashboard/preview/*.png` (including `deck-causes-pinned.png` and `deck-sources.png`), updated `README.md`, `CHANGELOG.md`, and `BUILD_LOG.md` | Confirmed 4-page 16:10 PDF parity and visually verified desktop, pinned C1, Sources panel, and 390px mobile renders. |
 | **13** | **v1.2.0 full-viewport two-pane editorial redesign** | Updated `build.py` (replaced boxed slide-deck chrome with `100dvh` two-pane split: pure white unboxed chart canvas on left ~68%, warm-stone `#F5F3EE` hairline info & sources rail on right ~32%, minimal circular edge arrows, Exhibit 04 desktop fit + de-badged provenance text), updated `tests/test_interactive_deck.py` (100vh fit + zero vertical clipping across all 5 slides), regenerated HTML, 4-page PDF, and previews, updated `README.md`, `CHANGELOG.md`, `BUILD_LOG.md` | Verified `build.py --check-only`, 0-byte LF drift check, 19/19 pytest + Playwright tests passing, and visually inspected Slide 01, Slide 03 C1 pinned, Slide 04 Sources, Mobile 390px, and PDF Page 1 & 3 renders. |
 | **14** | **Cross-OS CI drift fix & dev-team GitHub push plan** | Updated `.github/workflows/ci.yml` (replaced bash-only `$RUNNER_TEMP` expansion in drift check with shell-neutral Python `os.environ['RUNNER_TEMP']` so `windows-latest` PowerShell runners pass identically to `ubuntu-latest`), created `docs/GITHUB_PUSH_PLAN.md`, updated `BUILD_LOG.md` | Verified exact CI Python drift command locally on Windows PowerShell (0 bytes diff) and confirmed clean working tree with zero remote configured. |
+| **15** | **v1.3.0 cobalt-and-white architectural blueprint charts & cursor-hover animations** | Redesigned all 5 SVG charts in `build.py` (3D isometric conversion funnel, annular-wedge segmented donut with dotted elbow callouts, cobalt/periwinkle/hatched severity matrix with live vertical drop-guide overlay, vertical stepped revenue loss waterfall, and `M0`-`M24` phased Gantt schedule), switched UI palette to cobalt-and-white blueprint (`#2246E6`, `#C8D4FA`, `#F4F6FC`, 28px drafting grid), added synchronized cursor-hover animations across all 5 exhibits, added hover-sync Playwright E2E test (`tests/test_interactive_deck.py`), extended `scripts/export_pdf_preview.py` (`deck-layers.png`, `deck-roadmap.png`), regenerated HTML, 4-page PDF, previews, `README.md`, `CHANGELOG.md`, and `BUILD_LOG.md` | Verified `build.py --check-only`, 0-byte cross-OS LF drift check, 20/20 pytest + Playwright tests passing (including direct hover & slice/tier click checks and desktop zero-clipping across all 5 slides), and visually inspected all 5 exhibits, 390px mobile, and 4-page blueprint PDF. |
 
 ---
 
@@ -128,6 +129,28 @@ Local git commits have already been organized in clean, logical layers (or you c
 - `BUILD_LOG.md`
 
 *Suggested message:* `ci: make drift check shell-neutral across Windows and Linux and add GitHub push plan`
+
+### Commits 12–14 — Demo Publish & GitHub Pages Activation (Already on `origin/main`)
+- `a7aac4f`: `docs: refresh GitHub push plan to the current team handoff version`
+- `0a30c10`: `Publish demo: sanitize local paths, fix PDF link and footer, enable Pages deploy`
+- `f43f5c2`: `ci: trigger Pages deploy after enabling GitHub Actions source`
+
+### Commit 15 — Cobalt Blueprint UI, 5 Redesigned Charts & Cursor-Hover Animations (v1.3.0 — Ready to Push)
+- `build.py`
+- `dashboard/livin_dormancy_dashboard.html`
+- `tests/test_interactive_deck.py`
+
+*Suggested message:* `feat: redesign charts and UI in cobalt blueprint style with cursor-hover animations`
+
+### Commit 16 — Refreshed v1.3.0 Previews, Blueprint PDF & Synchronized Logs (Ready to Push)
+- `scripts/export_pdf_preview.py`
+- `dashboard/livin_dormancy_dashboard.pdf`
+- `dashboard/preview/*`
+- `README.md`
+- `CHANGELOG.md`
+- `BUILD_LOG.md`
+
+*Suggested message:* `docs: refresh v1.3.0 blueprint previews, PDF, README, changelog, and build log`
 
 ---
 
