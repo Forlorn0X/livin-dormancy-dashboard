@@ -15,7 +15,22 @@ An auditable, zero-CDN, print-ready interactive dashboard diagnosing user inacti
 
 **Views:** [Interactive HTML dashboard](dashboard/livin_dormancy_dashboard.html) · [4-page executive PDF](dashboard/livin_dormancy_dashboard.pdf) · Previews: [Slide 01 3D Funnel](dashboard/preview/dashboard-hero.png) · [Slide 02 Blueprint Donut](dashboard/preview/deck-layers.png) · [Slide 03 C1 Pinned](dashboard/preview/deck-causes-pinned.png) · [Slide 04 Waterfall & Sources](dashboard/preview/deck-sources.png) · [Slide 05 Gantt Roadmap](dashboard/preview/deck-roadmap.png) · [Full View desktop](dashboard/preview/dashboard-desktop.png) · [Mobile 390px](dashboard/preview/dashboard-mobile.png) · [PDF Page 1](dashboard/preview/pdf-page1.png) · [PDF Page 2](dashboard/preview/pdf-page2.png) · [PDF Page 3](dashboard/preview/pdf-page3.png) · [PDF Page 4](dashboard/preview/pdf-page4.png)
 
----
+## Exhibits at a Glance
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="dashboard/preview/dashboard-hero.png" width="440" alt="Exhibit 01: 3D isometric activation funnel"><br><b>01 · Activation funnel</b><br>Registered 30.7M vs ~18.5M active: a 12.2M dormant gap</td>
+    <td align="center" width="50%"><img src="dashboard/preview/deck-layers.png" width="440" alt="Exhibit 02: blueprint donut of dormancy layers"><br><b>02 · Dormancy layers</b><br>Gate 55.0% / Wall 28.2% / Void 16.8% of negative reviews</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="dashboard/preview/deck-causes-pinned.png" width="440" alt="Exhibit 03: severity matrix with C1 pinned"><br><b>03 · Severity matrix</b><br>12 root causes scored 0-10, with a pinned user quote</td>
+    <td align="center"><img src="dashboard/preview/deck-sources.png" width="440" alt="Exhibit 04: revenue loss waterfall with sources panel"><br><b>04 · Revenue loss waterfall</b><br>Rp1.86T/yr: CASA float 73.4%, fees 24.2%, ops 2.4%</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="dashboard/preview/deck-roadmap.png" width="440" alt="Exhibit 05: phased Gantt roadmap"><br><b>05 · Phased roadmap</b><br>Fix the Gate first, then build trust, then deepen habit</td>
+    <td align="center"><img src="dashboard/preview/dashboard-mobile.png" width="220" alt="Mobile 390px view"><br><b>Mobile · 390px</b><br>Stacks to one column with no horizontal overflow</td>
+  </tr>
+</table>
 
 ## Screenshots
 
@@ -149,6 +164,7 @@ dashboard/
 docs/
   CODING_RUBRIC.md                      Mutually exclusive C1-C12 primary coding rules
   SOURCES.md                            Full provenance register (Official / External / Derived / Estimate)
+  GITHUB_PUSH_PLAN.md                   The release/push plan kept with the repo
 scripts/
   export_coding.py                      Reproducible export of data/coding.csv from local JSON source
   compute_irr.py                        Computes IRR metrics and writes data/irr_audit_50.csv & JSON
