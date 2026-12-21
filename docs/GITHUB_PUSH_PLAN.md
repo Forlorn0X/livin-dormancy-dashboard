@@ -1,39 +1,39 @@
 # GitHub Push and Deployment Implementation Plan
 
 > [!IMPORTANT]
-> **Competition confidentiality guardrail:** Create the GitHub repository as **PRIVATE** first and keep it private until Billions Mini Case Competition 2026 rules allow public publishing. The GitHub Pages deployment job in [ci.yml](file:///C:/Users/picol/livin-dormancy-dashboard/.github/workflows/ci.yml) is already gated behind `vars.ENABLE_PAGES_DEPLOY == 'true'`, so pushing to a private repo will not publish a live site.
+> **Status (2026-12-21):** this plan has been executed. The repository was made public and the demo site published at https://forlorn0x.github.io/livin-dormancy-dashboard/ at the owner's direction. The historical note below records the original guardrail (keep private until Billions Mini Case Competition 2026 rules allow public publishing).
 
-**Local repository path:** `C:\Users\picol\livin-dormancy-dashboard`  
+**Repository:** `Forlorn0X/livin-dormancy-dashboard`  
 **Branch:** `main` (11 clean local commits, zero remote configured, working tree clean)  
 **Current release:** `v1.2.0`  
-**Repo copy of this plan:** [GITHUB_PUSH_PLAN.md](file:///C:/Users/picol/livin-dormancy-dashboard/docs/GITHUB_PUSH_PLAN.md)
+**Repo copy of this plan:** [GITHUB_PUSH_PLAN.md](docs/GITHUB_PUSH_PLAN.md)
 
 ---
 
 ## 1. Change Logs Already Saved in the Folder
 
-Every build step, verification run, and release change is logged inside `C:\Users\picol\livin-dormancy-dashboard`:
+Every build step, verification run, and release change is logged inside this repository:
 
 | File | What It Contains |
 |---|---|
-| [BUILD_LOG.md](file:///C:/Users/picol/livin-dormancy-dashboard/BUILD_LOG.md) | Chronological log of all 14 build steps, test outcomes, and the exact 11-commit push sequence |
-| [CHANGELOG.md](file:///C:/Users/picol/livin-dormancy-dashboard/CHANGELOG.md) | SemVer release notes for `v1.0.0`, `v1.1.0`, and `v1.2.0` |
-| [docs/SOURCES.md](file:///C:/Users/picol/livin-dormancy-dashboard/docs/SOURCES.md) | Source provenance register for every metric (`Official`, `External`, `Derived`, `Team Estimate`) |
-| [docs/CODING_RUBRIC.md](file:///C:/Users/picol/livin-dormancy-dashboard/docs/CODING_RUBRIC.md) | Mutually exclusive `C1`-`C12` coding rules for all 623 Google Play reviews |
-| [docs/GITHUB_PUSH_PLAN.md](file:///C:/Users/picol/livin-dormancy-dashboard/docs/GITHUB_PUSH_PLAN.md) | Copy of this dev-team handoff plan committed inside the repo |
-| [.github/workflows/ci.yml](file:///C:/Users/picol/livin-dormancy-dashboard/.github/workflows/ci.yml) | Cross-OS CI matrix (`ubuntu-latest` + `windows-latest`) and gated GitHub Pages deploy |
-| [.gitattributes](file:///C:/Users/picol/livin-dormancy-dashboard/.gitattributes) | Enforces LF line endings on generated HTML and JSON so cross-OS drift checks match |
+| [BUILD_LOG.md](BUILD_LOG.md) | Chronological log of all 14 build steps, test outcomes, and the exact 11-commit push sequence |
+| [CHANGELOG.md](CHANGELOG.md) | SemVer release notes for `v1.0.0`, `v1.1.0`, and `v1.2.0` |
+| [docs/SOURCES.md](docs/SOURCES.md) | Source provenance register for every metric (`Official`, `External`, `Derived`, `Team Estimate`) |
+| [docs/CODING_RUBRIC.md](docs/CODING_RUBRIC.md) | Mutually exclusive `C1`-`C12` coding rules for all 623 Google Play reviews |
+| [docs/GITHUB_PUSH_PLAN.md](docs/GITHUB_PUSH_PLAN.md) | Copy of this dev-team handoff plan committed inside the repo |
+| [.github/workflows/ci.yml](.github/workflows/ci.yml) | Cross-OS CI matrix (`ubuntu-latest` + `windows-latest`) and gated GitHub Pages deploy |
+| [.gitattributes](.gitattributes) | Enforces LF line endings on generated HTML and JSON so cross-OS drift checks match |
 
 ---
 
 ## 2. Phase 1: Pre-Push Verification (Local)
 
-Run these commands from `C:\Users\picol\livin-dormancy-dashboard` before attaching a remote.
+Run these commands from the repository root before attaching a remote.
 
 ### Verify git state and history
 
 ```powershell
-Set-Location 'C:\Users\picol\livin-dormancy-dashboard'
+Set-Location <path-to-repo>
 git status --short
 git branch -a
 git remote -v
@@ -63,7 +63,7 @@ Expected output:
 ### Privacy, secrets, and asset check
 
 - **Zero secrets or raw binaries:** No API keys, credentials, external CDNs, or raw competition binaries are committed.
-- **No Git LFS required:** Largest files are [livin_dormancy_dashboard.pdf](file:///C:/Users/picol/livin-dormancy-dashboard/dashboard/livin_dormancy_dashboard.pdf) (~244 KB) and [livin_dormancy_dashboard.html](file:///C:/Users/picol/livin-dormancy-dashboard/dashboard/livin_dormancy_dashboard.html) (~169 KB).
+- **No Git LFS required:** Largest files are [livin_dormancy_dashboard.pdf](dashboard/livin_dormancy_dashboard.pdf) (~244 KB) and [livin_dormancy_dashboard.html](dashboard/livin_dormancy_dashboard.html) (~169 KB).
 - **Path hygiene note:** Runtime files (`build.py`, `index.html`, `dashboard/livin_dormancy_dashboard.html`, `data/`, `.github/workflows/ci.yml`) contain zero local usernames or drive paths. Three provenance/helper files (`BUILD_LOG.md`, `docs/SOURCES.md` line 3, and `scripts/export_coding.py` lines 1 and 15) record local Windows source paths. They are safe for a private repo; review or generalize them before ever switching to public.
 - **Author identity:** Local commits use `Forlorn0X <369049787+Forlorn0X@users.noreply.github.com>`. If org policy requires a different identity for future commits, update `git config user.name` and `git config user.email` before committing new work.
 
@@ -110,7 +110,7 @@ flowchart LR
 Local `main` already separates configuration, data, validation gates, dashboard build, interactive deck v1.1, full-viewport layout v1.2, and CI/handoff into 11 atomic commits.
 
 ```powershell
-Set-Location 'C:\Users\picol\livin-dormancy-dashboard'
+Set-Location <path-to-repo>
 git remote add origin https://github.com/<OWNER-OR-ORG>/livin-dormancy-dashboard.git
 git remote -v
 git push -u origin main
@@ -167,7 +167,7 @@ Open the **Actions** tab after pushing `main`:
 
 Execute this phase only after Billions Mini Case Competition 2026 rules permit public release.
 
-1. *(Optional)* Complete 2-person human IRR in [irr_human_review_sheet.csv](file:///C:/Users/picol/livin-dormancy-dashboard/data/irr_human_review_sheet.csv), update `scripts/compute_irr.py`, and rebuild with `python build.py`.
+1. *(Optional)* Complete 2-person human IRR in [irr_human_review_sheet.csv](data/irr_human_review_sheet.csv), update `scripts/compute_irr.py`, and rebuild with `python build.py`.
 2. *(Optional)* Generalize local Windows paths in `BUILD_LOG.md`, `docs/SOURCES.md` (line 3), and `scripts/export_coding.py` (lines 1 and 15).
 3. Switch repository visibility from **Private** to **Public** (or enable private Pages on GitHub Team/Enterprise).
 4. In **Settings -> Pages -> Build and deployment**, set **Source** to **GitHub Actions**.

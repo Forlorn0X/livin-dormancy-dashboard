@@ -48,12 +48,12 @@ jobs:
       - name: Run pytest suite
         run: python -m pytest tests -q
 
-  # NOTE: Keep repository PRIVATE until Billions Mini Case Competition 2026 rules allow publishing.
-  # When ready to publish on GitHub Pages, enable Settings -> Pages -> Source: GitHub Actions.
+  # Public release (2026-12-21): the Pages source is set to GitHub Actions and this
+  # job publishes only index.html, .nojekyll, the dashboard HTML and its PDF.
   pages:
     name: Deploy dashboard to GitHub Pages
     needs: checks
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.ENABLE_PAGES_DEPLOY == 'true'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -4,7 +4,7 @@
 
 An auditable, zero-CDN, print-ready interactive dashboard diagnosing user inactivity on Livin' by Mandiri (`id.bmri.livin`) for the Billions Mini Case Competition 2026. The page opens in a full-viewport two-pane split: the left pane holds the unboxed chart with minimal right and left navigation arrows and a bottom exhibit index, while the right editorial rail holds the key figures, clicked item breakdown, and sources. A one-click `Full report` toggle expands all five exhibits with the full KPI header for vertical scrolling and four-page landscape PDF export. Every number is computed and verified by `build.py` from `data/coding.csv`, `data/assumptions.json`, and `data/irr_summary.json`. Any broken row, invalid score, layer mismatch, or financial reconciliation drift fails the build loudly.
 
-> **Confidentiality notice:** Keep this repository **private** until Billions Mini Case Competition 2026 rules permit public publishing. The GitHub Actions Pages deploy job is gated behind `vars.ENABLE_PAGES_DEPLOY == 'true'` so pushing to a private repo will not accidentally publish the site.
+> **Live demo:** [forlorn0x.github.io/livin-dormancy-dashboard](https://forlorn0x.github.io/livin-dormancy-dashboard/). Published as a public demonstration on 2026-12-21.
 
 ![Livin' dormancy dashboard full-viewport split view showing the unboxed Exhibit 01 Funnel chart on the left, minimal right arrow, and warm-stone editorial information rail on the right](dashboard/preview/dashboard-hero.png)
 
@@ -32,7 +32,7 @@ An auditable, zero-CDN, print-ready interactive dashboard diagnosing user inacti
 - **Inter-rater agreement (`data/irr_audit_50.csv`, `data/irr_summary.json`):** A stratified blind random sample of **50 negative reviews** (`seed = 2026`: 28 L1, 14 L2, 8 L3) was independently coded by a blinded second rater using only `docs/CODING_RUBRIC.md` and raw review text (zero access to `coding.csv`):
   - **3-Layer agreement (Gate / Wall / Void):** **94.0%** (`47/50`), **Cohen's κ = 0.899**
   - **12-Code exact agreement (`C1`–`C12`):** **88.0%** (`44/50`), **Cohen's κ = 0.842**
-  - **Human 2-person sign-off:** A clean blank rating sheet is staged at [`data/irr_human_review_sheet.csv`](data/irr_human_review_sheet.csv) for Faisal + a second human reviewer to complete human verification before external publication.
+  - **Human 2-person sign-off:** A clean blank rating sheet is staged at [`data/irr_human_review_sheet.csv`](data/irr_human_review_sheet.csv) for two independent human reviewers to complete before external citation.
 
 ---
 

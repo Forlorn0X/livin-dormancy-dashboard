@@ -1,6 +1,6 @@
 # Data Sources & Provenance Register
 
-Every figure on the Livin' Dormancy Dashboard carries an explicit provenance tag distinguishing **official audited filings**, **external research**, **primary review dataset**, **derived calculations**, and **team estimates**. Source binaries (`C:\HermesOBD\Billions\...`) are not committed to this repository; only structured, auditable CSV/JSON extracts live under `data/`.
+Every figure on the Livin' Dormancy Dashboard carries an explicit provenance tag distinguishing **official audited filings**, **external research**, **primary review dataset**, **derived calculations**, and **team estimates**. Source binaries (the local Billions case folder) are not committed to this repository; only structured, auditable CSV/JSON extracts live under `data/`.
 
 ## 1. Official Audited Filings
 

@@ -1,10 +1,10 @@
 # Build Log & GitHub Commit/Push Guide
 
-**Project folder:** `C:\Users\picol\livin-dormancy-dashboard`  
-**Built from:** `C:\Users\picol\Downloads\implementation_plan_billions_dashboard.md`  
-**Source data used (read-only):** `C:\HermesOBD\Billions\`  
+**Project folder:** `livin-dormancy-dashboard` (repo root)  
+**Built from:** the implementation plan (`implementation_plan_billions_dashboard.md`)  
+**Source data used (read-only):** the local Billions case folder (not committed)  
 **Build date:** 2026-12-21  
-**GitHub push status:** **NOT PUSHED** (per user instruction — local folder & local git history only, zero remote configured).
+**GitHub push status:** pushed to `Forlorn0X/livin-dormancy-dashboard` (the pre-push note in this log is historical).
 
 ---
 
@@ -12,7 +12,7 @@
 
 | Step | Action / Deliverable | Files Created or Modified | Verification / Notes |
 |---|---|---|---|
-| **01** | **Workspace scaffolding** inside `C:\Users\picol` | Created `C:\Users\picol\livin-dormancy-dashboard\` with subdirs `data/`, `dashboard/preview/`, `docs/`, `scripts/`, `tests/`, `.github/workflows/` | Verified directory tree clean; modeled on `C:\Users\picol\amrt-bbri-research` |
+| **01** | **Workspace scaffolding** inside the local workspace | Created the `livin-dormancy-dashboard` folder with subdirs `data/`, `dashboard/preview/`, `docs/`, `scripts/`, `tests/`, `.github/workflows/` | Verified directory tree clean; modeled on the amrt-bbri-research project |
 | **02** | **Coding rubric & primary-cause re-coding of all 623 reviews** | Created `docs/CODING_RUBRIC.md`, `scripts/export_coding.py`, `data/coding.csv` | Read all 309 negative (1–2★) reviews in `RESEARCH\livin_reviews.json` individually; assigned single mutually exclusive primary cause (`C1`–`C12`) + Layer (`1`/`2`/`3`). Result: **Layer 1 Gate 55.0% (170)**, **Layer 2 Wall 28.2% (87)**, **Layer 3 Void 16.8% (52)** (`sum = 100.0%`; `C1 = 37.2%` = 115 reviews). |
 | **03** | **Stratified 50-review blinded IRR audit** | Created `data/irr_human_review_sheet.csv`, `scripts/compute_irr.py`, `data/irr_audit_50.csv`, `data/irr_summary.json` | Stratified sample (`seed=2026`, n=50: 28 L1, 14 L2, 8 L3) rated blindly by an independent rater using only `docs/CODING_RUBRIC.md` + raw text. Result: **94.0% layer agreement (κ = 0.899)** and **88.0% 12-code exact agreement (κ = 0.842)**. All 6 disagreements logged row-by-row. Blank human sign-off sheet preserved at `data/irr_human_review_sheet.csv`. |
 | **04** | **Source-labeled assumptions & financial model reconciliation** | Created `data/assumptions.json`, `docs/SOURCES.md` | Extracted audited inputs from Bank Mandiri AR 2024 (pp. 28, 59, 76, 79, 308), Digital Banker Q1 2025, GrowthShareMatrix 2024, `Dormant_User_Revenue_Loss_Model.pdf`, `Proof_12M_Inactive_Users.pdf`, `Livin_CoPilot_Financial_Model_v4.xlsx`, and `research_data.json`. Reconciled Rp1.86T exact (`Rp1.8645T` = `Rp1.3683T` CASA + `Rp0.4520T` fees + `Rp0.0442T` ops = `3.38% ≈ 3.4%` of Rp55.1T FY24 profit). Documented the PDF quarterly-SMS roll-up (`Rp2.75B + Rp14.64B = Rp17.39B ≈ Rp17.4B`). |
@@ -134,7 +134,7 @@ Local git commits have already been organized in clean, logical layers (or you c
 ## 3. Exact Commands When You Decide to Push to GitHub
 
 ```powershell
-cd C:\Users\picol\livin-dormancy-dashboard
+cd <path-to-repo>
 
 # 1. Inspect the local commit history before pushing
 git log --oneline --stat

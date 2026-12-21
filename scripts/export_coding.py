@@ -1,4 +1,4 @@
-"""Generate data/coding.csv from C:\\HermesOBD\\Billions\\RESEARCH\\livin_reviews.json.
+"""Generate data/coding.csv from a local Google Play review export.
 
 Every 1-2 star review (n=309) has been individually read and assigned one mutually
 exclusive primary root cause (C1-C12) mapped to its dormancy layer (1=Gate, 2=Wall,
@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import csv
 import json
+import os
 from collections import Counter
 from pathlib import Path
 
-RAW_REVIEWS_PATH = Path(r"C:\HermesOBD\Billions\RESEARCH\livin_reviews.json")
+RAW_REVIEWS_PATH = Path(os.environ.get("LIVIN_REVIEWS_JSON", "RESEARCH/livin_reviews.json"))
 OUT_CSV_PATH = Path(__file__).resolve().parent.parent / "data" / "coding.csv"
 
 CAUSE_TO_LAYER: dict[str, int] = {
