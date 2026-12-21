@@ -6,33 +6,33 @@
   <title>Livin' dormancy is an access problem, not a feature problem — Bank Mandiri</title>
   <style>
     /* ==========================================================================
-       INSTITUTIONAL EDITORIAL DESIGN TOKENS — ZERO CDN, SELF-CONTAINED
-       Patterned after amrt-bbri-research institutional exhibit system
+       COBALT ARCHITECTURAL BLUEPRINT DESIGN TOKENS — ZERO CDN, SELF-CONTAINED
+       Blue + white drafting aesthetic with diagonal hatching & crisp linework
        ========================================================================== */
     :root {
-      --bg: #F7F6F2;
+      --bg: #F4F6FC;
       --surface: #FFFFFF;
-      --surface-subtle: #F2F0EA;
-      --ink: #14171A;
-      --ink-secondary: #3E454D;
-      --muted: #5C646C;
-      --rule: #DFDCD4;
-      --rule-strong: #14171A;
+      --surface-subtle: #EDF1FC;
+      --ink: #182138;
+      --ink-secondary: #39486B;
+      --muted: #617197;
+      --rule: #D6DFF2;
+      --rule-strong: #263B7A;
 
-      --navy: #0F3D6E;
-      --navy-mid: #2A629A;
-      --navy-soft: #EBF2F8;
-      --gate: #B33A2B;
-      --gate-soft: #F9EAEA;
-      --wall: #B57614;
-      --wall-soft: #FAF3E6;
-      --void: #0B5C59;
-      --void-soft: #E8F3F2;
+      --navy: #2246E6;
+      --navy-mid: #4B6BF5;
+      --navy-soft: #E9EFFE;
+      --gate: #2246E6;
+      --gate-soft: #EBF0FE;
+      --wall: #354D96;
+      --wall-soft: #EEF2FD;
+      --void: #566B9E;
+      --void-soft: #F5F7FE;
 
-      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+      --font-serif: "Cascadia Mono", "Consolas", "SFMono-Regular", ui-monospace, monospace;
       --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       --font-mono: "Cascadia Mono", "Consolas", "SFMono-Regular", ui-monospace, monospace;
-      --radius: 2px;
+      --radius: 3px;
       --nav-h: 50px;
     }
 
@@ -75,6 +75,10 @@
     :focus-visible {
       outline: 2px solid var(--navy);
       outline-offset: 2px;
+    }
+
+    svg [tabindex="0"]:focus:not(:focus-visible) {
+      outline: none;
     }
 
     .container {
@@ -357,15 +361,15 @@
       vertical-align: 0.5px;
     }
 
-    .origin-official { background: #E7EEF6; color: var(--navy); }
-    .origin-external { background: var(--surface-subtle); color: var(--ink-secondary); border: 1px solid var(--rule); }
-    .origin-derived  { background: var(--wall-soft); color: #8F5A08; }
-    .origin-estimate { background: var(--gate-soft); color: #9E2A1E; }
+    .origin-official { background: #E9EFFE; color: #2246E6; border: 1px solid #C6D4F8; }
+    .origin-external { background: #F4F6FC; color: #39486B; border: 1px solid #D6DFF2; }
+    .origin-derived  { background: #EEF2FD; color: #2B438E; border: 1px solid #C9D6F6; }
+    .origin-estimate { background: #FFFFFF; color: #4A5E91; border: 1px solid #B7C6EA; }
 
     /* ==========================================================================
-       FULL-VIEWPORT TWO-PANE EDITORIAL CANVAS (INTERACTIVE MODE)
-       Zero boxes around charts, zero top masthead clutter, zero slide-deck chrome.
-       Left 68% = pure white full-bleed chart canvas. Right 32% = warm editorial rail.
+       FULL-VIEWPORT TWO-PANE BLUEPRINT CANVAS (INTERACTIVE MODE)
+       Left 68% = crisp white drafting canvas with interactive hover animations.
+       Right 32% = ice-blueprint information & sources rail.
        ========================================================================== */
     body[data-view="deck"] {
       background: #FFFFFF;
@@ -401,9 +405,13 @@
       margin: 0;
     }
 
-    /* Left Plane: Pure white edge-to-edge chart canvas */
+    /* Left Plane: Pure white edge-to-edge blueprint drafting canvas */
     main[data-view="deck"] .chart-plane {
-      background: #FFFFFF;
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(34, 70, 230, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 70, 230, 0.032) 1px, transparent 1px);
+      background-size: 28px 28px;
       height: 100dvh;
       min-width: 0;
       display: flex;
@@ -507,65 +515,71 @@
     }
 
     main[data-view="deck"] .exhibit-kicker {
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.09em;
-      color: var(--muted);
-      margin-bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--navy);
+      margin-bottom: 5px;
     }
 
     main[data-view="deck"] .exhibit-title {
-      font-family: var(--font-serif);
-      font-size: clamp(1.5rem, 2.25vw, 2.05rem);
-      font-weight: 400;
-      line-height: 1.18;
-      letter-spacing: -0.02em;
+      font-family: var(--font-mono);
+      font-size: clamp(1.08rem, 1.55vw, 1.36rem);
+      font-weight: 700;
+      line-height: 1.24;
+      letter-spacing: 0.025em;
+      text-transform: uppercase;
       color: var(--ink);
       margin: 0 0 6px 0;
-      max-width: 34ch;
+      max-width: none;
     }
 
     main[data-view="deck"] .exhibit-sub {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
-      max-width: 72ch;
-      margin-bottom: 14px;
+      max-width: 76ch;
+      margin-bottom: 12px;
     }
 
     main[data-view="deck"] #exhibit-layers .layers-layout {
-      grid-template-columns: 270px minmax(0, 1fr);
-      gap: 32px;
+      grid-template-columns: minmax(300px, 1.08fr) minmax(0, 0.92fr);
+      gap: 28px;
     }
 
     main[data-view="deck"] #exhibit-layers .donut-svg {
-      max-width: 270px;
+      max-width: 400px;
     }
 
     main[data-view="deck"] #exhibit-layers .layer-item {
-      background: transparent;
+      background: rgba(255, 255, 255, 0.88);
       border-left-width: 3px;
-      border-top: none;
-      border-right: none;
-      border-bottom: 1px solid #ECE9E2;
+      border-top: 1px solid #E2E9F8;
+      border-right: 1px solid #E2E9F8;
+      border-bottom: 1px solid #E2E9F8;
+      border-radius: 3px;
       padding: 10px 12px 11px 14px;
     }
 
-    main[data-view="deck"] #exhibit-layers .layer-item:hover {
-      background: #FAF9F6;
+    main[data-view="deck"] #exhibit-layers .layer-item:hover,
+    main[data-view="deck"] #exhibit-layers .layer-item.is-hovered {
+      background: #F1F5FF;
+      border-color: #B4C6F5;
+      transform: translateX(4px);
     }
 
     main[data-view="deck"] #exhibit-layers .layer-item.is-selected {
-      background: #F4F7FA;
-      border-bottom-color: var(--navy);
+      background: #E9EFFE;
+      border-color: var(--navy);
     }
 
     main[data-view="deck"] #exhibit-layers .irr-strip {
-      background: transparent;
-      border-left: none;
-      border-top: 1px solid #ECE9E2;
-      padding: 10px 0 0;
+      background: rgba(244, 246, 252, 0.8);
+      border-left: 2px solid var(--navy);
+      border-top: 1px solid #DCE5F7;
+      padding: 9px 12px;
       margin-top: 14px;
-      color: var(--muted);
+      color: var(--ink-secondary);
     }
 
     main[data-view="deck"] #exhibit-cost .cost-inner {
@@ -586,12 +600,13 @@
         margin-bottom: 6px;
       }
       main[data-view="deck"] #exhibit-cost .chart-svg {
-        max-height: 224px;
+        max-height: 220px;
         width: auto;
         max-width: 100%;
       }
       main[data-view="deck"] #exhibit-cost .formula-table {
         font-size: 11px;
+        background: rgba(255, 255, 255, 0.92);
       }
       main[data-view="deck"] #exhibit-cost .formula-table th {
         padding: 5px 6px;
@@ -602,7 +617,7 @@
         line-height: 1.32;
       }
       main[data-view="deck"] #exhibit-cost .formula-table tr.total-row td {
-        background: #FAF9F6;
+        background: #F4F6FC;
       }
       main[data-view="deck"] #exhibit-cost .origin-pill {
         background: none;
@@ -616,10 +631,10 @@
 
     main[data-view="deck"] #exhibit-cost .seg-toggle {
       border: none;
-      border-bottom: 1px solid #E2DFD6;
+      border-bottom: 1px solid var(--rule);
       background: transparent;
       padding: 0;
-      gap: 14px;
+      gap: 16px;
       border-radius: 0;
     }
 
@@ -630,36 +645,53 @@
       border-radius: 0;
       box-shadow: none;
       background: transparent;
-      font-size: 11.5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
     }
 
     main[data-view="deck"] #exhibit-cost .seg-btn[aria-pressed="true"] {
-      color: var(--ink);
-      border-bottom-color: var(--ink);
+      color: var(--navy);
+      border-bottom-color: var(--navy);
       box-shadow: none;
       background: transparent;
     }
 
+    .gantt-wrap {
+      margin-bottom: 10px;
+    }
+
+    main[data-view="deck"] #exhibit-roadmap .gantt-wrap {
+      margin-bottom: 8px;
+    }
+
+    main[data-view="deck"] #exhibit-roadmap .bp-gantt-svg {
+      max-height: 120px;
+      width: auto;
+      max-width: 100%;
+    }
+
     main[data-view="deck"] #exhibit-roadmap .booktabs {
-      font-size: 12px;
+      font-size: 11.5px;
+      background: rgba(255, 255, 255, 0.92);
     }
 
     main[data-view="deck"] #exhibit-roadmap .booktabs thead th {
       background: transparent;
-      padding: 7px 10px;
+      padding: 5px 8px;
     }
 
     main[data-view="deck"] #exhibit-roadmap .booktabs tbody td {
-      padding: 6.5px 10px;
+      padding: 5px 8px;
+      line-height: 1.32;
     }
 
     main[data-view="deck"] #exhibit-roadmap .phase-cell {
-      width: 148px;
-      background: transparent;
+      width: 142px;
+      background: #F8FAFF;
     }
 
     main[data-view="deck"] #exhibit-roadmap .target-col {
-      width: 78px;
+      width: 76px;
       white-space: normal;
     }
 
@@ -680,7 +712,7 @@
       align-items: center;
       justify-content: center;
       font-family: var(--font-sans);
-      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
     }
 
     .stage-arrow svg {
@@ -698,16 +730,17 @@
       left: 12px;
       width: 34px;
       height: 34px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid #E5E2DA;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #C8D4F2;
       color: var(--muted);
-      opacity: 0.55;
+      opacity: 0.72;
     }
 
     .stage-arrow-prev:hover {
       opacity: 1;
-      border-color: var(--ink);
-      color: var(--ink);
+      border-color: var(--navy);
+      color: var(--navy);
+      box-shadow: 0 3px 10px rgba(34, 70, 230, 0.14);
     }
 
     .stage-arrow-prev:hover svg { transform: translateX(-1.5px); }
@@ -717,15 +750,16 @@
       width: 44px;
       height: 44px;
       background: #FFFFFF;
-      border: 1px solid #CFCAC0;
-      color: var(--ink);
-      box-shadow: 0 2px 10px rgba(20, 23, 26, 0.06);
+      border: 1.25px solid #9CB2EB;
+      color: var(--navy);
+      box-shadow: 0 4px 14px rgba(34, 70, 230, 0.12);
     }
 
     .stage-arrow-next:hover {
-      background: var(--ink);
-      border-color: var(--ink);
+      background: var(--navy);
+      border-color: var(--navy);
       color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(34, 70, 230, 0.28);
     }
 
     .stage-arrow-next:hover svg { transform: translateX(2px); }
@@ -743,7 +777,8 @@
       justify-content: space-between;
       gap: 16px;
       padding: 10px 52px 15px;
-      border-top: 1px solid #ECE9E2;
+      border-top: 1px solid var(--rule);
+      background: rgba(255, 255, 255, 0.92);
       flex-shrink: 0;
     }
 
@@ -761,11 +796,11 @@
     .deck-tab {
       appearance: none;
       border: none;
-      border-bottom: 1.5px solid transparent;
+      border-bottom: 2px solid transparent;
       background: transparent;
-      color: #82888E;
-      font-family: var(--font-sans);
-      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
       font-weight: 500;
       padding: 4px 0;
       cursor: pointer;
@@ -773,13 +808,13 @@
       transition: color 0.14s ease, border-color 0.14s ease;
     }
 
-    .deck-tab:hover { color: var(--ink); }
+    .deck-tab:hover { color: var(--navy); }
 
     .deck-tab.is-active,
     .deck-tab[aria-selected="true"] {
-      color: var(--ink);
-      font-weight: 600;
-      border-bottom-color: var(--ink);
+      color: var(--navy);
+      font-weight: 700;
+      border-bottom-color: var(--navy);
     }
 
     .deck-counter {
@@ -790,10 +825,10 @@
       flex-shrink: 0;
     }
 
-    /* Right Plane: Warm stone editorial information & sources rail */
+    /* Right Plane: Cool ice-blueprint editorial information & sources rail */
     .side-panel {
-      background: #F5F3EE;
-      border-left: 1px solid #E2DFD6;
+      background: #F4F6FC;
+      border-left: 1px solid var(--rule);
       height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -805,7 +840,7 @@
       display: flex;
       gap: 24px;
       padding: 18px 34px 0;
-      border-bottom: 1px solid #E2DFD6;
+      border-bottom: 1px solid var(--rule);
       flex-shrink: 0;
     }
 
@@ -816,9 +851,11 @@
       margin-bottom: -1px;
       background: transparent;
       color: var(--muted);
-      font-family: var(--font-sans);
-      font-size: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
       font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
       padding: 0 0 11px;
       cursor: pointer;
       display: inline-flex;
@@ -828,19 +865,19 @@
       transition: color 0.14s ease, border-color 0.14s ease;
     }
 
-    .side-tab:hover { color: var(--ink); }
+    .side-tab:hover { color: var(--navy); }
 
     .side-tab.is-active,
     .side-tab[aria-selected="true"] {
-      color: var(--ink);
-      border-bottom-color: var(--ink);
+      color: var(--navy);
+      border-bottom-color: var(--navy);
     }
 
     .tab-badge {
       font-family: var(--font-mono);
       font-size: 10.5px;
-      font-weight: 500;
-      color: var(--muted);
+      font-weight: 600;
+      color: var(--navy);
     }
 
     .side-panel-body {
@@ -860,11 +897,12 @@
     }
 
     .rail-kicker {
+      font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.09em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--navy);
     }
 
     .rail-reset {
@@ -872,8 +910,8 @@
       border: none;
       background: transparent;
       padding: 0;
-      font-family: var(--font-sans);
-      font-size: 11.5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 600;
       color: var(--navy);
       cursor: pointer;
@@ -884,11 +922,12 @@
     .rail-reset:hover { color: var(--ink); }
 
     .rail-metric {
-      font-size: clamp(1.85rem, 2.5vw, 2.3rem);
-      font-weight: 600;
+      font-family: var(--font-mono);
+      font-size: clamp(1.85rem, 2.4vw, 2.25rem);
+      font-weight: 700;
       line-height: 1.08;
       letter-spacing: -0.025em;
-      color: var(--ink);
+      color: var(--navy);
       margin-bottom: 4px;
     }
 
@@ -900,9 +939,9 @@
     }
 
     .rail-heading {
-      font-family: var(--font-serif);
-      font-size: 17px;
-      font-weight: 400;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 700;
       line-height: 1.3;
       color: var(--ink);
       margin: 0 0 8px 0;
@@ -915,9 +954,9 @@
       margin: 0 0 18px 0;
     }
 
-    /* Editorial hairline key-figure ledger (zero boxes, zero bullet dots) */
+    /* Blueprint hairline key-figure ledger */
     .rail-ledger {
-      border-top: 1px solid var(--ink);
+      border-top: 1.5px solid var(--rule-strong);
       margin-bottom: 16px;
     }
 
@@ -927,7 +966,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 9px 0;
-      border-bottom: 1px solid #E2DFD6;
+      border-bottom: 1px solid var(--rule);
     }
 
     .rail-ledger-l {
@@ -944,7 +983,8 @@
     }
 
     .rail-ledger-v {
-      font-size: 13px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--ink);
       white-space: nowrap;
@@ -955,12 +995,12 @@
       margin: 0 0 16px 0;
       padding: 0;
       list-style: none;
-      border-top: 1px solid #E2DFD6;
+      border-top: 1px solid var(--rule);
     }
 
     .rail-list li {
       padding: 7.5px 0;
-      border-bottom: 1px solid #E2DFD6;
+      border-bottom: 1px solid var(--rule);
       font-size: 12px;
       line-height: 1.46;
       color: var(--ink-secondary);
@@ -968,14 +1008,15 @@
 
     .rail-quote {
       margin: 4px 0 16px;
-      padding: 2px 0 2px 14px;
-      border-left: 2px solid var(--gate);
+      padding: 6px 0 6px 14px;
+      border-left: 2.5px solid var(--navy);
+      background: rgba(255, 255, 255, 0.55);
     }
 
     .rail-quote p {
       margin: 0 0 5px;
-      font-family: var(--font-serif);
-      font-size: 13px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
       font-style: italic;
       line-height: 1.48;
       color: var(--ink);
@@ -991,19 +1032,20 @@
     .rail-cue {
       margin: auto 0 0;
       padding-top: 12px;
-      font-size: 11px;
-      color: #82888E;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--muted);
     }
 
-    /* Clean hairline Sources ledger (zero cards, zero badge confetti) */
+    /* Clean hairline Sources ledger */
     .rail-sources {
-      border-top: 1px solid var(--ink);
+      border-top: 1.5px solid var(--rule-strong);
       margin-bottom: 18px;
     }
 
     .rail-source-row {
       padding: 10px 0;
-      border-bottom: 1px solid #E2DFD6;
+      border-bottom: 1px solid var(--rule);
     }
 
     .rail-source-top {
@@ -1022,9 +1064,10 @@
     }
 
     .rail-source-val {
-      font-size: 11.5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 700;
-      color: var(--ink);
+      color: var(--navy);
       white-space: nowrap;
       text-align: right;
     }
@@ -1036,30 +1079,32 @@
     }
 
     .rail-origin {
+      font-family: var(--font-mono);
       font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
 
-    .rail-origin.origin-official { color: var(--navy); background: none; padding: 0; border: none; }
-    .rail-origin.origin-external { color: var(--ink-secondary); background: none; padding: 0; border: none; }
-    .rail-origin.origin-derived  { color: #8F5A08; background: none; padding: 0; border: none; }
-    .rail-origin.origin-estimate { color: #9E2A1E; background: none; padding: 0; border: none; }
+    .rail-origin.origin-official { color: #2246E6; background: none; padding: 0; border: none; }
+    .rail-origin.origin-external { color: #39486B; background: none; padding: 0; border: none; }
+    .rail-origin.origin-derived  { color: #2E4DA8; background: none; padding: 0; border: none; }
+    .rail-origin.origin-estimate { color: #53669A; background: none; padding: 0; border: none; }
 
     .rail-caveats {
       padding-top: 12px;
-      border-top: 1px solid #DCD8CE;
+      border-top: 1px solid var(--rule);
       font-size: 11.5px;
       color: var(--ink-secondary);
     }
 
     .rail-caveats-title {
+      font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--navy);
       margin-bottom: 6px;
     }
 
@@ -1080,9 +1125,9 @@
       justify-content: space-between;
       gap: 12px;
       padding: 13px 34px;
-      border-top: 1px solid #E2DFD6;
+      border-top: 1px solid var(--rule);
       flex-shrink: 0;
-      background: #F5F3EE;
+      background: #F4F6FC;
     }
 
     .rail-nav-btn {
@@ -1090,10 +1135,10 @@
       border: none;
       background: transparent;
       padding: 4px 0;
-      font-family: var(--font-sans);
-      font-size: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
       font-weight: 600;
-      color: var(--ink);
+      color: var(--navy);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -1102,12 +1147,12 @@
     }
 
     .rail-nav-btn.is-prev { color: var(--muted); font-weight: 500; }
-    .rail-nav-btn:hover { color: var(--navy); }
+    .rail-nav-btn:hover { color: #1631B5; }
     .rail-nav-btn.is-next:hover .rail-arrow-glyph { transform: translateX(3px); }
     .rail-arrow-glyph { display: inline-block; transition: transform 0.14s ease; }
 
     /* ==========================================================================
-       RESTRAINED, MOTIVATED CHART & SLIDE ANIMATIONS
+       ARCHITECTURAL BLUEPRINT SVG & CURSOR-HOVER ANIMATION SYSTEM
        ========================================================================== */
     @keyframes slideEnterNext {
       from { opacity: 0; transform: translateX(14px); }
@@ -1122,6 +1167,30 @@
     @keyframes barGrowX {
       from { transform: scaleX(0); opacity: 0.35; }
       to   { transform: scaleX(1); opacity: 1; }
+    }
+
+    @keyframes tierDropIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes wedgePopIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes wfGrowY {
+      from { transform: scaleY(0); opacity: 0.3; }
+      to   { transform: scaleY(1); opacity: 1; }
+    }
+
+    @keyframes bpDashFlow {
+      to { stroke-dashoffset: -16; }
+    }
+
+    @keyframes haloPulse {
+      0%, 100% { r: 6.5px; opacity: 0.32; }
+      50% { r: 9.5px; opacity: 0.12; }
     }
 
     main[data-view="deck"] .exhibit.anim-enter-next {
@@ -1139,8 +1208,289 @@
       animation-delay: calc(var(--bar-i, 0) * 35ms);
     }
 
+    main[data-view="deck"] .exhibit.is-active-slide.is-animating .anim-tier {
+      animation: tierDropIn 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--bar-i, 0) * 65ms);
+    }
+
+    main[data-view="deck"] .exhibit.is-active-slide.is-animating .anim-wf {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: wfGrowY 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--bar-i, 0) * 70ms);
+    }
+
+    .bp-donut-wedge.is-entering .bp-wedge-body {
+      transform-origin: 192px 130px;
+      animation: wedgePopIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--bar-i, 0) * 80ms);
+    }
+
+    /* Shared Blueprint Leader Lines, Dots & Callout Pills */
+    .bp-leader {
+      stroke: #7F93C6;
+      stroke-width: 1.1;
+      stroke-dasharray: 2.5 2.5;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+
+    .bp-dot {
+      fill: #FFFFFF;
+      stroke: #2246E6;
+      stroke-width: 1.5;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), fill 0.18s ease;
+    }
+
+    .bp-micro-lbl {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      fill: #5B6E9E;
+    }
+
+    .bp-pill-bg, .bp-callout-box {
+      fill: #FFFFFF;
+      stroke: #A7B9E6;
+      stroke-width: 1.1;
+      transition: fill 0.18s ease, stroke 0.18s ease, filter 0.18s ease;
+    }
+
+    .bp-pill-bg.bp-pill-tint { fill: #EBF0FE; stroke: #6C86DF; }
+    .bp-pill-bg.bp-pill-solid { fill: #2246E6; stroke: #1631B5; }
+
+    .bp-pill-txt, .bp-callout-txt {
+      font-family: var(--font-mono);
+      font-size: 9.8px;
+      font-weight: 700;
+      fill: #182138;
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      transition: fill 0.18s ease;
+    }
+
+    .bp-pill-txt.bp-pill-txt-solid { fill: #FFFFFF; }
+
+    /* CHART 1: 3D Blueprint Conversion Funnel Hover Animations */
+    .bp-funnel-tier {
+      cursor: pointer;
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, filter 0.24s ease;
+    }
+
+    .bp-funnel-svg:has(.bp-funnel-tier:hover) .bp-funnel-tier:not(:hover) {
+      opacity: 0.52;
+    }
+
+    .bp-funnel-tier:hover,
+    .bp-funnel-tier.is-selected {
+      transform: translateY(-5px);
+      filter: drop-shadow(0 8px 14px rgba(34, 70, 230, 0.18));
+    }
+
+    .bp-funnel-tier:hover .bp-pill-bg,
+    .bp-funnel-tier.is-selected .bp-pill-bg {
+      fill: #2246E6;
+      stroke: #1631B5;
+    }
+
+    .bp-funnel-tier:hover .bp-pill-txt,
+    .bp-funnel-tier.is-selected .bp-pill-txt {
+      fill: #FFFFFF;
+    }
+
+    .bp-funnel-tier:hover .bp-leader,
+    .bp-funnel-tier.is-selected .bp-leader {
+      stroke: #2246E6;
+      stroke-width: 1.5;
+      animation: bpDashFlow 0.75s linear infinite;
+    }
+
+    .bp-funnel-tier:hover .bp-dot,
+    .bp-funnel-tier.is-selected .bp-dot {
+      fill: #2246E6;
+      transform: scale(1.45);
+    }
+
+    /* CHART 2: Blueprint Segmented Donut Radial Pop-Out Hover Animations */
+    .bp-donut-wedge {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .bp-donut-wedge .bp-wedge-body {
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), filter 0.24s ease;
+    }
+
+    .donut-svg.has-hover .bp-donut-wedge:not(.is-hovered),
+    .donut-svg.has-selection:not(.has-hover) .bp-donut-wedge:not(.is-selected) {
+      opacity: 0.42;
+    }
+
+    .bp-donut-wedge:hover .bp-wedge-body,
+    .bp-donut-wedge.is-hovered .bp-wedge-body,
+    .bp-donut-wedge.is-selected .bp-wedge-body {
+      transform: translate(var(--pop-x, 0px), var(--pop-y, 0px));
+      filter: drop-shadow(0 6px 12px rgba(34, 70, 230, 0.22));
+    }
+
+    .bp-donut-wedge:hover .bp-leader,
+    .bp-donut-wedge.is-hovered .bp-leader,
+    .bp-donut-wedge.is-selected .bp-leader {
+      stroke: #2246E6;
+      stroke-width: 1.5;
+      animation: bpDashFlow 0.75s linear infinite;
+    }
+
+    .bp-donut-wedge:hover .bp-callout-box,
+    .bp-donut-wedge.is-hovered .bp-callout-box,
+    .bp-donut-wedge.is-selected .bp-callout-box {
+      fill: #2246E6;
+      stroke: #1631B5;
+    }
+
+    .bp-donut-wedge:hover .bp-callout-txt,
+    .bp-donut-wedge.is-hovered .bp-callout-txt,
+    .bp-donut-wedge.is-selected .bp-callout-txt {
+      fill: #FFFFFF;
+    }
+
+    .bp-donut-wedge:hover .bp-dot,
+    .bp-donut-wedge.is-hovered .bp-dot,
+    .bp-donut-wedge.is-selected .bp-dot {
+      fill: #2246E6;
+      transform: scale(1.4);
+    }
+
+    /* CHART 3: Blueprint Severity Bar Matrix Hover Animations */
+    .bp-sev-row {
+      transition: opacity 0.18s ease;
+    }
+
+    .bp-sev-svg:has(.bp-sev-row:hover) .bp-sev-row:not(:hover) {
+      opacity: 0.46;
+    }
+
+    .bp-bar-shift {
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease;
+    }
+
+    .bp-sev-row:hover .bp-bar-shift,
+    .bp-sev-row.is-selected .bp-bar-shift {
+      transform: translateX(4px);
+      filter: drop-shadow(0 3px 8px rgba(34, 70, 230, 0.2));
+    }
+
+    .bar-drop-guide {
+      stroke: #2246E6;
+      stroke-width: 1.25;
+      stroke-dasharray: 3 3;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease;
+    }
+
+    .bar-drop-guide.is-active {
+      opacity: 0.85;
+      animation: bpDashFlow 0.75s linear infinite;
+    }
+
+    .bar-tip-dot {
+      fill: #FFFFFF;
+      stroke: #2246E6;
+      stroke-width: 1.6;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+
+    .bar-tip-halo {
+      fill: #2246E6;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .bp-sev-row:hover .bar-tip-dot,
+    .bp-sev-row.is-selected .bar-tip-dot {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+
+    .bp-sev-row:hover .bar-tip-halo,
+    .bp-sev-row.is-selected .bar-tip-halo {
+      animation: haloPulse 1.3s ease-in-out infinite;
+    }
+
+    /* CHART 4: Blueprint Revenue Loss Waterfall Hover & Morph Animations */
     .cost-bar {
-      transition: width 360ms cubic-bezier(0.16, 1, 0.3, 1), x 360ms cubic-bezier(0.16, 1, 0.3, 1);
+      transition: y 380ms cubic-bezier(0.16, 1, 0.3, 1), height 380ms cubic-bezier(0.16, 1, 0.3, 1), filter 200ms ease;
+    }
+
+    .wf-conn {
+      stroke: #7F93C6;
+      stroke-width: 1.1;
+      stroke-dasharray: 3 3;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+
+    .bp-wf-svg.has-hover .wf-conn,
+    .bp-wf-svg:has(.bp-wf-col:hover) .wf-conn {
+      stroke: #2246E6;
+      stroke-width: 1.4;
+      animation: bpDashFlow 0.75s linear infinite;
+    }
+
+    .wf-hit { fill: transparent; cursor: pointer; }
+    .wf-lift { transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease; }
+    .bp-wf-col { cursor: pointer; transition: opacity 0.18s ease; }
+
+    .bp-wf-svg:has(.bp-wf-col:hover) .bp-wf-col:not(:hover),
+    .bp-wf-svg.has-hover .bp-wf-col:not(.is-hovered) {
+      opacity: 0.52;
+    }
+
+    .bp-wf-col:hover .wf-lift,
+    .bp-wf-col.is-hovered .wf-lift,
+    .bp-wf-col.is-selected .wf-lift {
+      transform: translateY(-5px);
+      filter: drop-shadow(0 8px 14px rgba(34, 70, 230, 0.22));
+    }
+
+    .formula-table tr.cost-table-row.is-hovered td {
+      background: #EDF2FE;
+    }
+
+    /* CHART 5: Blueprint Phased Gantt Schedule Hover Animations */
+    .bp-gantt-row {
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+
+    .bp-gantt-svg:has(.bp-gantt-row:hover) .bp-gantt-row:not(:hover),
+    .bp-gantt-svg.has-hover .bp-gantt-row:not(.is-hovered) {
+      opacity: 0.5;
+    }
+
+    .bp-gantt-row:hover .bp-bar-shift,
+    .bp-gantt-row.is-hovered .bp-bar-shift,
+    .bp-gantt-row.is-selected .bp-bar-shift {
+      transform: translateX(4px);
+      filter: drop-shadow(0 4px 10px rgba(34, 70, 230, 0.22));
+    }
+
+    .bp-gantt-svg:has(.bp-gantt-row:hover) .gantt-conn,
+    .bp-gantt-svg.has-hover .gantt-conn {
+      stroke: #2246E6;
+      stroke-width: 1.5;
+      animation: bpDashFlow 0.75s linear infinite;
+    }
+
+    .roadmap-phase-group.is-hovered td:not(.phase-cell) {
+      background: #EDF2FE;
     }
 
     /* ==========================================================================
@@ -1251,28 +1601,26 @@
     .svg-zone-lbl { fill: var(--muted); font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; }
 
     .hover-row { cursor: pointer; }
-    .hover-row .row-bg { fill: transparent; stroke: transparent; stroke-width: 1; transition: fill 0.12s ease, stroke 0.12s ease; }
-    .hover-row:hover .row-bg { fill: var(--surface-subtle); }
-    .hover-row.is-selected .row-bg { fill: var(--navy-soft); stroke: var(--navy); stroke-width: 1; }
+    .hover-row .row-bg { fill: transparent; stroke: transparent; stroke-width: 1; transition: fill 0.15s ease, stroke 0.15s ease; }
+    .hover-row:hover .row-bg,
+    .hover-row.is-hovered .row-bg { fill: #EDF2FE; stroke: #B8C8F2; }
+    .hover-row.is-selected .row-bg { fill: #E6EEFE; stroke: var(--navy); stroke-width: 1.1; }
 
-    .donut-seg { cursor: pointer; pointer-events: stroke; transition: opacity 0.15s ease, stroke-width 0.15s ease; }
-    .donut-seg:hover { opacity: 0.86; }
-    .donut-svg.has-selection .donut-seg { opacity: 0.42; }
-    .donut-svg.has-selection .donut-seg.is-selected { opacity: 1; stroke-width: 34; }
+    .donut-seg { cursor: pointer; transition: opacity 0.2s ease; }
 
     /* ==========================================================================
-       EXHIBIT 02 · DONUT + 3-LAYER DIAGNOSTIC STACK
+       EXHIBIT 02 · BLUEPRINT DONUT + 3-LAYER DIAGNOSTIC STACK
        ========================================================================== */
     .layers-layout {
       display: grid;
-      grid-template-columns: 205px minmax(0, 1fr);
-      gap: 16px;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 18px;
       align-items: center;
       flex: 1;
     }
 
     .donut-svg {
-      max-width: 205px;
+      max-width: 270px;
       margin: 0 auto;
     }
 
@@ -1529,9 +1877,9 @@
       background: var(--bg);
     }
 
-    .phase-cell.phase-p0 { border-left-color: var(--gate); background: #FCF7F7; }
-    .phase-cell.phase-p1 { border-left-color: var(--wall); background: #FCF9F2; }
-    .phase-cell.phase-p2 { border-left-color: var(--void); background: #F4F9F9; }
+    .phase-cell.phase-p0 { border-left-color: #2246E6; background: #EDF2FE; }
+    .phase-cell.phase-p1 { border-left-color: #5C77D6; background: #F4F7FE; }
+    .phase-cell.phase-p2 { border-left-color: #9FB2E6; background: #FAFBFD; }
 
     .phase-tag {
       display: block;
@@ -1610,50 +1958,57 @@
     }
 
     /* ==========================================================================
-       FLOATING TOOLTIP
+       FLOATING BLUEPRINT TELEMETRY TOOLTIP
        ========================================================================== */
     .chart-tooltip {
       position: fixed;
       z-index: 100;
       pointer-events: none;
-      background: var(--ink);
-      color: var(--surface);
-      padding: 9px 12px;
-      border-radius: var(--radius);
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1.5px solid var(--navy);
+      box-shadow: 0 10px 24px rgba(34, 70, 230, 0.16);
+      padding: 10px 13px;
+      border-radius: 4px;
       font-size: 11.5px;
       line-height: 1.45;
-      max-width: 310px;
+      max-width: 315px;
       opacity: 0;
-      transform: translateY(4px);
-      transition: opacity 0.1s ease, transform 0.1s ease;
+      transform: translateY(5px) scale(0.98);
+      transition: opacity 0.12s ease, transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .chart-tooltip.is-visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
 
     .tt-head {
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 700;
-      margin-bottom: 4px;
-      padding-bottom: 3px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--rule);
     }
 
     .tt-row {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      color: #DFDCD4;
+      color: var(--muted);
     }
 
-    .tt-row b { color: #FFFFFF; font-weight: 600; text-align: right; }
+    .tt-row b { color: var(--ink); font-family: var(--font-mono); font-weight: 700; text-align: right; }
     .tt-note {
-      margin-top: 5px;
-      padding-top: 4px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--rule);
       font-size: 10.5px;
-      color: #D2D7DC;
+      color: var(--ink-secondary);
       font-style: italic;
     }
 
@@ -1723,7 +2078,7 @@
       .side-panel {
         height: auto;
         border-left: none;
-        border-top: 1px solid #E2DFD6;
+        border-top: 1px solid var(--rule);
         overflow: visible;
       }
       .side-panel-tabs {
@@ -1850,14 +2205,16 @@
         margin-bottom: 0 !important;
       }
       main[data-view="deck"] #exhibit-layers .layers-layout {
-        grid-template-columns: 205px minmax(0, 1fr) !important;
-        gap: 16px !important;
+        grid-template-columns: 250px minmax(0, 1fr) !important;
+        gap: 14px !important;
       }
       main[data-view="deck"] #exhibit-layers .donut-svg {
-        max-width: 205px !important;
+        max-width: 250px !important;
       }
       main[data-view="deck"] #exhibit-layers .layer-item {
         background: var(--bg) !important;
+        border-top: none !important;
+        border-right: none !important;
         border-bottom: none !important;
         padding: 6px 9px !important;
       }
@@ -1880,13 +2237,14 @@
         grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr) !important;
         gap: 20px !important;
       }
+      main[data-view="deck"] #exhibit-roadmap .gantt-wrap { display: none !important; }
       main[data-view="deck"] #exhibit-roadmap .phase-cell { width: 175px !important; background: var(--bg) !important; }
-      main[data-view="deck"] #exhibit-roadmap .phase-cell.phase-p0 { background: #FCF7F7 !important; }
-      main[data-view="deck"] #exhibit-roadmap .phase-cell.phase-p1 { background: #FCF9F2 !important; }
-      main[data-view="deck"] #exhibit-roadmap .phase-cell.phase-p2 { background: #F4F9F9 !important; }
+      main[data-view="deck"] #exhibit-roadmap .phase-cell.phase-p0 { background: #EDF2FE !important; }
+      main[data-view="deck"] #exhibit-roadmap .phase-cell.phase-p1 { background: #F4F7FE !important; }
+      main[data-view="deck"] #exhibit-roadmap .phase-cell.phase-p2 { background: #FAFBFD !important; }
       main[data-view="deck"] #exhibit-roadmap .target-col { width: 90px !important; white-space: nowrap !important; }
       main[data-view="deck"] #exhibit-roadmap .kpi-col { width: 220px !important; }
-      .anim-bar, .donut-seg, .cost-bar {
+      .anim-bar, .anim-tier, .anim-wf, .donut-seg, .bp-wedge-body, .cost-bar {
         animation: none !important;
         transition: none !important;
         transform: none !important;
@@ -2038,87 +2396,98 @@
                 </div>
               </div>
               <div class="legend">
-                <span class="legend-item"><i class="swatch" style="background:#0F3D6E;"></i>Registered (Q1 25)</span>
-                <span class="legend-item"><i class="swatch" style="background:#2A629A;"></i>Active MAU (2024)</span>
-                <span class="legend-item"><i class="swatch" style="background:#F9EAEA; border:1px solid #B33A2B;"></i>Dormant gap (12.2M)</span>
-                <span class="legend-item"><i class="swatch" style="background:#0B5C59;"></i>Target recovery (+4.3M)</span>
+                <span class="legend-item"><i class="swatch" style="background:repeating-linear-gradient(45deg,#F7F9FF,#F7F9FF 2px,#A7B8EB 2px,#A7B8EB 3px); border:1px solid #3B5298;"></i>Registered / AR24 floor</span>
+                <span class="legend-item"><i class="swatch" style="background:#C8D4FA; border:1px solid #2D4696;"></i>Active MAU (~18.5M)</span>
+                <span class="legend-item"><i class="swatch" style="background:#EEF3FF; border:1px solid #2246E6;"></i>Dormant gap (12.2M)</span>
+                <span class="legend-item"><i class="swatch" style="background:#2246E6; border:1px solid #1631B5;"></i>Target recovery (+4.3M)</span>
               </div>
               <div class="chart-wrap">
-                <svg class="chart-svg" viewBox="0 0 600 286" role="img" aria-label="Livin activation funnel showing 30.7M registered users, 18.5M MAU, and 12.2M dormant gap">
+                <svg class="chart-svg bp-svg bp-funnel-svg" viewBox="0 0 660 304" role="img" aria-label="3D blueprint activation funnel showing 30.7M registered users, 18.5M MAU, 12.2M dormant gap, 14.87M AR24 floor, and 22.8M post-fix target">
   <defs>
-    <pattern id="hatch-dormant" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-      <rect width="7" height="7" fill="#F9EAEA"/>
-      <line x1="0" y1="0" x2="0" y2="7" stroke="#D78E86" stroke-width="1.4"/>
+    <pattern id="fn-hatch-light" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#F7F9FF"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#A7B8EB" stroke-width="1"/>
+    </pattern>
+    <pattern id="fn-hatch-mid" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#D4DFFA"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#7A94E3" stroke-width="1"/>
+    </pattern>
+    <pattern id="fn-hatch-gap" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="5" fill="#EEF3FF"/>
+      <line x1="0" y1="0" x2="0" y2="5" stroke="#2246E6" stroke-width="0.9" stroke-opacity="0.38"/>
     </pattern>
   </defs>
 
-  <!-- Subtle vertical scale gridlines -->
-  <line x1="152.0" y1="16" x2="152.0" y2="254" stroke="#14171A" stroke-width="1"/>
-  <line x1="277.1" y1="16" x2="277.1" y2="254" stroke="#E8E5DD" stroke-width="1"/>
-  <line x1="402.2" y1="16" x2="402.2" y2="254" stroke="#E8E5DD" stroke-width="1"/>
-  <line x1="527.2" y1="16" x2="527.2" y2="254" stroke="#E8E5DD" stroke-width="1"/>
+  <!-- Subtle blueprint axis guide behind 3D funnel -->
+  <line x1="414.0" y1="12" x2="414.0" y2="294" stroke="#E2E9F8" stroke-width="1" stroke-dasharray="2 4"/>
 
-  <!-- Row 1: Registered Users -->
-  <g class="hover-row" data-item-id="funnel-reg" tabindex="0" role="button" aria-pressed="false" data-tip-title="Registered Base (Q1 2025)" data-tip-rows="Users|30.7M (100%)|Source|The Digital Banker Q1 2025|Origin|External research">
-    <rect class="row-bg" x="0" y="18" width="600" height="44" rx="2"/>
-    <text class="svg-ax-strong" x="142.0" y="37" text-anchor="end">Registered base</text>
-    <text class="svg-val-muted" x="142.0" y="51" text-anchor="end">Q1 2025 · External</text>
-    <rect class="anim-bar" style="--bar-i: 0" x="152.0" y="25" width="384.0" height="28" fill="#0F3D6E" rx="1"/>
-    <text class="svg-val" x="544.0" y="43" fill="#0F3D6E">30.7M</text>
+  <!-- TIER 4 (bottom output): Post-Fix Target MAU (+4.3M recovery) -->
+  <line x1="234" y1="226" x2="624" y2="226" stroke="#C5D2F2" stroke-width="1" stroke-dasharray="3 3"/>
+  <text class="bp-micro-lbl" x="414.0" y="221" text-anchor="middle">PHASE-0 ACCESS FIX &middot; +35% RECOVERY</text>
+
+  <g class="bp-funnel-tier hover-row anim-tier" style="--bar-i: 3" data-item-id="funnel-target" tabindex="0" role="button" aria-pressed="false" data-tip-title="Pillar A Target (35% Recovery)" data-tip-rows="Baseline MAU|18.5M|Reactivated (+35%)|+4.27M (+4.3M)|Target MAU|22.8M (74.2% active)|Origin|Team estimate (Model v4)">
+    <rect x="10" y="232" width="640" height="68" fill="transparent"/>
+    <rect class="bp-pill-bg bp-pill-solid" x="12" y="255" width="188" height="24" rx="3"/>
+    <text class="bp-pill-txt bp-pill-txt-solid" x="106" y="270.5" text-anchor="middle">TARGET MAU &middot; 22.8M</text>
+    <line class="bp-leader" x1="200" y1="267" x2="342" y2="267"/>
+    <circle class="bp-dot" cx="342" cy="267" r="3"/>
+    <path class="bp-tier-wall" d="M 336.0 247.0 A 78.0 13.5 0 0 0 492.0 247.0 L 480.0 288.0 A 66.0 11.5 0 0 1 348.0 288.0 Z" fill="#2246E6" stroke="#1631B5" stroke-width="1.25"/>
+    <ellipse cx="414.0" cy="247" rx="78" ry="13.5" fill="#4668F2" stroke="#1631B5" stroke-width="1.2"/>
+    <text x="414.0" y="276" text-anchor="middle" fill="#FFFFFF" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" font-weight="700">+4.3M &rarr; 22.8M</text>
+    <line class="bp-leader" x1="487" y1="267" x2="518" y2="267"/>
+    <circle class="bp-dot" cx="487" cy="267" r="2.6"/>
+    <rect x="520" y="255" width="124" height="24" rx="3" fill="#EEF2FF" stroke="#2246E6" stroke-width="1"/>
+    <text x="582" y="270.5" text-anchor="middle" fill="#2246E6" font-family="Cascadia Mono, Consolas, monospace" font-size="9.5" font-weight="700">74.2% ACTIVE</text>
   </g>
 
-  <!-- Connector trapezoid from Registered to MAU + Dormant split -->
-  <path d="M 383.4 53 L 383.4 85" stroke="#9EA6AE" stroke-width="1" stroke-dasharray="3 2"/>
-  <path d="M 536.0 53 L 536.0 85" stroke="#B33A2B" stroke-width="1" stroke-dasharray="3 2"/>
-
-  <!-- Row 2: Active MAU + Highlighted 12.2M Dormant Gap -->
-  <g class="hover-row" data-item-id="funnel-mau" tabindex="0" role="button" aria-pressed="false" data-tip-title="Active MAU vs. Dormant Gap" data-tip-rows="Active MAU (2024)|~18.5M (60.3%)|Dormant Gap|12.2M (39.7%)|Note|Derived subtraction across Q1 25 &amp; 2024">
-    <rect class="row-bg" x="0" y="78" width="600" height="54" rx="2"/>
-    <text class="svg-ax-strong" x="142.0" y="99" text-anchor="end">Active MAU vs. gap</text>
-    <text class="svg-val-muted" x="142.0" y="113" text-anchor="end">2024 MAU · Derived gap</text>
-    <g class="anim-bar" style="--bar-i: 1">
-      <rect x="152.0" y="86" width="231.4" height="32" fill="#2A629A" rx="1"/>
-      <rect x="383.4" y="86" width="152.6" height="32" fill="url(#hatch-dormant)" stroke="#B33A2B" stroke-width="1.6"/>
-    </g>
-    <text x="267.7" y="106" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="600">~18.5M MAU (60.3%)</text>
-    <text x="459.7" y="101" text-anchor="middle" fill="#9E2A1E" font-size="11" font-weight="700">12.2M DORMANT</text>
-    <text x="459.7" y="114" text-anchor="middle" fill="#9E2A1E" font-size="9.5" font-weight="600">(39.7% gap)</text>
+  <!-- TIER 3: Audited AR 2024 Floor (14.874M) -->
+  <g class="bp-funnel-tier hover-row anim-tier" style="--bar-i: 2" data-item-id="funnel-ar24" tabindex="0" role="button" aria-pressed="false" data-tip-title="Audited Floor Check (AR 2024 p.308)" data-tip-rows="Active Users (Dec 24)|14.874M (Official)|Implied Gap|~15.8M (51.6%)|Meaning|Confirms 12.2M gap is conservative">
+    <rect x="10" y="154" width="640" height="58" fill="transparent"/>
+    <rect class="bp-pill-bg" x="12" y="170" width="188" height="24" rx="3"/>
+    <text class="bp-pill-txt" x="106" y="185.5" text-anchor="middle">AR24 FLOOR &middot; 14.87M</text>
+    <line class="bp-leader" x1="200" y1="182" x2="350" y2="182"/>
+    <circle class="bp-dot" cx="350" cy="182" r="3"/>
+    <path class="bp-tier-wall" d="M 342.0 160.0 A 72.0 12.5 0 0 0 486.0 160.0 L 470.0 200.0 A 56.0 10.0 0 0 1 358.0 200.0 Z" fill="url(#fn-hatch-light)" stroke="#485E99" stroke-width="1.15"/>
+    <ellipse cx="414.0" cy="160" rx="72" ry="12.5" fill="#F1F5FF" stroke="#485E99" stroke-width="1.1"/>
+    <text x="414.0" y="189" text-anchor="middle" fill="#182138" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" font-weight="700">14.87M</text>
+    <line class="bp-leader" x1="478" y1="182" x2="518" y2="182"/>
+    <circle class="bp-dot" cx="478" cy="182" r="2.6"/>
+    <rect x="520" y="170" width="124" height="24" rx="3" fill="#FFFFFF" stroke="#B7C5E8" stroke-width="1"/>
+    <text x="582" y="185.5" text-anchor="middle" fill="#526288" font-family="Cascadia Mono, Consolas, monospace" font-size="9">~15.8M CEILING</text>
   </g>
 
-  <!-- Row 3: Audited Floor Reference (AR 2024 p. 308) -->
-  <g class="hover-row" data-item-id="funnel-ar24" tabindex="0" role="button" aria-pressed="false" data-tip-title="Audited Floor Check (AR 2024 p.308)" data-tip-rows="Active Users (Dec 24)|14.874M (Official)|Implied Gap|15.8M (51.6%)|Meaning|Confirms 12.2M gap is conservative">
-    <rect class="row-bg" x="0" y="146" width="600" height="44" rx="2"/>
-    <text class="svg-ax-strong" x="142.0" y="165" text-anchor="end">AR 2024 audited floor</text>
-    <text class="svg-val-muted" x="142.0" y="179" text-anchor="end">Dec 2024 · Official p.308</text>
-    <g class="anim-bar" style="--bar-i: 2">
-      <rect x="152.0" y="154" width="186.0" height="24" fill="#6F8AA6" rx="1"/>
-      <rect x="338.0" y="154" width="198.0" height="24" fill="#F2F0EA" stroke="#B8B2A6" stroke-width="1" stroke-dasharray="3 2"/>
-    </g>
-    <text x="245.0" y="170" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="600">14.87M active</text>
-    <text class="svg-val-muted" x="437.0" y="170" text-anchor="middle">~15.8M ceiling gap</text>
+  <!-- TIER 2: Active MAU (~18.5M) + Right Dormant Gap Callout (12.2M) -->
+  <g class="bp-funnel-tier hover-row anim-tier" style="--bar-i: 1" data-item-id="funnel-mau" tabindex="0" role="button" aria-pressed="false" data-tip-title="Active MAU vs. 12.2M Dormant Gap" data-tip-rows="Active MAU (2024)|~18.5M (60.3%)|Dormant Gap|12.2M (39.7%)|Note|Derived subtraction across Q1 25 &amp; 2024">
+    <rect x="10" y="92" width="644" height="62" fill="transparent"/>
+    <rect class="bp-pill-bg bp-pill-tint" x="12" y="113" width="188" height="24" rx="3"/>
+    <text class="bp-pill-txt" x="106" y="128.5" text-anchor="middle">ACTIVE MAU &middot; ~18.5M</text>
+    <line class="bp-leader" x1="200" y1="125" x2="329" y2="125"/>
+    <circle class="bp-dot" cx="329" cy="125" r="3"/>
+    <path class="bp-tier-wall" d="M 320.0 98.0 A 94.0 16.5 0 0 0 508.0 98.0 L 490.0 148.0 A 76.0 13.5 0 0 1 338.0 148.0 Z" fill="url(#fn-hatch-mid)" stroke="#2D4696" stroke-width="1.2"/>
+    <ellipse cx="414.0" cy="98" rx="94" ry="16.5" fill="#DCE5FE" stroke="#2D4696" stroke-width="1.15"/>
+    <text x="414.0" y="133" text-anchor="middle" fill="#162348" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" font-weight="700">~18.5M (60.3%)</text>
+    <!-- Right Dormant Drop-off Bracket -->
+    <path class="bp-leader" d="M 508 86 L 534 86 L 534 134 L 492 134" fill="none"/>
+    <circle class="bp-dot" cx="492" cy="134" r="2.8"/>
+    <rect x="538" y="83" width="112" height="54" rx="3" fill="url(#fn-hatch-gap)" stroke="#2246E6" stroke-width="1.2"/>
+    <rect x="538" y="83" width="4" height="54" rx="1" fill="#2246E6"/>
+    <text x="596" y="103" text-anchor="middle" fill="#2246E6" font-family="Cascadia Mono, Consolas, monospace" font-size="13" font-weight="700">12.2M</text>
+    <text x="596" y="117" text-anchor="middle" fill="#182138" font-family="Cascadia Mono, Consolas, monospace" font-size="8.5" font-weight="700">DORMANT GAP</text>
+    <text x="596" y="130" text-anchor="middle" fill="#526288" font-family="Cascadia Mono, Consolas, monospace" font-size="8.5">39.7% INACTIVE</text>
   </g>
 
-  <!-- Subtle separator before target -->
-  <line x1="12" y1="199" x2="588" y2="199" stroke="#DFDCD4" stroke-width="1" stroke-dasharray="2 3"/>
-
-  <!-- Row 4: Pillar A Target After Phase-0 Access Fix -->
-  <g class="hover-row" data-item-id="funnel-target" tabindex="0" role="button" aria-pressed="false" data-tip-title="Pillar A Target (35% Recovery)" data-tip-rows="Baseline MAU|18.5M|Reactivated (+35%)|+4.27M (+4.3M)|Target MAU|22.8M (74.2% active)|Origin|Team estimate (v4 model)">
-    <rect class="row-bg" x="0" y="205" width="600" height="44" rx="2"/>
-    <text class="svg-ax-strong" x="142.0" y="224" text-anchor="end">Post-fix target MAU</text>
-    <text class="svg-val-muted" x="142.0" y="238" text-anchor="end">35% recovery · Team est.</text>
-    <g class="anim-bar" style="--bar-i: 3">
-      <rect x="152.0" y="213" width="231.4" height="26" fill="#2A629A" rx="1"/>
-      <rect x="383.4" y="213" width="53.4" height="26" fill="#0B5C59" rx="1"/>
-    </g>
-    <text x="410.1" y="230" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="600">+4.3M</text>
-    <text class="svg-val" x="444.8" y="230" fill="#0B5C59">22.8M</text>
+  <!-- TIER 1 (top mouth): Registered Base (30.7M) -->
+  <g class="bp-funnel-tier hover-row anim-tier" style="--bar-i: 0" data-item-id="funnel-reg" tabindex="0" role="button" aria-pressed="false" data-tip-title="Registered Base (Q1 2025)" data-tip-rows="Users|30.7M (100%)|Source|The Digital Banker Q1 2025|Origin|External research">
+    <rect x="10" y="16" width="528" height="76" fill="transparent"/>
+    <rect class="bp-pill-bg" x="12" y="53" width="188" height="24" rx="3"/>
+    <text class="bp-pill-txt" x="106" y="68.5" text-anchor="middle">REGISTERED &middot; 30.7M</text>
+    <line class="bp-leader" x1="200" y1="65" x2="306" y2="65"/>
+    <circle class="bp-dot" cx="306" cy="65" r="3"/>
+    <path class="bp-tier-wall" d="M 298.0 38.0 A 116.0 20.5 0 0 0 530.0 38.0 L 512.0 88.0 A 98.0 17.5 0 0 1 316.0 88.0 Z" fill="url(#fn-hatch-light)" stroke="#3B5298" stroke-width="1.2"/>
+    <ellipse cx="414.0" cy="38" rx="116" ry="20.5" fill="#F0F4FF" stroke="#3B5298" stroke-width="1.2"/>
+    <ellipse cx="414.0" cy="38" rx="102" ry="15.5" fill="#E3EBFE" stroke="#8FA3D8" stroke-width="0.9"/>
+    <text x="414.0" y="73" text-anchor="middle" fill="#182138" font-family="Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700">30.7M (100%)</text>
   </g>
-
-  <!-- X-axis ticks -->
-  <text class="svg-ax" x="152.0" y="272" text-anchor="middle">0M</text>
-  <text class="svg-ax" x="277.1" y="272" text-anchor="middle">10M</text>
-  <text class="svg-ax" x="402.2" y="272" text-anchor="middle">20M</text>
-  <text class="svg-ax" x="527.2" y="272" text-anchor="middle">30M users</text>
 </svg>
               </div>
               <div class="deck-card-cue deck-only">
@@ -2140,32 +2509,72 @@
                 </div>
               </div>
               <div class="layers-layout">
-                <svg class="chart-svg donut-svg" viewBox="0 0 232 236" role="img" aria-label="Donut chart of three dormancy layers: Gate 55.0%, Wall 28.2%, Void 16.8%">
-  <circle cx="116.0" cy="118.0" r="78.0" fill="none" stroke="#F2F0EA" stroke-width="30.0"/>
-  <path d="M 116.00 40.00 A 78.0 78.0 0 1 1 94.11 192.87" fill="none" stroke="#B33A2B" stroke-width="30.0" stroke-dasharray="267.23" stroke-dashoffset="0" class="donut-seg" data-layer-arc="L1" data-arc-len="267.23" data-arc-delay="0" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 1: The Gate: 55.0%" data-tip-title="Layer 1: The Gate" data-tip-rows="Primary Share|55.0% (170 of 309)|Meaning|Can&#x27;t get in (Access &amp; reliability)|Prior MD Ref|55% (multi-label pass)"/><path d="M 91.82 192.16 A 78.0 78.0 0 0 1 46.91 81.80" fill="none" stroke="#B57614" stroke-width="30.0" stroke-dasharray="135.59" stroke-dashoffset="0" class="donut-seg" data-layer-arc="L2" data-arc-len="135.59" data-arc-delay="90" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 2: The Wall: 28.2%" data-tip-title="Layer 2: The Wall" data-tip-rows="Primary Share|28.2% (87 of 309)|Meaning|Gets in, hits a barrier (Usability &amp; recovery)|Prior MD Ref|26% (multi-label pass)"/><path d="M 48.06 79.69 A 78.0 78.0 0 0 1 113.60 40.04" fill="none" stroke="#0B5C59" stroke-width="30.0" stroke-dasharray="80.07" stroke-dashoffset="0" class="donut-seg" data-layer-arc="L3" data-arc-len="80.07" data-arc-delay="180" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 3: The Void: 16.8%" data-tip-title="Layer 3: The Void" data-tip-rows="Primary Share|16.8% (52 of 309)|Meaning|Can use it, doesn&#x27;t want to (Value &amp; footprint)|Prior MD Ref|19% (multi-label pass)"/>
-  <text x="116.0" y="110.0" text-anchor="middle" fill="#B33A2B" font-size="26" font-weight="700" pointer-events="none">55.0%</text>
-  <text x="116.0" y="129.0" text-anchor="middle" fill="#14171A" font-size="11" font-weight="600" pointer-events="none">Layer 1: Gate</text>
-  <text x="116.0" y="144.0" text-anchor="middle" fill="#5C646C" font-size="10" pointer-events="none">n = 309 neg. reviews</text>
+                <svg class="chart-svg donut-svg bp-svg" viewBox="0 0 384 260" role="img" aria-label="Blueprint donut chart of three dormancy layers: Gate 55.0%, Wall 28.2%, Void 16.8%">
+  <defs>
+    <pattern id="dn-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#F7F9FF"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#8FA5E5" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <circle cx="192.0" cy="130.0" r="92.0" fill="none" stroke="#E4EBF9" stroke-width="1" stroke-dasharray="2 4"/>
+  <circle cx="192.0" cy="130.0" r="42.0" fill="#FFFFFF" stroke="#DCE5F7" stroke-width="1"/>
+    <g class="bp-donut-wedge" data-layer-group="L2" style="--pop-x:5.80px;--pop-y:-4.75px;--bar-i:0">
+    <path class="bp-leader" d="M 258.5 75.5 L 280.0 53.0 L 294.0 53.0" fill="none" pointer-events="none"/>
+    <circle class="bp-dot" cx="258.5" cy="75.5" r="2.6" pointer-events="none"/>
+    <g class="bp-callout-hit" data-layer-callout="L2" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 2: The Wall callout">
+      <rect class="bp-callout-box" x="294.0" y="40.0" width="86.0" height="26" rx="3"/>
+      <text class="bp-callout-txt" x="337.0" y="56.5" text-anchor="middle">WALL &middot; 28%</text>
+    </g>
+    <g class="bp-wedge-body">
+      <path class="donut-seg" data-layer-arc="L2" data-share="28.2%" data-label="LAYER 2 &middot; WALL" data-sub="87 / 309 NEG." d="M 193.86 48.02 A 82.0 82.0 0 0 1 272.74 144.32 L 238.28 138.21 A 47.0 47.0 0 0 0 193.07 83.01 Z" fill="#C8D4FA" stroke="#354D96" stroke-width="1.25" stroke-linejoin="round" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 2: The Wall: 28.2%" data-tip-title="Layer 2: The Wall" data-tip-rows="Primary Share|28.2% (87 of 309)|Meaning|Gets in, hits a barrier (Usability &amp; recovery)|Prior MD Ref|26% (multi-label pass)"/>
+      <text x="241.9" y="93.1" text-anchor="middle" fill="#182138" font-family="Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" pointer-events="none">28%</text>
+    </g>
+  </g>  <g class="bp-donut-wedge" data-layer-group="L3" style="--pop-x:5.60px;--pop-y:4.98px;--bar-i:1">
+    <path class="bp-leader" d="M 256.3 187.2 L 280.0 207.0 L 294.0 207.0" fill="none" pointer-events="none"/>
+    <circle class="bp-dot" cx="256.3" cy="187.2" r="2.6" pointer-events="none"/>
+    <g class="bp-callout-hit" data-layer-callout="L3" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 3: The Void callout">
+      <rect class="bp-callout-box" x="294.0" y="194.0" width="86.0" height="26" rx="3"/>
+      <text class="bp-callout-txt" x="337.0" y="210.5" text-anchor="middle">VOID &middot; 17%</text>
+    </g>
+    <g class="bp-wedge-body">
+      <path class="donut-seg" data-layer-arc="L3" data-share="16.8%" data-label="LAYER 3 &middot; VOID" data-sub="52 / 309 NEG." d="M 272.01 147.97 A 82.0 82.0 0 0 1 219.18 207.36 L 207.58 174.34 A 47.0 47.0 0 0 0 237.86 140.30 Z" fill="url(#dn-hatch)" stroke="#354D96" stroke-width="1.25" stroke-linejoin="round" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 3: The Void: 16.8%" data-tip-title="Layer 3: The Void" data-tip-rows="Primary Share|16.8% (52 of 309)|Meaning|Can use it, doesn&#x27;t want to (Value &amp; footprint)|Prior MD Ref|19% (multi-label pass)"/>
+      <text x="240.2" y="176.9" text-anchor="middle" fill="#182138" font-family="Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" pointer-events="none">17%</text>
+    </g>
+  </g>  <g class="bp-donut-wedge" data-layer-group="L1" style="--pop-x:-7.41px;--pop-y:1.18px;--bar-i:2">
+    <path class="bp-leader" d="M 107.1 143.5 L 100.0 141.0 L 88.0 141.0" fill="none" pointer-events="none"/>
+    <circle class="bp-dot" cx="107.1" cy="143.5" r="2.6" pointer-events="none"/>
+    <g class="bp-callout-hit" data-layer-callout="L1" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 1: The Gate callout">
+      <rect class="bp-callout-box" x="4.0" y="128.0" width="84.0" height="26" rx="3"/>
+      <text class="bp-callout-txt" x="46.0" y="144.5" text-anchor="middle">GATE &middot; 55%</text>
+    </g>
+    <g class="bp-wedge-body">
+      <path class="donut-seg" data-layer-arc="L1" data-share="55.0%" data-label="LAYER 1 &middot; GATE" data-sub="170 / 309 NEG." d="M 215.64 208.52 A 82.0 82.0 0 1 1 190.14 48.02 L 190.93 83.01 A 47.0 47.0 0 1 0 205.55 175.00 Z" fill="#2246E6" stroke="#1631B5" stroke-width="1.25" stroke-linejoin="round" tabindex="0" role="button" aria-pressed="false" aria-label="Layer 1: The Gate: 55.0%" data-tip-title="Layer 1: The Gate" data-tip-rows="Primary Share|55.0% (170 of 309)|Meaning|Can&#x27;t get in (Access &amp; reliability)|Prior MD Ref|55% (multi-label pass)"/>
+      <text x="128.3" y="144.1" text-anchor="middle" fill="#FFFFFF" font-family="Cascadia Mono, Consolas, monospace" font-size="11" font-weight="700" pointer-events="none">55%</text>
+    </g>
+  </g>
+  <text id="donut-center-val" x="192.0" y="128.0" text-anchor="middle" fill="#182138" font-family="Cascadia Mono, Consolas, monospace" font-size="23" font-weight="700" pointer-events="none">55.0%</text>
+  <text id="donut-center-lbl" x="192.0" y="144.0" text-anchor="middle" fill="#2246E6" font-family="Cascadia Mono, Consolas, monospace" font-size="8.5" font-weight="700" letter-spacing="0.06em" pointer-events="none">LAYER 1 &middot; GATE</text>
+  <text id="donut-center-sub" x="192.0" y="157.0" text-anchor="middle" fill="#647294" font-family="Cascadia Mono, Consolas, monospace" font-size="8" pointer-events="none">170 / 309 NEG.</text>
 </svg>
                 <div class="layer-stack">
-                  <div class="layer-item" data-item-id="L1" tabindex="0" role="button" aria-pressed="false" style="border-left-color: #B33A2B;">
+                  <div class="layer-item bp-layer-card-1" data-item-id="L1" tabindex="0" role="button" aria-pressed="false" style="border-left-color: #2246E6;">
   <div class="layer-item-top">
     <span class="layer-name">Layer 1: The Gate</span>
-    <span class="layer-pct num" style="color: #B33A2B;">55.0% <small>(170 / 309)</small></span>
+    <span class="layer-pct num" style="color: #2246E6;">55.0% <small>(170 / 309)</small></span>
   </div>
   <div class="layer-tagline">Can't get in (Access &amp; reliability)</div>
   <div class="layer-desc">Login/OTP deadlocks, reinstall-to-login loops, post-update regressions, force-closes, and network sensitivity.</div>
-</div><div class="layer-item" data-item-id="L2" tabindex="0" role="button" aria-pressed="false" style="border-left-color: #B57614;">
+</div><div class="layer-item bp-layer-card-2" data-item-id="L2" tabindex="0" role="button" aria-pressed="false" style="border-left-color: #627CD8;">
   <div class="layer-item-top">
     <span class="layer-name">Layer 2: The Wall</span>
-    <span class="layer-pct num" style="color: #B57614;">28.2% <small>(87 / 309)</small></span>
+    <span class="layer-pct num" style="color: #2B438E;">28.2% <small>(87 / 309)</small></span>
   </div>
   <div class="layer-tagline">Gets in, hits a barrier (Usability &amp; recovery)</div>
   <div class="layer-desc">Failed transactions at moment of need, onboarding/KYC &amp; card delivery friction, powerless support, and RPT-02 blocks.</div>
-</div><div class="layer-item" data-item-id="L3" tabindex="0" role="button" aria-pressed="false" style="border-left-color: #0B5C59;">
+</div><div class="layer-item bp-layer-card-3" data-item-id="L3" tabindex="0" role="button" aria-pressed="false" style="border-left-color: #A5B6E8;">
   <div class="layer-item-top">
     <span class="layer-name">Layer 3: The Void</span>
-    <span class="layer-pct num" style="color: #0B5C59;">16.8% <small>(52 / 309)</small></span>
+    <span class="layer-pct num" style="color: #506498;">16.8% <small>(52 / 309)</small></span>
   </div>
   <div class="layer-tagline">Can use it, doesn't want to (Value &amp; footprint)</div>
   <div class="layer-desc">Super-app clutter, heavy RAM/storage footprint on low-end phones, and admin/top-up fee irritation.</div>
@@ -2194,141 +2603,196 @@
                 <p class="exhibit-sub">All 12 failure modes ranked by case severity score (frequency &times; impact &times; contagion), paired with primary-coded review volume and fix phase.<span class="screen-only"> Click any bar to pin details and user voice.</span></p>
               </div>
               <div class="legend" style="margin-bottom:0;">
-                <span class="legend-item"><i class="swatch" style="background:#B33A2B;"></i>Layer 1: Gate</span>
-                <span class="legend-item"><i class="swatch" style="background:#B57614;"></i>Layer 2: Wall</span>
-                <span class="legend-item"><i class="swatch" style="background:#0B5C59;"></i>Layer 3: Void</span>
+                <span class="legend-item"><i class="swatch" style="background:#2246E6; border:1px solid #1631B5;"></i>Layer 1: Gate</span>
+                <span class="legend-item"><i class="swatch" style="background:#C8D4FA; border:1px solid #354D96;"></i>Layer 2: Wall</span>
+                <span class="legend-item"><i class="swatch" style="background:repeating-linear-gradient(45deg,#F7F9FF,#F7F9FF 2px,#8FA5E5 2px,#8FA5E5 3px); border:1px solid #4B609B;"></i>Layer 3: Void</span>
               </div>
             </div>
             <div class="chart-wrap">
-              <svg class="chart-svg" viewBox="0 0 890 412" role="img" aria-label="Horizontal bar chart ranking all 12 cause codes by dormancy severity score from C1 at 9.8 down to C11 at 2.1">
+              <svg class="chart-svg bp-svg bp-sev-svg" viewBox="0 0 890 412" role="img" aria-label="Blueprint severity bar matrix ranking all 12 cause codes from C1 at 9.8 down to C11 at 2.1">
+  <defs>
+    <pattern id="sev-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#F7F9FF"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#8FA5E5" stroke-width="1"/>
+    </pattern>
+  </defs>
   <!-- Column headers -->
   <text class="svg-zone-lbl" x="6" y="13">CODE &amp; FAILURE MODE</text>
-  <text class="svg-zone-lbl" x="256.0" y="13">SEVERITY SCORE (0–10 SCALE)</text>
-  <text class="svg-zone-lbl" x="656.0" y="13">SCORE</text>
-  <text class="svg-zone-lbl" x="698.0" y="13">PRIMARY CODING (n=309)</text>
+  <text class="svg-zone-lbl" x="256.0" y="13">SEVERITY SCORE (0-10 SCALE)</text>
+  <text class="svg-zone-lbl" x="658.0" y="13">SCORE</text>
+  <text class="svg-zone-lbl" x="700.0" y="13">PRIMARY CODING (n=309)</text>
   <text class="svg-zone-lbl" x="849.0" y="13" text-anchor="middle">FIX</text>
-  <line x1="256.0" y1="18.0" x2="256.0" y2="386.0" stroke="#14171A" stroke-width="1"/><text class="svg-ax" x="256.0" y="402.0" text-anchor="middle">0</text><line x1="334.0" y1="18.0" x2="334.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="334.0" y="402.0" text-anchor="middle">2</text><line x1="412.0" y1="18.0" x2="412.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="412.0" y="402.0" text-anchor="middle">4</text><line x1="490.0" y1="18.0" x2="490.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="490.0" y="402.0" text-anchor="middle">6</text><line x1="568.0" y1="18.0" x2="568.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="568.0" y="402.0" text-anchor="middle">8</text><line x1="646.0" y1="18.0" x2="646.0" y2="386.0" stroke="#ECE9E2" stroke-width="1"/><text class="svg-ax" x="646.0" y="402.0" text-anchor="middle">10</text>
-    <g class="hover-row" data-item-id="C1" tabindex="0" role="button" aria-pressed="false" data-tip-title="C1 · Login / OTP &amp; auth failure" data-tip-rows="Severity Score|9.8 / 10 (CRITICAL)|Dormancy Layer|Layer 1: The Gate|Primary Coding|115 reviews (37.2%)|Prior Multi-label|113 hits (37%)|Fix Priority|Phase 0" data-tip-note="&quot;Every time I want to log in, I have to delete the app and reinstall it just to get past the logo.&quot; (REV-590)">
-    <rect class="row-bg" x="0" y="24.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="31.0" width="32" height="16" rx="2" fill="#B33A2B" fill-opacity="0.12"/>
-    <text x="22" y="42.5" text-anchor="middle" fill="#B33A2B" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C1</text>
-    <text class="svg-ax-strong" x="46" y="42.5" text-anchor="start">Login / OTP &amp; auth failure</text>
-    <rect class="anim-bar" style="--bar-i: 0" x="256.0" y="30.5" width="382.2" height="17" fill="#B33A2B" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="42.5" fill="#B33A2B">9.8</text>
-    <text class="svg-val-muted" x="698.0" y="42.5">115 primary (37.2%)</text>
-    <rect x="830.0" y="30.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="42.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-item-id="C4" tabindex="0" role="button" aria-pressed="false" data-tip-title="C4 · Transaction failure at moment of need" data-tip-rows="Severity Score|8.2 / 10 (HIGH)|Dormancy Layer|Layer 2: The Wall|Primary Coding|29 reviews (9.4%)|Prior Multi-label|55 hits (18%)|Fix Priority|Phase 0" data-tip-note="&quot;When I need to transact urgently, the app refuses to work.&quot; (REV-567)">
-    <rect class="row-bg" x="0" y="54.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="61.0" width="32" height="16" rx="2" fill="#B57614" fill-opacity="0.12"/>
-    <text x="22" y="72.5" text-anchor="middle" fill="#B57614" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C4</text>
-    <text class="svg-ax-strong" x="46" y="72.5" text-anchor="start">Transaction failure at moment of need</text>
-    <rect class="anim-bar" style="--bar-i: 1" x="256.0" y="60.5" width="319.8" height="17" fill="#B57614" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="72.5" fill="#B57614">8.2</text>
-    <text class="svg-val-muted" x="698.0" y="72.5"> 29 primary ( 9.4%)</text>
-    <rect x="830.0" y="60.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="72.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-item-id="C6" tabindex="0" role="button" aria-pressed="false" data-tip-title="C6 · Feature overload &amp; UX clutter" data-tip-rows="Severity Score|7.1 / 10 (HIGH)|Dormancy Layer|Layer 3: The Void|Primary Coding|16 reviews (5.2%)|Prior Multi-label|56 hits (18%)|Fix Priority|Phase 1" data-tip-note="&quot;Just make a simple mobile banking app — stop adding features nobody uses.&quot; (REV-574)">
-    <rect class="row-bg" x="0" y="84.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="91.0" width="32" height="16" rx="2" fill="#0B5C59" fill-opacity="0.12"/>
-    <text x="22" y="102.5" text-anchor="middle" fill="#0B5C59" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C6</text>
-    <text class="svg-ax-strong" x="46" y="102.5" text-anchor="start">Feature overload &amp; UX clutter</text>
-    <rect class="anim-bar" style="--bar-i: 2" x="256.0" y="90.5" width="276.9" height="17" fill="#0B5C59" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="102.5" fill="#0B5C59">7.1</text>
-    <text class="svg-val-muted" x="698.0" y="102.5"> 16 primary ( 5.2%)</text>
-    <rect x="830.0" y="90.5" width="38" height="17" rx="2" fill="#FAF3E6" stroke="#8F5A08" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="102.5" text-anchor="middle" fill="#8F5A08" font-size="10" font-weight="700">P1</text>
-  </g>  <g class="hover-row" data-item-id="C7" tabindex="0" role="button" aria-pressed="false" data-tip-title="C7 · Update regressions" data-tip-rows="Severity Score|6.9 / 10 (HIGH)|Dormancy Layer|Layer 1: The Gate|Primary Coding|31 reviews (10.0%)|Prior Multi-label|39 hits (13%)|Fix Priority|Phase 0" data-tip-note="&quot;Since the 24 June update, instead of improving, the app broke completely.&quot; (REV-448)">
-    <rect class="row-bg" x="0" y="114.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="121.0" width="32" height="16" rx="2" fill="#B33A2B" fill-opacity="0.12"/>
-    <text x="22" y="132.5" text-anchor="middle" fill="#B33A2B" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C7</text>
-    <text class="svg-ax-strong" x="46" y="132.5" text-anchor="start">Update regressions</text>
-    <rect class="anim-bar" style="--bar-i: 3" x="256.0" y="120.5" width="269.1" height="17" fill="#B33A2B" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="132.5" fill="#B33A2B">6.9</text>
-    <text class="svg-val-muted" x="698.0" y="132.5"> 31 primary (10.0%)</text>
-    <rect x="830.0" y="120.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="132.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-item-id="C9" tabindex="0" role="button" aria-pressed="false" data-tip-title="C9 · Customer support invisibility" data-tip-rows="Severity Score|6.5 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|12 reviews (3.9%)|Prior Multi-label|36 hits (12%)|Fix Priority|Phase 0" data-tip-note="&quot;Even after going to the nearest branch, they still could not resolve it.&quot; (REV-381)">
-    <rect class="row-bg" x="0" y="144.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="151.0" width="32" height="16" rx="2" fill="#B57614" fill-opacity="0.12"/>
-    <text x="22" y="162.5" text-anchor="middle" fill="#B57614" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C9</text>
-    <text class="svg-ax-strong" x="46" y="162.5" text-anchor="start">Customer support invisibility</text>
-    <rect class="anim-bar" style="--bar-i: 4" x="256.0" y="150.5" width="253.5" height="17" fill="#B57614" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="162.5" fill="#B57614">6.5</text>
-    <text class="svg-val-muted" x="698.0" y="162.5"> 12 primary ( 3.9%)</text>
-    <rect x="830.0" y="150.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="162.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-item-id="C10" tabindex="0" role="button" aria-pressed="false" data-tip-title="C10 · Onboarding, KYC &amp; card delivery" data-tip-rows="Severity Score|5.4 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|27 reviews (8.7%)|Prior Multi-label|31 hits (10%)|Fix Priority|Phase 1" data-tip-note="&quot;Face verification fails repeatedly for hours; card delivery marked received by stranger.&quot; (REV-524)">
-    <rect class="row-bg" x="0" y="174.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="181.0" width="32" height="16" rx="2" fill="#B57614" fill-opacity="0.12"/>
-    <text x="22" y="192.5" text-anchor="middle" fill="#B57614" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C10</text>
-    <text class="svg-ax-strong" x="46" y="192.5" text-anchor="start">Onboarding, KYC &amp; card delivery</text>
-    <rect class="anim-bar" style="--bar-i: 5" x="256.0" y="180.5" width="210.6" height="17" fill="#B57614" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="192.5" fill="#B57614">5.4</text>
-    <text class="svg-val-muted" x="698.0" y="192.5"> 27 primary ( 8.7%)</text>
-    <rect x="830.0" y="180.5" width="38" height="17" rx="2" fill="#FAF3E6" stroke="#8F5A08" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="192.5" text-anchor="middle" fill="#8F5A08" font-size="10" font-weight="700">P1</text>
-  </g>  <g class="hover-row" data-item-id="C12" tabindex="0" role="button" aria-pressed="false" data-tip-title="C12 · Blocked account / funds stuck (RPT-02)" data-tip-rows="Severity Score|4.8 / 10 (CRITICAL (trust))|Dormancy Layer|Layer 2: The Wall|Primary Coding|12 reviews (3.9%)|Prior Multi-label|5 hits (2%)|Fix Priority|Phase 0" data-tip-note="&quot;After funding my new account, it was blocked with code RPT-02 and CS never resolved it.&quot; (REV-438)">
-    <rect class="row-bg" x="0" y="204.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="211.0" width="32" height="16" rx="2" fill="#B57614" fill-opacity="0.12"/>
-    <text x="22" y="222.5" text-anchor="middle" fill="#B57614" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C12</text>
-    <text class="svg-ax-strong" x="46" y="222.5" text-anchor="start">Blocked account / funds stuck (RPT-02)</text>
-    <rect class="anim-bar" style="--bar-i: 6" x="256.0" y="210.5" width="187.2" height="17" fill="#B57614" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="222.5" fill="#B57614">4.8</text>
-    <text class="svg-val-muted" x="698.0" y="222.5"> 12 primary ( 3.9%)</text>
-    <rect x="830.0" y="210.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="222.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-item-id="C3" tabindex="0" role="button" aria-pressed="false" data-tip-title="C3 · Slow / heavy app on low-end phones" data-tip-rows="Severity Score|4.2 / 10 (MEDIUM (rural))|Dormancy Layer|Layer 3: The Void|Primary Coding|6 reviews (1.9%)|Prior Multi-label|19 hits (6%)|Fix Priority|Phase 2" data-tip-note="&quot;Too heavy for my phone with limited storage — I had to uninstall it.&quot; (REV-366)">
-    <rect class="row-bg" x="0" y="234.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="241.0" width="32" height="16" rx="2" fill="#0B5C59" fill-opacity="0.12"/>
-    <text x="22" y="252.5" text-anchor="middle" fill="#0B5C59" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C3</text>
-    <text class="svg-ax-strong" x="46" y="252.5" text-anchor="start">Slow / heavy app on low-end phones</text>
-    <rect class="anim-bar" style="--bar-i: 7" x="256.0" y="240.5" width="163.8" height="17" fill="#0B5C59" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="252.5" fill="#0B5C59">4.2</text>
-    <text class="svg-val-muted" x="698.0" y="252.5">  6 primary ( 1.9%)</text>
-    <rect x="830.0" y="240.5" width="38" height="17" rx="2" fill="#E8F3F2" stroke="#0B5C59" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="252.5" text-anchor="middle" fill="#0B5C59" font-size="10" font-weight="700">P2</text>
-  </g>  <g class="hover-row" data-item-id="C8" tabindex="0" role="button" aria-pressed="false" data-tip-title="C8 · Fees &amp; monthly admin charges" data-tip-rows="Severity Score|3.6 / 10 (MEDIUM)|Dormancy Layer|Layer 3: The Void|Primary Coding|30 reviews (9.7%)|Prior Multi-label|24 hits (8%)|Fix Priority|Phase 2" data-tip-note="&quot;E-wallet top-ups charge an admin fee unlike the blue competitor next door.&quot; (REV-513)">
-    <rect class="row-bg" x="0" y="264.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="271.0" width="32" height="16" rx="2" fill="#0B5C59" fill-opacity="0.12"/>
-    <text x="22" y="282.5" text-anchor="middle" fill="#0B5C59" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C8</text>
-    <text class="svg-ax-strong" x="46" y="282.5" text-anchor="start">Fees &amp; monthly admin charges</text>
-    <rect class="anim-bar" style="--bar-i: 8" x="256.0" y="270.5" width="140.4" height="17" fill="#0B5C59" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="282.5" fill="#0B5C59">3.6</text>
-    <text class="svg-val-muted" x="698.0" y="282.5"> 30 primary ( 9.7%)</text>
-    <rect x="830.0" y="270.5" width="38" height="17" rx="2" fill="#E8F3F2" stroke="#0B5C59" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="282.5" text-anchor="middle" fill="#0B5C59" font-size="10" font-weight="700">P2</text>
-  </g>  <g class="hover-row" data-item-id="C5" tabindex="0" role="button" aria-pressed="false" data-tip-title="C5 · Top-up &amp; e-wallet linking errors" data-tip-rows="Severity Score|3.1 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|7 reviews (2.3%)|Prior Multi-label|17 hits (6%)|Fix Priority|Phase 1" data-tip-note="&quot;Trying to top up Dana throws &#x27;number not found&#x27; even though the account is linked (+44 upvotes).&quot; (REV-184)">
-    <rect class="row-bg" x="0" y="294.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="301.0" width="32" height="16" rx="2" fill="#B57614" fill-opacity="0.12"/>
-    <text x="22" y="312.5" text-anchor="middle" fill="#B57614" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C5</text>
-    <text class="svg-ax-strong" x="46" y="312.5" text-anchor="start">Top-up &amp; e-wallet linking errors</text>
-    <rect class="anim-bar" style="--bar-i: 9" x="256.0" y="300.5" width="120.9" height="17" fill="#B57614" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="312.5" fill="#B57614">3.1</text>
-    <text class="svg-val-muted" x="698.0" y="312.5">  7 primary ( 2.3%)</text>
-    <rect x="830.0" y="300.5" width="38" height="17" rx="2" fill="#FAF3E6" stroke="#8F5A08" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="312.5" text-anchor="middle" fill="#8F5A08" font-size="10" font-weight="700">P1</text>
-  </g>  <g class="hover-row" data-item-id="C2" tabindex="0" role="button" aria-pressed="false" data-tip-title="C2 · Crashes &amp; force-close" data-tip-rows="Severity Score|2.8 / 10 (MEDIUM)|Dormancy Layer|Layer 1: The Gate|Primary Coding|16 reviews (5.2%)|Prior Multi-label|14 hits (5%)|Fix Priority|Phase 0" data-tip-note="&quot;App exits by itself before reaching the login screen or at the QRIS cashier.&quot; (REV-576)">
-    <rect class="row-bg" x="0" y="324.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="331.0" width="32" height="16" rx="2" fill="#B33A2B" fill-opacity="0.12"/>
-    <text x="22" y="342.5" text-anchor="middle" fill="#B33A2B" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C2</text>
-    <text class="svg-ax-strong" x="46" y="342.5" text-anchor="start">Crashes &amp; force-close</text>
-    <rect class="anim-bar" style="--bar-i: 10" x="256.0" y="330.5" width="109.2" height="17" fill="#B33A2B" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="342.5" fill="#B33A2B">2.8</text>
-    <text class="svg-val-muted" x="698.0" y="342.5"> 16 primary ( 5.2%)</text>
-    <rect x="830.0" y="330.5" width="38" height="17" rx="2" fill="#F9EAEA" stroke="#9E2A1E" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="342.5" text-anchor="middle" fill="#9E2A1E" font-size="10" font-weight="700">P0</text>
-  </g>  <g class="hover-row" data-item-id="C11" tabindex="0" role="button" aria-pressed="false" data-tip-title="C11 · Network sensitivity (cellular/rural)" data-tip-rows="Severity Score|2.1 / 10 (HIGH (rural))|Dormancy Layer|Layer 1: The Gate|Primary Coding|8 reviews (2.6%)|Prior Multi-label|13 hits (4%)|Fix Priority|Phase 2" data-tip-note="&quot;Cannot open on mobile data even when YouTube works; requires Wi-Fi or reinstall.&quot; (REV-230)">
-    <rect class="row-bg" x="0" y="354.0" width="890.0" height="30.0" rx="2"/>
-    <rect x="6" y="361.0" width="32" height="16" rx="2" fill="#B33A2B" fill-opacity="0.12"/>
-    <text x="22" y="372.5" text-anchor="middle" fill="#B33A2B" font-size="10.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C11</text>
-    <text class="svg-ax-strong" x="46" y="372.5" text-anchor="start">Network sensitivity (cellular/rural)</text>
-    <rect class="anim-bar" style="--bar-i: 11" x="256.0" y="360.5" width="81.9" height="17" fill="#B33A2B" rx="1.5"/>
-    <text class="svg-val" x="656.0" y="372.5" fill="#B33A2B">2.1</text>
-    <text class="svg-val-muted" x="698.0" y="372.5">  8 primary ( 2.6%)</text>
-    <rect x="830.0" y="360.5" width="38" height="17" rx="2" fill="#E8F3F2" stroke="#0B5C59" stroke-opacity="0.3" stroke-width="0.8"/>
-    <text x="849.0" y="372.5" text-anchor="middle" fill="#0B5C59" font-size="10" font-weight="700">P2</text>
+  <line x1="256.0" y1="18.0" x2="256.0" y2="386.0" stroke="#354D96" stroke-width="1"/><text class="svg-ax" x="256.0" y="402.0" text-anchor="middle">0</text><line x1="334.0" y1="18.0" x2="334.0" y2="386.0" stroke="#DCE4F5" stroke-width="1" stroke-dasharray="2 3"/><text class="svg-ax" x="334.0" y="402.0" text-anchor="middle">2</text><line x1="412.0" y1="18.0" x2="412.0" y2="386.0" stroke="#DCE4F5" stroke-width="1" stroke-dasharray="2 3"/><text class="svg-ax" x="412.0" y="402.0" text-anchor="middle">4</text><line x1="490.0" y1="18.0" x2="490.0" y2="386.0" stroke="#DCE4F5" stroke-width="1" stroke-dasharray="2 3"/><text class="svg-ax" x="490.0" y="402.0" text-anchor="middle">6</text><line x1="568.0" y1="18.0" x2="568.0" y2="386.0" stroke="#DCE4F5" stroke-width="1" stroke-dasharray="2 3"/><text class="svg-ax" x="568.0" y="402.0" text-anchor="middle">8</text><line x1="646.0" y1="18.0" x2="646.0" y2="386.0" stroke="#DCE4F5" stroke-width="1" stroke-dasharray="2 3"/><text class="svg-ax" x="646.0" y="402.0" text-anchor="middle">10</text><line x1="256.0" y1="386.0" x2="646.0" y2="386.0" stroke="#354D96" stroke-width="1"/>
+    <g class="hover-row bp-sev-row" data-item-id="C1" data-guide-x="638.2" data-guide-y="39.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C1 · Login / OTP &amp; auth failure" data-tip-rows="Severity Score|9.8 / 10 (CRITICAL)|Dormancy Layer|Layer 1: The Gate|Primary Coding|115 reviews (37.2%)|Prior Multi-label|113 hits (37%)|Fix Priority|Phase 0" data-tip-note="&quot;Every time I want to log in, I have to delete the app and reinstall it just to get past the logo.&quot; (REV-590)">
+    <rect class="row-bg" x="0" y="24.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="30.5" width="34" height="17" rx="2.5" fill="#EEF2FF" stroke="#2246E6" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="42.5" text-anchor="middle" fill="#2246E6" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C1</text>
+    <text class="svg-ax-strong" x="48" y="42.5" text-anchor="start">Login / OTP &amp; auth failure</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 0" x="256.0" y="30.5" width="382.2" height="17" fill="#2246E6" stroke="#1631B5" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="638.2" cy="39.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="638.2" cy="39.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="42.5" fill="#2246E6">9.8</text>
+    <text class="svg-val-muted" x="700.0" y="42.5">115 primary (37.2%)</text>
+    <rect x="830.0" y="30.5" width="38" height="17" rx="2.5" fill="#2246E6" stroke="#1631B5" stroke-width="0.9"/>
+    <text x="849.0" y="42.5" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P0</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C4" data-guide-x="575.8" data-guide-y="69.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C4 · Transaction failure at moment of need" data-tip-rows="Severity Score|8.2 / 10 (HIGH)|Dormancy Layer|Layer 2: The Wall|Primary Coding|29 reviews (9.4%)|Prior Multi-label|55 hits (18%)|Fix Priority|Phase 0" data-tip-note="&quot;When I need to transact urgently, the app refuses to work.&quot; (REV-567)">
+    <rect class="row-bg" x="0" y="54.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="60.5" width="34" height="17" rx="2.5" fill="#EDF2FE" stroke="#354D96" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="72.5" text-anchor="middle" fill="#354D96" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C4</text>
+    <text class="svg-ax-strong" x="48" y="72.5" text-anchor="start">Transaction failure at moment of need</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 1" x="256.0" y="60.5" width="319.8" height="17" fill="#C8D4FA" stroke="#354D96" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="575.8" cy="69.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="575.8" cy="69.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="72.5" fill="#2A428C">8.2</text>
+    <text class="svg-val-muted" x="700.0" y="72.5"> 29 primary ( 9.4%)</text>
+    <rect x="830.0" y="60.5" width="38" height="17" rx="2.5" fill="#2246E6" stroke="#1631B5" stroke-width="0.9"/>
+    <text x="849.0" y="72.5" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P0</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C6" data-guide-x="532.9" data-guide-y="99.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C6 · Feature overload &amp; UX clutter" data-tip-rows="Severity Score|7.1 / 10 (HIGH)|Dormancy Layer|Layer 3: The Void|Primary Coding|16 reviews (5.2%)|Prior Multi-label|56 hits (18%)|Fix Priority|Phase 1" data-tip-note="&quot;Just make a simple mobile banking app — stop adding features nobody uses.&quot; (REV-574)">
+    <rect class="row-bg" x="0" y="84.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="90.5" width="34" height="17" rx="2.5" fill="#F7F9FF" stroke="#556898" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="102.5" text-anchor="middle" fill="#556898" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C6</text>
+    <text class="svg-ax-strong" x="48" y="102.5" text-anchor="start">Feature overload &amp; UX clutter</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 2" x="256.0" y="90.5" width="276.9" height="17" fill="url(#sev-hatch)" stroke="#4B609B" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="532.9" cy="99.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="532.9" cy="99.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="102.5" fill="#4B609B">7.1</text>
+    <text class="svg-val-muted" x="700.0" y="102.5"> 16 primary ( 5.2%)</text>
+    <rect x="830.0" y="90.5" width="38" height="17" rx="2.5" fill="#DCE6FE" stroke="#6A84DC" stroke-width="0.9"/>
+    <text x="849.0" y="102.5" text-anchor="middle" fill="#2246E6" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P1</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C7" data-guide-x="525.1" data-guide-y="129.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C7 · Update regressions" data-tip-rows="Severity Score|6.9 / 10 (HIGH)|Dormancy Layer|Layer 1: The Gate|Primary Coding|31 reviews (10.0%)|Prior Multi-label|39 hits (13%)|Fix Priority|Phase 0" data-tip-note="&quot;Since the 24 June update, instead of improving, the app broke completely.&quot; (REV-448)">
+    <rect class="row-bg" x="0" y="114.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="120.5" width="34" height="17" rx="2.5" fill="#EEF2FF" stroke="#2246E6" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="132.5" text-anchor="middle" fill="#2246E6" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C7</text>
+    <text class="svg-ax-strong" x="48" y="132.5" text-anchor="start">Update regressions</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 3" x="256.0" y="120.5" width="269.1" height="17" fill="#2246E6" stroke="#1631B5" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="525.1" cy="129.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="525.1" cy="129.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="132.5" fill="#2246E6">6.9</text>
+    <text class="svg-val-muted" x="700.0" y="132.5"> 31 primary (10.0%)</text>
+    <rect x="830.0" y="120.5" width="38" height="17" rx="2.5" fill="#2246E6" stroke="#1631B5" stroke-width="0.9"/>
+    <text x="849.0" y="132.5" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P0</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C9" data-guide-x="509.5" data-guide-y="159.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C9 · Customer support invisibility" data-tip-rows="Severity Score|6.5 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|12 reviews (3.9%)|Prior Multi-label|36 hits (12%)|Fix Priority|Phase 0" data-tip-note="&quot;Even after going to the nearest branch, they still could not resolve it.&quot; (REV-381)">
+    <rect class="row-bg" x="0" y="144.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="150.5" width="34" height="17" rx="2.5" fill="#EDF2FE" stroke="#354D96" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="162.5" text-anchor="middle" fill="#354D96" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C9</text>
+    <text class="svg-ax-strong" x="48" y="162.5" text-anchor="start">Customer support invisibility</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 4" x="256.0" y="150.5" width="253.5" height="17" fill="#C8D4FA" stroke="#354D96" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="509.5" cy="159.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="509.5" cy="159.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="162.5" fill="#2A428C">6.5</text>
+    <text class="svg-val-muted" x="700.0" y="162.5"> 12 primary ( 3.9%)</text>
+    <rect x="830.0" y="150.5" width="38" height="17" rx="2.5" fill="#2246E6" stroke="#1631B5" stroke-width="0.9"/>
+    <text x="849.0" y="162.5" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P0</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C10" data-guide-x="466.6" data-guide-y="189.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C10 · Onboarding, KYC &amp; card delivery" data-tip-rows="Severity Score|5.4 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|27 reviews (8.7%)|Prior Multi-label|31 hits (10%)|Fix Priority|Phase 1" data-tip-note="&quot;Face verification fails repeatedly for hours; card delivery marked received by stranger.&quot; (REV-524)">
+    <rect class="row-bg" x="0" y="174.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="180.5" width="34" height="17" rx="2.5" fill="#EDF2FE" stroke="#354D96" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="192.5" text-anchor="middle" fill="#354D96" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C10</text>
+    <text class="svg-ax-strong" x="48" y="192.5" text-anchor="start">Onboarding, KYC &amp; card delivery</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 5" x="256.0" y="180.5" width="210.6" height="17" fill="#C8D4FA" stroke="#354D96" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="466.6" cy="189.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="466.6" cy="189.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="192.5" fill="#2A428C">5.4</text>
+    <text class="svg-val-muted" x="700.0" y="192.5"> 27 primary ( 8.7%)</text>
+    <rect x="830.0" y="180.5" width="38" height="17" rx="2.5" fill="#DCE6FE" stroke="#6A84DC" stroke-width="0.9"/>
+    <text x="849.0" y="192.5" text-anchor="middle" fill="#2246E6" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P1</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C12" data-guide-x="443.2" data-guide-y="219.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C12 · Blocked account / funds stuck (RPT-02)" data-tip-rows="Severity Score|4.8 / 10 (CRITICAL (trust))|Dormancy Layer|Layer 2: The Wall|Primary Coding|12 reviews (3.9%)|Prior Multi-label|5 hits (2%)|Fix Priority|Phase 0" data-tip-note="&quot;After funding my new account, it was blocked with code RPT-02 and CS never resolved it.&quot; (REV-438)">
+    <rect class="row-bg" x="0" y="204.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="210.5" width="34" height="17" rx="2.5" fill="#EDF2FE" stroke="#354D96" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="222.5" text-anchor="middle" fill="#354D96" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C12</text>
+    <text class="svg-ax-strong" x="48" y="222.5" text-anchor="start">Blocked account / funds stuck (RPT-02)</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 6" x="256.0" y="210.5" width="187.2" height="17" fill="#C8D4FA" stroke="#354D96" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="443.2" cy="219.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="443.2" cy="219.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="222.5" fill="#2A428C">4.8</text>
+    <text class="svg-val-muted" x="700.0" y="222.5"> 12 primary ( 3.9%)</text>
+    <rect x="830.0" y="210.5" width="38" height="17" rx="2.5" fill="#2246E6" stroke="#1631B5" stroke-width="0.9"/>
+    <text x="849.0" y="222.5" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P0</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C3" data-guide-x="419.8" data-guide-y="249.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C3 · Slow / heavy app on low-end phones" data-tip-rows="Severity Score|4.2 / 10 (MEDIUM (rural))|Dormancy Layer|Layer 3: The Void|Primary Coding|6 reviews (1.9%)|Prior Multi-label|19 hits (6%)|Fix Priority|Phase 2" data-tip-note="&quot;Too heavy for my phone with limited storage — I had to uninstall it.&quot; (REV-366)">
+    <rect class="row-bg" x="0" y="234.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="240.5" width="34" height="17" rx="2.5" fill="#F7F9FF" stroke="#556898" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="252.5" text-anchor="middle" fill="#556898" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C3</text>
+    <text class="svg-ax-strong" x="48" y="252.5" text-anchor="start">Slow / heavy app on low-end phones</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 7" x="256.0" y="240.5" width="163.8" height="17" fill="url(#sev-hatch)" stroke="#4B609B" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="419.8" cy="249.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="419.8" cy="249.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="252.5" fill="#4B609B">4.2</text>
+    <text class="svg-val-muted" x="700.0" y="252.5">  6 primary ( 1.9%)</text>
+    <rect x="830.0" y="240.5" width="38" height="17" rx="2.5" fill="#FFFFFF" stroke="#B4C3E8" stroke-width="0.9"/>
+    <text x="849.0" y="252.5" text-anchor="middle" fill="#4F6088" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P2</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C8" data-guide-x="396.4" data-guide-y="279.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C8 · Fees &amp; monthly admin charges" data-tip-rows="Severity Score|3.6 / 10 (MEDIUM)|Dormancy Layer|Layer 3: The Void|Primary Coding|30 reviews (9.7%)|Prior Multi-label|24 hits (8%)|Fix Priority|Phase 2" data-tip-note="&quot;E-wallet top-ups charge an admin fee unlike the blue competitor next door.&quot; (REV-513)">
+    <rect class="row-bg" x="0" y="264.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="270.5" width="34" height="17" rx="2.5" fill="#F7F9FF" stroke="#556898" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="282.5" text-anchor="middle" fill="#556898" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C8</text>
+    <text class="svg-ax-strong" x="48" y="282.5" text-anchor="start">Fees &amp; monthly admin charges</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 8" x="256.0" y="270.5" width="140.4" height="17" fill="url(#sev-hatch)" stroke="#4B609B" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="396.4" cy="279.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="396.4" cy="279.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="282.5" fill="#4B609B">3.6</text>
+    <text class="svg-val-muted" x="700.0" y="282.5"> 30 primary ( 9.7%)</text>
+    <rect x="830.0" y="270.5" width="38" height="17" rx="2.5" fill="#FFFFFF" stroke="#B4C3E8" stroke-width="0.9"/>
+    <text x="849.0" y="282.5" text-anchor="middle" fill="#4F6088" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P2</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C5" data-guide-x="376.9" data-guide-y="309.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C5 · Top-up &amp; e-wallet linking errors" data-tip-rows="Severity Score|3.1 / 10 (MEDIUM)|Dormancy Layer|Layer 2: The Wall|Primary Coding|7 reviews (2.3%)|Prior Multi-label|17 hits (6%)|Fix Priority|Phase 1" data-tip-note="&quot;Trying to top up Dana throws &#x27;number not found&#x27; even though the account is linked (+44 upvotes).&quot; (REV-184)">
+    <rect class="row-bg" x="0" y="294.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="300.5" width="34" height="17" rx="2.5" fill="#EDF2FE" stroke="#354D96" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="312.5" text-anchor="middle" fill="#354D96" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C5</text>
+    <text class="svg-ax-strong" x="48" y="312.5" text-anchor="start">Top-up &amp; e-wallet linking errors</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 9" x="256.0" y="300.5" width="120.9" height="17" fill="#C8D4FA" stroke="#354D96" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="376.9" cy="309.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="376.9" cy="309.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="312.5" fill="#2A428C">3.1</text>
+    <text class="svg-val-muted" x="700.0" y="312.5">  7 primary ( 2.3%)</text>
+    <rect x="830.0" y="300.5" width="38" height="17" rx="2.5" fill="#DCE6FE" stroke="#6A84DC" stroke-width="0.9"/>
+    <text x="849.0" y="312.5" text-anchor="middle" fill="#2246E6" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P1</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C2" data-guide-x="365.2" data-guide-y="339.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C2 · Crashes &amp; force-close" data-tip-rows="Severity Score|2.8 / 10 (MEDIUM)|Dormancy Layer|Layer 1: The Gate|Primary Coding|16 reviews (5.2%)|Prior Multi-label|14 hits (5%)|Fix Priority|Phase 0" data-tip-note="&quot;App exits by itself before reaching the login screen or at the QRIS cashier.&quot; (REV-576)">
+    <rect class="row-bg" x="0" y="324.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="330.5" width="34" height="17" rx="2.5" fill="#EEF2FF" stroke="#2246E6" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="342.5" text-anchor="middle" fill="#2246E6" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C2</text>
+    <text class="svg-ax-strong" x="48" y="342.5" text-anchor="start">Crashes &amp; force-close</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 10" x="256.0" y="330.5" width="109.2" height="17" fill="#2246E6" stroke="#1631B5" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="365.2" cy="339.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="365.2" cy="339.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="342.5" fill="#2246E6">2.8</text>
+    <text class="svg-val-muted" x="700.0" y="342.5"> 16 primary ( 5.2%)</text>
+    <rect x="830.0" y="330.5" width="38" height="17" rx="2.5" fill="#2246E6" stroke="#1631B5" stroke-width="0.9"/>
+    <text x="849.0" y="342.5" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P0</text>
+  </g>  <g class="hover-row bp-sev-row" data-item-id="C11" data-guide-x="337.9" data-guide-y="369.0" tabindex="0" role="button" aria-pressed="false" data-tip-title="C11 · Network sensitivity (cellular/rural)" data-tip-rows="Severity Score|2.1 / 10 (HIGH (rural))|Dormancy Layer|Layer 1: The Gate|Primary Coding|8 reviews (2.6%)|Prior Multi-label|13 hits (4%)|Fix Priority|Phase 2" data-tip-note="&quot;Cannot open on mobile data even when YouTube works; requires Wi-Fi or reinstall.&quot; (REV-230)">
+    <rect class="row-bg" x="0" y="354.0" width="890.0" height="30.0" rx="3"/>
+    <rect x="6" y="360.5" width="34" height="17" rx="2.5" fill="#EEF2FF" stroke="#2246E6" stroke-opacity="0.45" stroke-width="0.9"/>
+    <text x="23" y="372.5" text-anchor="middle" fill="#2246E6" font-size="10" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">C11</text>
+    <text class="svg-ax-strong" x="48" y="372.5" text-anchor="start">Network sensitivity (cellular/rural)</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 11" x="256.0" y="360.5" width="81.9" height="17" fill="#2246E6" stroke="#1631B5" stroke-width="1.1" rx="1.5"/>
+      <circle class="bar-tip-halo" cx="337.9" cy="369.0" r="6.5"/>
+      <circle class="bar-tip-dot" cx="337.9" cy="369.0" r="2.8"/>
+    </g>
+    <text class="svg-val" x="658.0" y="372.5" fill="#2246E6">2.1</text>
+    <text class="svg-val-muted" x="700.0" y="372.5">  8 primary ( 2.6%)</text>
+    <rect x="830.0" y="360.5" width="38" height="17" rx="2.5" fill="#FFFFFF" stroke="#B4C3E8" stroke-width="0.9"/>
+    <text x="849.0" y="372.5" text-anchor="middle" fill="#4F6088" font-size="9.5" font-weight="700" font-family="Cascadia Mono, Consolas, monospace">P2</text>
   </g>
+  <line id="sev-hover-guide" class="bar-drop-guide" x1="256.0" y1="24.0" x2="256.0" y2="386.0" pointer-events="none"/>
 </svg>
             </div>
             <div class="deck-card-cue deck-only">
@@ -2357,59 +2821,79 @@
 
             <div class="cost-inner">
               <div class="chart-wrap">
-                <svg id="cost-svg" class="chart-svg" viewBox="0 0 612 238" role="img" aria-label="Annual dormancy revenue loss breakdown totaling Rp1.86T: CASA float Rp1.37T, fee income Rp0.45T, SMS and call-center overhead Rp0.04T">
-  <!-- Gridlines -->
-  <line x1="152.0" y1="18" x2="152.0" y2="206" stroke="#14171A" stroke-width="1"/>
-  <line x1="217.4" y1="18" x2="217.4" y2="206" stroke="#ECE9E2" stroke-width="1"/>
-  <line x1="282.8" y1="18" x2="282.8" y2="206" stroke="#ECE9E2" stroke-width="1"/>
-  <line x1="348.2" y1="18" x2="348.2" y2="206" stroke="#ECE9E2" stroke-width="1"/>
-  <line x1="413.5" y1="18" x2="413.5" y2="206" stroke="#ECE9E2" stroke-width="1"/>
-  <line x1="478.9" y1="18" x2="478.9" y2="206" stroke="#ECE9E2" stroke-width="1"/>
+                <svg id="cost-svg" class="chart-svg bp-svg bp-wf-svg" viewBox="0 0 640 226" role="img" aria-label="Blueprint revenue loss waterfall totaling Rp1.86T: CASA float Rp1.37T, fee income Rp0.45T, SMS and call-center overhead Rp0.04T">
+  <defs>
+    <pattern id="wf-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#F7F9FF"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#8098E3" stroke-width="1.05"/>
+    </pattern>
+  </defs>
 
-  <!-- Bar 1: CASA Float -->
-  <g class="hover-row" data-item-id="cost-casa" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 1 · Lost CASA Float (NIM Spread)" data-tip-rows="Annual Loss|Rp1.37T (73.4% of total)|Formula|12.2M × 35% × Rp6.5M × 4.93% NIM|Origin|AR24 NIM (official) + CASA delta (team est.)">
-    <rect class="row-bg" x="0" y="20" width="612" height="44" rx="2"/>
-    <text class="svg-ax-strong" x="142.0" y="39" text-anchor="end">CASA float (NIM)</text>
-    <text class="svg-val-muted" x="142.0" y="53" text-anchor="end">Idle deposit spread</text>
-    <rect id="bar-casa" class="cost-bar" x="152.0" y="27" width="178.9" height="28" style="width:178.9px" fill="#0F3D6E" rx="1.5"/>
-    <text id="lbl-casa" class="svg-val" x="338.9" y="45" fill="#0F3D6E">Rp1.37T (73.4%)</text>
+  <!-- Horizontal dashed blueprint gridlines + Y-axis -->
+  <line x1="60" y1="147.5" x2="624" y2="147.5" stroke="#E2E9F7" stroke-width="1" stroke-dasharray="2 3"/>
+  <line x1="60" y1="112.9" x2="624" y2="112.9" stroke="#E2E9F7" stroke-width="1" stroke-dasharray="2 3"/>
+  <line x1="60" y1="78.4" x2="624" y2="78.4" stroke="#E2E9F7" stroke-width="1" stroke-dasharray="2 3"/>
+  <line x1="60" y1="43.8" x2="624" y2="43.8" stroke="#E2E9F7" stroke-width="1" stroke-dasharray="2 3"/>
+  <line x1="60" y1="22" x2="60" y2="182.0" stroke="#354D96" stroke-width="1.1"/>
+  <line x1="60" y1="182.0" x2="624" y2="182.0" stroke="#354D96" stroke-width="1.1"/>
+
+  <text class="svg-ax" x="52" y="185.5" text-anchor="end">0</text>
+  <text id="wf-tick-1" class="svg-ax" x="52" y="151.0" text-anchor="end">0.5T</text>
+  <text id="wf-tick-2" class="svg-ax" x="52" y="116.4" text-anchor="end">1.0T</text>
+  <text id="wf-tick-3" class="svg-ax" x="52" y="81.9" text-anchor="end">1.5T</text>
+  <text id="wf-tick-4" class="svg-ax" x="52" y="47.3" text-anchor="end">2.0T</text>
+  <text class="svg-zone-lbl" x="14" y="106" text-anchor="middle" transform="rotate(-90 14 106)">LOSS (IDR TRILLION / YR)</text>
+
+  <!-- Dotted waterfall step connectors -->
+  <line id="wf-conn-1" class="wf-conn" x1="188" y1="87.5" x2="228" y2="87.5"/>
+  <line id="wf-conn-2" class="wf-conn" x1="324" y1="56.2" x2="364" y2="56.2"/>
+  <line id="wf-conn-3" class="wf-conn" x1="460" y1="53.2" x2="500" y2="53.2"/>
+
+  <!-- Column 1: CASA Float (NIM Spread) -->
+  <g class="hover-row bp-wf-col" data-item-id="cost-casa" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 1 · Lost CASA Float (NIM Spread)" data-tip-rows="Annual Loss|Rp1.37T (73.4% of total)|Formula|12.2M × 35% × Rp6.5M × 4.93% NIM|Origin|AR24 NIM (official) + CASA delta (team est.)">
+    <rect class="wf-hit" x="80" y="22" width="120" height="196" rx="3"/>
+    <g class="wf-lift">
+      <rect id="bar-casa" class="cost-bar anim-wf" style="--bar-i: 0; y:87.5px; height:94.5px" x="92" y="87.5" width="96" height="94.5" fill="#2246E6" stroke="#1631B5" stroke-width="1.2" rx="1.5"/>
+      <text id="lbl-casa" class="svg-val wf-val" x="140" y="79.5" text-anchor="middle" fill="#2246E6">+Rp1.37T (73.4%)</text>
+    </g>
+    <text class="svg-ax-strong" x="140" y="199" text-anchor="middle">CASA FLOAT</text>
+    <text class="svg-val-muted" x="140" y="212" text-anchor="middle">NIM spread</text>
   </g>
 
-  <!-- Bar 2: Fee Income -->
-  <g class="hover-row" data-item-id="cost-fee" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 2 · Lost Interchange &amp; Fee Income" data-tip-rows="Annual Loss|Rp0.45T (24.2% of total)|Formula|12.2M × 35% × 60% × Rp176,415/yr|Origin|AR24 p.308 fee/user (official) + ramp (team est.)">
-    <rect class="row-bg" x="0" y="72" width="612" height="44" rx="2"/>
-    <text class="svg-ax-strong" x="142.0" y="91" text-anchor="end">Interchange &amp; fees</text>
-    <text class="svg-val-muted" x="142.0" y="105" text-anchor="end">60% ramp haircut</text>
-    <rect id="bar-fee" class="cost-bar" x="152.0" y="79" width="59.1" height="28" style="width:59.1px" fill="#B57614" rx="1.5"/>
-    <text id="lbl-fee" class="svg-val" x="219.1" y="97" fill="#8F5A08">Rp0.45T (24.2%)</text>
+  <!-- Column 2: Interchange & Fee Income -->
+  <g class="hover-row bp-wf-col" data-item-id="cost-fee" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 2 · Lost Interchange &amp; Fee Income" data-tip-rows="Annual Loss|Rp0.45T (24.2% of total)|Formula|12.2M × 35% × 60% × Rp176,415/yr|Origin|AR24 p.308 fee/user (official) + ramp (team est.)">
+    <rect class="wf-hit" x="216" y="22" width="120" height="196" rx="3"/>
+    <g class="wf-lift">
+      <rect id="bar-fee" class="cost-bar anim-wf" style="--bar-i: 1; y:56.2px; height:31.2px" x="228" y="56.2" width="96" height="31.2" fill="#C8D4FA" stroke="#354D96" stroke-width="1.2" rx="1.5"/>
+      <text id="lbl-fee" class="svg-val wf-val" x="276" y="48.2" text-anchor="middle" fill="#2A428C">+Rp0.45T (24.2%)</text>
+    </g>
+    <text class="svg-ax-strong" x="276" y="199" text-anchor="middle">FEE INCOME</text>
+    <text class="svg-val-muted" x="276" y="212" text-anchor="middle">60% ramp</text>
   </g>
 
-  <!-- Bar 3: SMS / Call-Center Overhead -->
-  <g class="hover-row" data-item-id="cost-ops" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 3 · SMS OTP &amp; Call-Center Overhead" data-tip-rows="Annual Cost|Rp0.04T / Rp44.2B (2.4%)|Breakdown|OTP Rp2.75B + Sec SMS Rp14.64B + Calls Rp19.52B + PW Rp7.32B|Origin|Benchmarks + team estimate">
-    <rect class="row-bg" x="0" y="124" width="612" height="44" rx="2"/>
-    <text class="svg-ax-strong" x="142.0" y="143" text-anchor="end">SMS &amp; call overhead</text>
-    <text class="svg-val-muted" x="142.0" y="157" text-anchor="end">Zero-revenue ops cost</text>
-    <rect id="bar-ops" class="cost-bar" x="152.0" y="131" width="6.0" height="28" style="width:6.0px" fill="#B33A2B" rx="1.5"/>
-    <text id="lbl-ops" class="svg-val" x="166.0" y="149" fill="#9E2A1E">Rp0.04T (Rp44.2B · 2.4%)</text>
+  <!-- Column 3: SMS OTP & Call-Center Overhead -->
+  <g class="hover-row bp-wf-col" data-item-id="cost-ops" tabindex="0" role="button" aria-pressed="false" data-tip-title="Channel 3 · SMS OTP &amp; Call-Center Overhead" data-tip-rows="Annual Cost|Rp0.04T / Rp44.2B (2.4%)|Breakdown|OTP Rp2.75B + Sec SMS Rp14.64B + Calls Rp19.52B + PW Rp7.32B|Origin|Benchmarks + team estimate">
+    <rect class="wf-hit" x="352" y="22" width="120" height="196" rx="3"/>
+    <g class="wf-lift">
+      <rect id="bar-ops" class="cost-bar anim-wf" style="--bar-i: 2; y:46.2px; height:10.0px" x="364" y="46.2" width="96" height="10.0" fill="url(#wf-hatch)" stroke="#354D96" stroke-width="1.2" rx="1.5"/>
+      <text id="lbl-ops" class="svg-val wf-val" x="412" y="38.2" text-anchor="middle" fill="#384C82">+Rp0.04T (Rp44.2B)</text>
+    </g>
+    <text class="svg-ax-strong" x="412" y="199" text-anchor="middle">OPS OVERHEAD</text>
+    <text class="svg-val-muted" x="412" y="212" text-anchor="middle">SMS &amp; calls</text>
   </g>
 
-  <!-- Separator + Total Bar -->
-  <line x1="10" y1="173" x2="600" y2="173" stroke="#DFDCD4" stroke-width="1"/>
-  <g>
-    <text class="svg-ax-strong" x="142.0" y="195" text-anchor="end" font-weight="700">Total annual loss</text>
-    <rect id="bar-tot-casa" class="cost-bar" x="152.0" y="180" width="178.9" height="20" style="x:152.0px;width:178.9px" fill="#0F3D6E"/>
-    <rect id="bar-tot-fee" class="cost-bar" x="330.9" y="180" width="59.1" height="20" style="x:330.9px;width:59.1px" fill="#B57614"/>
-    <rect id="bar-tot-ops" class="cost-bar" x="390.0" y="180" width="5.8" height="20" style="x:390.0px;width:5.8px" fill="#B33A2B"/>
-    <text id="lbl-tot" class="svg-val" x="403.8" y="194" fill="#14171A">Rp1.86T (3.4% profit)</text>
+  <!-- Column 4: Total Annual Loss -->
+  <g class="bp-wf-col bp-wf-total" data-tip-title="Total Quantified Annual Loss" data-tip-rows="Base Case|Rp1.86T/yr (3.4% FY24 profit)|Bear Case (25%)|Rp0.90T/yr (1.6% profit)|Bull Case (50%)|Rp3.24T/yr (5.9% profit)">
+    <rect class="wf-hit" x="488" y="22" width="132" height="196" rx="3"/>
+    <g class="wf-lift">
+      <rect id="bar-tot" class="cost-bar anim-wf" style="--bar-i: 3; y:53.2px; height:128.8px" x="500" y="53.2" width="104" height="128.8" fill="#1A39D0" stroke="#10248F" stroke-width="1.25" rx="1.5"/>
+      <line id="bar-tot-split-1" x1="501" y1="87.5" x2="603" y2="87.5" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 2"/>
+      <line id="bar-tot-split-2" x1="501" y1="56.2" x2="603" y2="56.2" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 2"/>
+      <text id="lbl-tot" class="svg-val wf-val" x="552" y="45.2" text-anchor="middle" fill="#182138">Rp1.86T (3.4% profit)</text>
+    </g>
+    <text class="svg-ax-strong" x="552" y="199" text-anchor="middle" fill="#182138">TOTAL LOSS</text>
+    <text class="svg-val-muted" x="552" y="212" text-anchor="middle">FY24 baseline</text>
   </g>
-
-  <!-- Axis ticks -->
-  <text class="svg-ax" x="152.0" y="224" text-anchor="middle">0</text>
-  <text class="svg-ax" x="217.4" y="224" text-anchor="middle">0.5T</text>
-  <text class="svg-ax" x="282.8" y="224" text-anchor="middle">1.0T</text>
-  <text class="svg-ax" x="348.2" y="224" text-anchor="middle">1.5T</text>
-  <text class="svg-ax" x="413.5" y="224" text-anchor="middle">2.0T</text>
-  <text class="svg-ax" x="478.9" y="224" text-anchor="middle">2.5T IDR/yr</text>
 </svg>
               </div>
 
@@ -2486,6 +2970,57 @@
               </div>
             </div>
 
+            <div class="gantt-wrap">
+              <svg class="chart-svg bp-svg bp-gantt-svg" viewBox="0 0 860 130" role="img" aria-label="Blueprint Gantt schedule showing Phase 0 M0 to M6, Phase 1 M6 to M12, and Phase 2 M12 to M24">
+  <defs>
+    <pattern id="gt-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#F7F9FF"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#859CE3" stroke-width="1.05"/>
+    </pattern>
+  </defs>
+  <line x1="176.0" y1="10" x2="176.0" y2="108" stroke="#354D96" stroke-width="1"/><text class="svg-ax" x="176.0" y="123" text-anchor="middle">M0</text><line x1="336.0" y1="10" x2="336.0" y2="108" stroke="#DCE4F5" stroke-width="1" stroke-dasharray="2 3"/><text class="svg-ax" x="336.0" y="123" text-anchor="middle">M6</text><line x1="496.0" y1="10" x2="496.0" y2="108" stroke="#DCE4F5" stroke-width="1" stroke-dasharray="2 3"/><text class="svg-ax" x="496.0" y="123" text-anchor="middle">M12</text><line x1="656.0" y1="10" x2="656.0" y2="108" stroke="#DCE4F5" stroke-width="1" stroke-dasharray="2 3"/><text class="svg-ax" x="656.0" y="123" text-anchor="middle">M18</text><line x1="816.0" y1="10" x2="816.0" y2="108" stroke="#DCE4F5" stroke-width="1" stroke-dasharray="2 3"/><text class="svg-ax" x="816.0" y="123" text-anchor="middle">M24</text><line x1="176.0" y1="108" x2="816.0" y2="108" stroke="#354D96" stroke-width="1"/>
+
+  <!-- Stepped phase-gate dependency connectors -->
+  <path class="bp-leader gantt-conn" d="M 336 39 L 336 49" fill="none"/>
+  <circle class="bp-dot" cx="336" cy="44" r="2.6"/>
+  <path class="bp-leader gantt-conn" d="M 496 71 L 496 81" fill="none"/>
+  <circle class="bp-dot" cx="496" cy="76" r="2.6"/>
+
+  <!-- Phase 0: Fix the Gate (M0-M6) -->
+  <g class="hover-row bp-gantt-row" data-gantt-phase="P0" tabindex="0" role="button" aria-pressed="false" data-tip-title="Phase 0 · Fix the Gate" data-tip-rows="Horizon|M0–M6 (Prerequisite)|Budget Est.|Part of ~Rp85B Pillar A|Targets|C1, C2, C4, C7, C9, C10, C12">
+    <rect class="row-bg" x="0" y="13" width="860" height="29" rx="3"/>
+    <text class="svg-ax-strong" x="166" y="31" text-anchor="end">P0 &middot; FIX THE GATE</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 0" x="176" y="17" width="160" height="21" fill="#2246E6" stroke="#1631B5" stroke-width="1.2" rx="2"/>
+      <text x="256" y="31" text-anchor="middle" fill="#FFFFFF" font-family="Cascadia Mono, Consolas, monospace" font-size="9.5" font-weight="700">M0-M6 &middot; ~Rp85B</text>
+    </g>
+    <text class="svg-val-muted" x="348" y="31">C1, C2, C4, C7, C9, C10, C12 (Access unlock)</text>
+  </g>
+
+  <!-- Phase 1: Build the Bridge (M6-M12) -->
+  <g class="hover-row bp-gantt-row" data-gantt-phase="P1" tabindex="0" role="button" aria-pressed="false" data-tip-title="Phase 1 · Build the Bridge" data-tip-rows="Horizon|M6–M12 (Confidence Ladder)|Budget Est.|~Rp120B (Pillar B)|Targets|C1, C4, C5, C6, C9, C10">
+    <rect class="row-bg" x="0" y="45" width="860" height="29" rx="3"/>
+    <text class="svg-ax-strong" x="166" y="63" text-anchor="end">P1 &middot; BUILD BRIDGE</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 1" x="336" y="49" width="160" height="21" fill="#C8D4FA" stroke="#354D96" stroke-width="1.2" rx="2"/>
+      <text x="416" y="63" text-anchor="middle" fill="#182138" font-family="Cascadia Mono, Consolas, monospace" font-size="9.5" font-weight="700">M6-M12 &middot; ~Rp120B</text>
+    </g>
+    <text class="svg-val-muted" x="508" y="63">C1, C4, C5, C6, C9, C10 (Confidence ladder)</text>
+  </g>
+
+  <!-- Phase 2: Deepen the Habit (M12-M24) -->
+  <g class="hover-row bp-gantt-row" data-gantt-phase="P2" tabindex="0" role="button" aria-pressed="false" data-tip-title="Phase 2 · Deepen the Habit" data-tip-rows="Horizon|M12–M24 (Personalization)|Budget Est.|~Rp250B (Pillar C)|Targets|C3, C6, C8, C11">
+    <rect class="row-bg" x="0" y="77" width="860" height="29" rx="3"/>
+    <text class="svg-ax-strong" x="166" y="95" text-anchor="end">P2 &middot; DEEPEN HABIT</text>
+    <g class="bp-bar-shift">
+      <rect class="anim-bar bp-bar-rect" style="--bar-i: 2" x="496" y="81" width="320" height="21" fill="url(#gt-hatch)" stroke="#354D96" stroke-width="1.2" rx="2"/>
+      <rect x="572" y="84" width="168" height="15" rx="2" fill="#FFFFFF" fill-opacity="0.9"/>
+      <text x="656" y="95" text-anchor="middle" fill="#182138" font-family="Cascadia Mono, Consolas, monospace" font-size="9.5" font-weight="700">M12-M24 &middot; ~Rp250B</text>
+    </g>
+  </g>
+</svg>
+            </div>
+
             <div class="table-scroll">
               <table class="booktabs" aria-label="Phase 0, Phase 1, and Phase 2 recommendations with target cause codes and KPIs">
                 <thead>
@@ -2498,7 +3033,7 @@
                 </thead>
                 <tbody class="roadmap-phase-group" data-item-id="P0" tabindex="0" role="button" aria-pressed="false" aria-label="Phase 0: Fix the Gate">
 <tr>
-  <td rowspan="5" class="phase-cell phase-p0"><span class="phase-tag" style="color:#B33A2B;">Phase 0</span><strong class="phase-title">Fix the Gate</strong><span class="phase-horizon">M0–M6 (Prerequisite)</span><span class="phase-budget">Part of ~Rp85B Pillar A</span></td>
+  <td rowspan="5" class="phase-cell phase-p0"><span class="phase-tag" style="color:#2246E6;">Phase 0</span><strong class="phase-title">Fix the Gate</strong><span class="phase-horizon">M0–M6 (Prerequisite)</span><span class="phase-budget">Part of ~Rp85B Pillar A</span></td>
   <td class="act-col">Eliminate reinstall-to-login via persistent session tokens &amp; cardless recovery</td>
   <td class="target-col"><code>C1</code></td>
   <td class="kpi-col">Login success rate &gt; 99.0%</td>
@@ -2529,7 +3064,7 @@
 </tr>
 </tbody><tbody class="roadmap-phase-group" data-item-id="P1" tabindex="0" role="button" aria-pressed="false" aria-label="Phase 1: Build the Bridge">
 <tr>
-  <td rowspan="4" class="phase-cell phase-p1"><span class="phase-tag" style="color:#B57614;">Phase 1</span><strong class="phase-title">Build the Bridge</strong><span class="phase-horizon">M6–M12 (Confidence Ladder)</span><span class="phase-budget">~Rp120B (Pillar B)</span></td>
+  <td rowspan="4" class="phase-cell phase-p1"><span class="phase-tag" style="color:#354D96;">Phase 1</span><strong class="phase-title">Build the Bridge</strong><span class="phase-horizon">M6–M12 (Confidence Ladder)</span><span class="phase-budget">~Rp120B (Pillar B)</span></td>
   <td class="act-col">Progressive feature discovery — surface ONE next feature per behavior step</td>
   <td class="target-col"><code>C6</code></td>
   <td class="kpi-col">Feature adoption &gt; 15% (2.3 → 5+ features)</td>
@@ -2554,7 +3089,7 @@
 </tr>
 </tbody><tbody class="roadmap-phase-group" data-item-id="P2" tabindex="0" role="button" aria-pressed="false" aria-label="Phase 2: Deepen the Habit">
 <tr>
-  <td rowspan="3" class="phase-cell phase-p2"><span class="phase-tag" style="color:#0B5C59;">Phase 2</span><strong class="phase-title">Deepen the Habit</strong><span class="phase-horizon">M12–M24 (Personalization)</span><span class="phase-budget">~Rp250B (Pillar C)</span></td>
+  <td rowspan="3" class="phase-cell phase-p2"><span class="phase-tag" style="color:#556A9E;">Phase 2</span><strong class="phase-title">Deepen the Habit</strong><span class="phase-horizon">M12–M24 (Personalization)</span><span class="phase-budget">~Rp250B (Pillar C)</span></td>
   <td class="act-col">Behavior-triggered nudges (replace generic blast campaigns)</td>
   <td class="target-col"><code>C6</code></td>
   <td class="kpi-col">Txn frequency 15 → 30/mo</td>
@@ -2704,21 +3239,24 @@
         return ((idx % n) + n) % n;
       }
 
-      // Cost model chart + formula table updater (smooth CSS width/x morph on SVG bars)
-      var X0 = 152.0;
-      var MAX_TN = 2.60;
-      var MAX_W = 340.0;
-      function bw(tn) { return Math.min(MAX_W, (tn / MAX_TN) * MAX_W); }
+      // Blueprint Revenue Loss Waterfall + formula table updater (smooth vertical y/height morph)
+      var WF_Y0 = 182.0;
+      var WF_H = 152.0;
 
-      function setBarGeom(id, xVal, wVal) {
+      function setWfRect(id, yVal, hVal) {
         var el = document.getElementById(id);
         if (!el) return;
-        if (xVal !== null) {
-          el.setAttribute("x", xVal.toFixed(1));
-          el.style.x = xVal.toFixed(1) + "px";
-        }
-        el.setAttribute("width", wVal.toFixed(1));
-        el.style.width = wVal.toFixed(1) + "px";
+        el.setAttribute("y", yVal.toFixed(1));
+        el.setAttribute("height", hVal.toFixed(1));
+        el.style.y = yVal.toFixed(1) + "px";
+        el.style.height = hVal.toFixed(1) + "px";
+      }
+
+      function setLineY(id, yVal) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.setAttribute("y1", yVal.toFixed(1));
+        el.setAttribute("y2", yVal.toFixed(1));
       }
 
       function applyScenario(key) {
@@ -2727,36 +3265,50 @@
         for (var j = 0; j < scBtns.length; j++) {
           scBtns[j].setAttribute("aria-pressed", scBtns[j].getAttribute("data-sc") === key ? "true" : "false");
         }
-        var wCasa = bw(s.casaTn);
-        var wFee = bw(s.feeTn);
-        var wOps = Math.max(6.0, bw(s.opsTn));
 
-        setBarGeom("bar-casa", null, wCasa);
+        var yMax = s.totTn > 2.2 ? 3.60 : (s.totTn < 1.2 ? 1.20 : 2.20);
+        var stepTick = yMax === 3.60 ? 0.9 : (yMax === 1.20 ? 0.3 : 0.5);
+        for (var tk = 1; tk <= 4; tk++) {
+          var tEl = document.getElementById("wf-tick-" + tk);
+          if (tEl) { tEl.textContent = (stepTick * tk).toFixed(1) + "T"; }
+        }
+        var sy = function (tn) { return WF_Y0 - (tn / yMax) * WF_H; };
+
+        var yCasa = sy(s.casaTn);
+        var hCasa = Math.max(4.0, WF_Y0 - yCasa);
+        var yFeeTop = sy(s.casaTn + s.feeTn);
+        var hFee = Math.max(6.0, yCasa - yFeeTop);
+        var yTot = sy(s.totTn);
+        var hTot = Math.max(6.0, WF_Y0 - yTot);
+        var hOps = Math.max(10.0, yFeeTop - yTot);
+        var yOpsDraw = yFeeTop - hOps;
+
+        setWfRect("bar-casa", yCasa, hCasa);
+        setWfRect("bar-fee", yFeeTop, hFee);
+        setWfRect("bar-ops", yOpsDraw, hOps);
+        setWfRect("bar-tot", yTot, hTot);
+
+        setLineY("wf-conn-1", yCasa);
+        setLineY("wf-conn-2", yFeeTop);
+        setLineY("wf-conn-3", yTot);
+        setLineY("bar-tot-split-1", yCasa);
+        setLineY("bar-tot-split-2", yFeeTop);
+
         var lblCasa = document.getElementById("lbl-casa");
-        lblCasa.setAttribute("x", (X0 + wCasa + 8).toFixed(1));
-        lblCasa.textContent = "Rp" + s.casaTn.toFixed(2) + "T (" + s.casaShare.toFixed(1) + "%)";
+        lblCasa.setAttribute("y", (yCasa - 8).toFixed(1));
+        lblCasa.textContent = "+Rp" + s.casaTn.toFixed(2) + "T (" + s.casaShare.toFixed(1) + "%)";
 
-        setBarGeom("bar-fee", null, wFee);
         var lblFee = document.getElementById("lbl-fee");
-        lblFee.setAttribute("x", (X0 + wFee + 8).toFixed(1));
-        lblFee.textContent = "Rp" + s.feeTn.toFixed(2) + "T (" + s.feeShare.toFixed(1) + "%)";
+        lblFee.setAttribute("y", (yFeeTop - 8).toFixed(1));
+        lblFee.textContent = "+Rp" + s.feeTn.toFixed(2) + "T (" + s.feeShare.toFixed(1) + "%)";
 
-        setBarGeom("bar-ops", null, wOps);
         var lblOps = document.getElementById("lbl-ops");
-        lblOps.setAttribute("x", (X0 + wOps + 8).toFixed(1));
-        lblOps.textContent = "Rp" + s.opsTn.toFixed(2) + "T (Rp" + s.opsBn.toFixed(1) + "B \u00b7 " + s.opsShare.toFixed(1) + "%)";
+        lblOps.setAttribute("y", (yOpsDraw - 8).toFixed(1));
+        lblOps.textContent = "+Rp" + s.opsTn.toFixed(2) + "T (Rp" + s.opsBn.toFixed(1) + "B)";
 
-        var totMax = Math.max(MAX_TN, s.totTn * 1.15);
-        var scaleTot = function (tn) { return (tn / totMax) * MAX_W; };
-        var wtC = scaleTot(s.casaTn);
-        var wtF = scaleTot(s.feeTn);
-        var wtO = Math.max(4.0, scaleTot(s.opsTn));
-        setBarGeom("bar-tot-casa", X0, wtC);
-        setBarGeom("bar-tot-fee", X0 + wtC, wtF);
-        setBarGeom("bar-tot-ops", X0 + wtC + wtF, wtO);
         var lblTot = document.getElementById("lbl-tot");
-        lblTot.setAttribute("x", (X0 + wtC + wtF + wtO + 8).toFixed(1));
-        lblTot.textContent = "Rp" + s.totTn.toFixed(2) + "T (" + s.profitPct.toFixed(1) + "% FY24 profit)";
+        lblTot.setAttribute("y", (yTot - 8).toFixed(1));
+        lblTot.textContent = "Rp" + s.totTn.toFixed(2) + "T (" + s.profitPct.toFixed(1) + "% profit)";
 
         document.getElementById("eq-casa").textContent =
           "12.2M \u00d7 " + s.actPct + "% \u00d7 Rp" + s.casaDeltaM.toFixed(1) + "M delta \u00d7 " + s.nimPct.toFixed(2) + "% NIM";
@@ -2775,28 +3327,26 @@
           s.label + ": " + s.reactM.toFixed(2) + "M reactivated \u00b7 Rp" + s.totTn.toFixed(2) + "T \u00f7 Rp55.1T FY24 profit";
       }
 
+      function setDonutCenter(layerKey) {
+        var valEl = document.getElementById("donut-center-val");
+        var lblEl = document.getElementById("donut-center-lbl");
+        var subEl = document.getElementById("donut-center-sub");
+        if (!valEl || !lblEl || !subEl) return;
+        var targetKey = layerKey || ((DeckState.selectedItemId === "L1" || DeckState.selectedItemId === "L2" || DeckState.selectedItemId === "L3") ? DeckState.selectedItemId : "L1");
+        var wedge = document.querySelector('#exhibit-layers .donut-seg[data-layer-arc="' + targetKey + '"]');
+        if (!wedge) return;
+        valEl.textContent = wedge.getAttribute("data-share") || "";
+        lblEl.textContent = wedge.getAttribute("data-label") || "";
+        subEl.textContent = wedge.getAttribute("data-sub") || "";
+      }
+
       function animateDonutSweep() {
-        var segs = document.querySelectorAll("#exhibit-layers .donut-seg");
-        if (!segs.length) return;
-        if (prefersReducedMotion) {
-          for (var r = 0; r < segs.length; r++) {
-            segs[r].style.transition = "none";
-            segs[r].style.strokeDashoffset = "0";
-          }
-          return;
-        }
-        for (var i = 0; i < segs.length; i++) {
-          var len = segs[i].getAttribute("data-arc-len") || "0";
-          segs[i].style.transition = "none";
-          segs[i].style.strokeDashoffset = len;
-        }
-        // Single layout flush before sweeping smoothly via stroke-dashoffset
-        if (segs[0]) { void segs[0].getBoundingClientRect(); }
-        for (var j = 0; j < segs.length; j++) {
-          var delay = segs[j].getAttribute("data-arc-delay") || "0";
-          segs[j].style.transition =
-            "stroke-dashoffset 600ms cubic-bezier(0.16, 1, 0.3, 1) " + delay + "ms, opacity 150ms ease, stroke-width 150ms ease";
-          segs[j].style.strokeDashoffset = "0";
+        var wedges = document.querySelectorAll("#exhibit-layers .bp-donut-wedge");
+        if (!wedges.length || prefersReducedMotion) return;
+        for (var i = 0; i < wedges.length; i++) {
+          wedges[i].classList.remove("is-entering");
+          void wedges[i].getBoundingClientRect();
+          wedges[i].classList.add("is-entering");
         }
       }
 
@@ -2966,12 +3516,15 @@
           btnNextTopLabel.textContent = "Next \u00b7 " + nextEx.tabLabel;
         }
 
-        var selectable = document.querySelectorAll("[data-item-id], [data-layer-arc], [data-cost-row]");
+        var selectable = document.querySelectorAll("[data-item-id], [data-layer-arc], [data-layer-group], [data-layer-callout], [data-cost-row], [data-gantt-phase]");
         for (var s = 0; s < selectable.length; s++) {
           var itemKey =
             selectable[s].getAttribute("data-item-id") ||
             selectable[s].getAttribute("data-layer-arc") ||
-            selectable[s].getAttribute("data-cost-row");
+            selectable[s].getAttribute("data-layer-group") ||
+            selectable[s].getAttribute("data-layer-callout") ||
+            selectable[s].getAttribute("data-cost-row") ||
+            selectable[s].getAttribute("data-gantt-phase");
           var isSel = Boolean(DeckState.selectedItemId && itemKey === DeckState.selectedItemId);
           selectable[s].classList.toggle("is-selected", isSel);
           if (selectable[s].hasAttribute("aria-pressed")) {
@@ -2984,6 +3537,7 @@
           var hasLayerSel = DeckState.selectedItemId === "L1" || DeckState.selectedItemId === "L2" || DeckState.selectedItemId === "L3";
           donutSvg.classList.toggle("has-selection", hasLayerSel);
         }
+        setDonutCenter(null);
 
         if (!prevState || prevState.costScenario !== DeckState.costScenario) {
           applyScenario(DeckState.costScenario);
@@ -3074,13 +3628,15 @@
         setState({ selectedItemId: nextKey, panelTab: "info" });
       }
 
-      var interactiveItems = document.querySelectorAll("[data-item-id], [data-layer-arc], [data-cost-row]");
+      var interactiveItems = document.querySelectorAll("[data-item-id], [data-layer-arc], [data-layer-callout], [data-cost-row], [data-gantt-phase]");
       for (var ii = 0; ii < interactiveItems.length; ii++) {
         (function (el) {
           var key =
             el.getAttribute("data-item-id") ||
             el.getAttribute("data-layer-arc") ||
-            el.getAttribute("data-cost-row");
+            el.getAttribute("data-layer-callout") ||
+            el.getAttribute("data-cost-row") ||
+            el.getAttribute("data-gantt-phase");
           el.addEventListener("click", function () { handleItemActivate(key); });
           el.addEventListener("keydown", function (e) {
             if (e.key === "Enter" || e.key === " ") {
@@ -3089,6 +3645,66 @@
             }
           });
         })(interactiveItems[ii]);
+      }
+
+      // Synchronized cursor-hover micro-animations across linked chart elements
+      function setSyncedHover(groupKey, active) {
+        if (!groupKey) return;
+        var donutSvgEl = document.querySelector("#exhibit-layers .donut-svg");
+        var wfSvgEl = document.getElementById("cost-svg");
+        var ganttSvgEl = document.querySelector("#exhibit-roadmap .bp-gantt-svg");
+        if (groupKey === "L1" || groupKey === "L2" || groupKey === "L3") {
+          var lNodes = document.querySelectorAll('[data-layer-arc="' + groupKey + '"], [data-layer-group="' + groupKey + '"], .layer-item[data-item-id="' + groupKey + '"]');
+          for (var a = 0; a < lNodes.length; a++) { lNodes[a].classList.toggle("is-hovered", active); }
+          if (donutSvgEl) { donutSvgEl.classList.toggle("has-hover", active); }
+          setDonutCenter(active ? groupKey : null);
+        } else if (groupKey.indexOf("cost-") === 0) {
+          var cNodes = document.querySelectorAll('[data-item-id="' + groupKey + '"], [data-cost-row="' + groupKey + '"]');
+          for (var b = 0; b < cNodes.length; b++) { cNodes[b].classList.toggle("is-hovered", active); }
+          if (wfSvgEl) { wfSvgEl.classList.toggle("has-hover", active); }
+        } else if (groupKey === "P0" || groupKey === "P1" || groupKey === "P2") {
+          var pNodes = document.querySelectorAll('[data-gantt-phase="' + groupKey + '"], .roadmap-phase-group[data-item-id="' + groupKey + '"]');
+          for (var c = 0; c < pNodes.length; c++) { pNodes[c].classList.toggle("is-hovered", active); }
+          if (ganttSvgEl) { ganttSvgEl.classList.toggle("has-hover", active); }
+        }
+      }
+
+      var syncedEls = document.querySelectorAll(
+        '[data-layer-arc], [data-layer-callout], .layer-item[data-item-id], [data-item-id^="cost-"], [data-cost-row], [data-gantt-phase], .roadmap-phase-group[data-item-id]'
+      );
+      for (var si = 0; si < syncedEls.length; si++) {
+        (function (el) {
+          var k =
+            el.getAttribute("data-layer-arc") ||
+            el.getAttribute("data-layer-callout") ||
+            el.getAttribute("data-cost-row") ||
+            el.getAttribute("data-gantt-phase") ||
+            el.getAttribute("data-item-id");
+          el.addEventListener("mouseenter", function () { setSyncedHover(k, true); });
+          el.addEventListener("mouseleave", function () { setSyncedHover(k, false); });
+        })(syncedEls[si]);
+      }
+
+      // Live vertical drop-guide overlay for Exhibit 03 Severity Bars (keeps row bboxes exact 30px)
+      var sevGuide = document.getElementById("sev-hover-guide");
+      var sevRows = document.querySelectorAll("#exhibit-severity .bp-sev-row");
+      for (var sr = 0; sr < sevRows.length; sr++) {
+        (function (row) {
+          row.addEventListener("mouseenter", function () {
+            if (!sevGuide) return;
+            var gx = row.getAttribute("data-guide-x");
+            var gy = row.getAttribute("data-guide-y");
+            if (gx && gy) {
+              sevGuide.setAttribute("x1", gx);
+              sevGuide.setAttribute("x2", gx);
+              sevGuide.setAttribute("y1", gy);
+              sevGuide.classList.add("is-active");
+            }
+          });
+          row.addEventListener("mouseleave", function () {
+            if (sevGuide) { sevGuide.classList.remove("is-active"); }
+          });
+        })(sevRows[sr]);
       }
 
       // Bear / Base / Bull scenario toggle
@@ -3146,7 +3762,8 @@
         var elKey =
           el.getAttribute("data-item-id") ||
           el.getAttribute("data-layer-arc") ||
-          el.getAttribute("data-cost-row");
+          el.getAttribute("data-cost-row") ||
+          el.getAttribute("data-gantt-phase");
         if (DeckState.viewMode === "deck" && DeckState.selectedItemId && elKey === DeckState.selectedItemId) {
           hideTip();
           return;

@@ -221,12 +221,41 @@ def test_item_pinning_across_funnel_layers_and_roadmap(deck_page) -> None:
     assert "Layer 3" in l3_text
     assert "16.8%" in l3_text
 
-    # Exhibit 05 Roadmap
+    # Exhibit 05 Roadmap (table row + synced Gantt bar click)
     page.locator('[data-slide="4"]').click()
-    page.locator('[data-item-id="P0"]').click()
+    page.locator('[data-gantt-phase="P0"]').click()
     p0_text = page.locator("#deck-side-panel").inner_text()
     assert "Fix the Gate" in p0_text
     assert "Rp85B" in p0_text
+
+
+def test_hover_animations_and_cross_chart_sync_across_all_five_exhibits(deck_page) -> None:
+    page, _, _ = deck_page
+
+    # Slide 01 Funnel: hovering a 3D funnel tier reveals the blueprint telemetry tooltip
+    page.locator('[data-item-id="funnel-mau"]').hover()
+    assert page.locator("#tooltip").evaluate("el => el.classList.contains('is-visible')")
+
+    # Slide 02 Donut: hovering Layer 2 card pops L2 donut wedge and previews 28.2% in the donut center
+    page.locator('[data-slide="1"]').click()
+    page.locator('.layer-item[data-item-id="L2"]').hover()
+    assert page.locator("#donut-center-val").text_content() == "28.2%"
+    assert page.locator('.donut-seg[data-layer-arc="L2"]').evaluate("el => el.classList.contains('is-hovered')")
+
+    # Slide 03 Severity: hovering C4 reveals tooltip and bar drop-guide
+    page.locator('[data-slide="2"]').click()
+    page.locator('[data-item-id="C4"]').hover()
+    assert page.locator("#tooltip").evaluate("el => el.classList.contains('is-visible')")
+
+    # Slide 04 Waterfall: hovering CASA column sync-highlights the paired formula table row
+    page.locator('[data-slide="3"]').click()
+    page.locator('[data-item-id="cost-casa"]').hover()
+    assert page.locator('[data-cost-row="cost-casa"]').evaluate("el => el.classList.contains('is-hovered')")
+
+    # Slide 05 Roadmap Gantt: hovering P1 Gantt bar sync-highlights the paired P1 roadmap rows
+    page.locator('[data-slide="4"]').click()
+    page.locator('[data-gantt-phase="P1"]').hover()
+    assert page.locator('.roadmap-phase-group[data-item-id="P1"]').evaluate("el => el.classList.contains('is-hovered')")
 
 
 def test_full_view_toggle_and_print_parity(deck_page) -> None:
