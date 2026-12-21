@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -42,9 +43,7 @@ jobs:
 
       - name: Check generated dashboard & summary are not stale
         run: |
-          python build.py --out-html "$RUNNER_TEMP/dashboard.html" --out-summary "$RUNNER_TEMP/summary.json"
-          python -c "import pathlib,sys; a=pathlib.Path('data/summary_metrics.json').read_bytes(); b=pathlib.Path(sys.argv[1]).read_bytes(); sys.exit('data/summary_metrics.json is stale; re-run: python build.py' if a != b else 0)" "$RUNNER_TEMP/summary.json"
-          python -c "import pathlib,sys; a=pathlib.Path('dashboard/livin_dormancy_dashboard.html').read_bytes(); b=pathlib.Path(sys.argv[1]).read_bytes(); sys.exit('dashboard/livin_dormancy_dashboard.html is stale; re-run: python build.py' if a != b else 0)" "$RUNNER_TEMP/dashboard.html"
+          python -c "import os, pathlib, subprocess, sys; tmp = pathlib.Path(os.environ['RUNNER_TEMP']); subprocess.run([sys.executable, 'build.py', '--out-html', str(tmp / 'dashboard.html'), '--out-summary', str(tmp / 'summary.json')], check=True); pairs = [('data/summary_metrics.json', tmp / 'summary.json'), ('dashboard/livin_dormancy_dashboard.html', tmp / 'dashboard.html')]; [sys.exit(f'{a} is stale; re-run: python build.py') for a, b in pairs if pathlib.Path(a).read_bytes() != b.read_bytes()]; print('Drift check passed (0 bytes diff)')"
 
       - name: Run pytest suite
         run: python -m pytest tests -q
@@ -54,7 +53,7 @@ jobs:
   pages:
     name: Deploy dashboard to GitHub Pages
     needs: checks
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_PAGES_DEPLOY == 'true'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.ENABLE_PAGES_DEPLOY == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
